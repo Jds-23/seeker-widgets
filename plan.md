@@ -6,6 +6,12 @@
 - Mock agreed in `design/widget-brainstorm.html`: see on widget → check → buy/sell → widget updates. Plus big wallets and price alerts.
 - Goal: ship it as a real app and enter the Superteam Seeker track. **Closes 16 Dec 05:29 IST.**
 
+## Status (14 Dec)
+
+- Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`).
+- Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
+- **Next: Phase 1b, app look.** Added because the plan styled widgets only; app screens still use the template's look.
+
 ## Rules
 
 - Keep code simple and changes small. Match the surrounding code and preserve unrelated work.
@@ -37,24 +43,24 @@
 
 ---
 
-## Phase 0: Setup (14 Dec, morning)
+## Phase 0: Setup (done)
 
 **You**
 
-- [ ] `! cd proxy && bunx cf login` if not logged in, on the account holding the current Worker
-- [ ] Add `JUPITER_API_KEY` to `proxy/.dev.vars`, beside `COINGECKO_API_KEY`
+- [x] Cloudflare login, on the account holding the current Worker
+- [x] `JUPITER_API_KEY` stored as a Worker secret. Later deploys keep it: plain `bun run deploy`
 - [ ] Phone: USB debugging, Phantom or Solflare, ~0.05 SOL
 - [ ] Check "Tape" isn't taken by a similar app on the Solana dApp Store or Google Play
 
 **Me**
 
-- [ ] Commit the mock + `plan.md`
-- [ ] Confirm the Worker deploys and the app still loads data
-- [ ] Live-check 2 unknowns: CoinGecko token trades work on Solana; Jupiter quotes an ungraduated pump.fun coin
+- [x] Commit the mock + `plan.md`
+- [x] Confirm the Worker deploys and the app still loads data
+- [x] Live-check 2 unknowns: CoinGecko token trades work on Solana; Jupiter quotes an ungraduated pump.fun coin
 
 **Done when:** deploy works, both unknowns answered.
 
-## Phase 1: Product shell (14 Dec, midday)
+## Phase 1: Product shell (done)
 
 - Rename first: name, slug, scheme, package in `app.json`; wallet identity in `app-providers.tsx`; logo user-agent in `coingecko-memes.ts`; "demo" in widget help text. Clean prebuild. Old demo app stays installed separately; remove it.
 - Delete fortune + wallet-actions screens, routes and code only they use (`src/app/tools/*`, `src/features/tools/*`). Keep sign-in.
@@ -65,13 +71,31 @@
 
 **Done when:** fresh install, Fake Wallet connects and signs with zero SOL; Portfolio widget fills in.
 
+## Phase 1b: App look (14 Dec, before coin screen)
+
+**Why:** Front Page + Launch Board widgets were drawn from the design, with their own fonts + colours. App screens use template parts: white cards, blue buttons, system font. Doing this first means coin + trade screens start in the right style.
+
+- **Shared style:** one small file, `src/lib/look.ts`: font names + colour pairs from mock `INK`: paper, ink, lavender (wallet), launch yellow, news red, per-coin colours with yellow fallback.
+- **Fonts:** Anybody for titles + big numbers, Figtree for the rest. Already packed for widgets; check app text can use the same files, else add them to the `expo-font` plugin.
+- **Base theme:** `global.css` + `use-theme.ts`: paper background, ink buttons, no blue. Dark: ink background, paper text. Template green/red stay for up/down, checked for contrast.
+- **Shared parts:** `button.tsx` (52dp, 17dp corners, solid ink), `card.tsx` (no border or shadow, rows split by thin lines), `text.tsx`, header title, tab bar.
+- **Widgets tab:** each widget shown as its real preview picture, full width, one-line description, Add button. `meme-feature.tsx`, pictures in `assets/widget-preview/`.
+- **Wallet tab:** lavender, big total, holdings as rows with logo, amount, value, 24h. Merge Portfolio's value, chart, PnL here so there is one wallet screen. Not connected → "Put your wallet here" + Connect.
+- **Portfolio screen:** keeps only "track another wallet" + chart detail. `tape://portfolio` still works.
+- **Settings:** inherits theme, no redesign.
+- App icon + splash: replace template art with a simple Tape mark.
+- Not touched: widgets (Phase 6), data fetching, connect flow.
+
+**Done when:** Widgets + Wallet screens look like the mock side by side, light + dark, large font size; connect still works; no template blue left.
+
 ## Phase 2: Coin screen (14 Dec, evening)
 
+- Uses Phase 1b style. Screen takes the coin's colour, as in the mock.
 - New `src/app/coin/[mint].tsx` + `src/features/coin/`. Outside the tab bar.
 - Data: `tokens/multi`, `info`, `ohlcv`, all already allowed by the Worker. Chart pattern from `portfolio-value-chart.tsx`.
 - Safety: mint/freeze authority, top-10 share, trust score. Missing = "Not checked", never "safe".
 - `coingecko-memes.ts`: add `mint` to `TrendingRow`, `LaunchRow`. Bump cache keys in `meme-store.ts`.
-- Movers have only a coin id: resolve mint when opened via `/coins/{id}`; add that one Worker route.
+- Movers have only a coin id: resolve mint when opened via `/coins/{id}` (Worker route live).
 - Widget coin taps → `tape://coin/<mint>`. Holdings too; native SOL → wrapped SOL mint.
 - CoinGecko / GeckoTerminal credit wherever data shows, including Portfolio widget + charts.
 
@@ -79,8 +103,8 @@
 
 ## Phase 3: Buy and sell (15 Dec, early)
 
-- Worker: `GET /jup/order`, `POST /jup/execute`. Key in secret, never cached, params validated, body size capped, existing rate limit. CoinGecko routes stay GET-only.
-- `src/features/trade/`: trade sheet + `execute-swap.ts`. Signing pattern from `execute-wallet-sign-transaction.tsx`, **without** its fully-signed check; Jupiter may add a signature later.
+- Worker (done, live): `GET /jup/order`, `POST /jup/execute`. Key in secret, never cached, params validated, body size capped, existing rate limit. CoinGecko routes stay GET-only.
+- `src/features/trade/`: trade sheet, styled like the mock's white sheet, + `execute-swap.ts`. Signing pattern from `git show 4536bd9:src/features/wallet/util/execute-wallet-sign-transaction.tsx`, **without** its fully-signed check; Jupiter may add a signature later.
 - Buy 0.05 / 0.1 / 0.5 SOL. Sell 25 / 50 / 100%, raw balance from RPC incl. Token-2022. SOL trades against USDC.
 - Show min received, price impact, fee. Keep 0.01 SOL back. Re-quote if older than 15s.
 - Execute never auto-retries. Unclear result → "Check your wallet activity", not "failed".
@@ -102,7 +126,7 @@ A complete entry before any extras.
 
 ## Phase 5: Big wallets (15 Dec, afternoon)
 
-- Worker: add `tokens/{mint}/trades`. Wallet `pnl` already allowed.
+- Worker (done, live): `tokens/{mint}/trades`, wallet `pnl`. Max 300 trades per page, so limit to the last hour. Filter bots/exchanges: one wallet showed $3B profit.
 - `src/features/whales/`: up to 10 coins from trending + launches; trades over threshold, last hour; buys and sells per coin; PnL for top buyer only.
 - Widget: 3 coins as bubbles. Size = amount bought, height = how recent. Uses `createSnapshotTaskHandler`; register in `index.js` + `app.json`.
 - Coin screen: bought, sold, top buyer's profit, "They can sell at any time".
@@ -110,8 +134,9 @@ A complete entry before any extras.
 
 **Done when:** one coin's numbers match its trades on GeckoTerminal.
 
-## Phase 6: Mock look (15 Dec, evening)
+## Phase 6: Widget look (15 Dec, evening)
 
+- Meme Stack + Portfolio are the two widgets that never got the design.
 - Portfolio widget → coin stack.
 - Trending tiles + Winners podium as own widgets, replacing Meme Stack.
 - Reuse `fetchLogo` + logo cache. Logo cache now shared by several widgets: stop one widget's save wiping another's logos.
@@ -137,7 +162,7 @@ A complete entry before any extras.
 
 ## If late
 
-Cut in this order: alerts → mock look → big wallets. Never cut Phases 1–4.
+Cut in this order: alerts → widget look (6) → big wallets. In 1b, cut icon + Portfolio merge first. Never cut Phases 1–4.
 
 ## Verify end to end
 
@@ -149,12 +174,13 @@ Cut in this order: alerts → mock look → big wallets. Never cut Phases 1–4.
 
 ## Known risks
 
-- Jupiter may not route some ungraduated coins → "Not tradable yet".
+- Jupiter quoted all 4 ungraduated coins tested; if one has no route → "Not tradable yet".
+- Phase 1b adds ~3–4 hours before trading work. Time-box it; trading matters more to judges than polish.
 - Free CoinGecko access ends 31 Dec. Winners 22 Dec, so judging is covered; after that the app needs a paid key.
 - Seeker push untested; we have no Seeker. README says so if alerts ship.
 
 ## Unresolved questions
 
-None block Phases 0–6.
+None block Phases 1b–6.
 
 1. Firebase project, by 15 Dec evening, only if alerts go ahead.
