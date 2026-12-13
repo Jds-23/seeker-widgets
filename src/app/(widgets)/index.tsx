@@ -1,5 +1,5 @@
 import { MemeFeature } from '@/features/memes/meme-feature'
 
-export default function MemesTool() {
+export default function Widgets() {
   return <MemeFeature />
 }

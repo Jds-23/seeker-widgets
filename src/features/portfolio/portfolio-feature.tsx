@@ -2,8 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { isAddress } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import * as Clipboard from 'expo-clipboard'
-import { useState } from 'react'
-import { View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
@@ -32,12 +32,22 @@ function changeColor(value: number) {
 export function PortfolioFeature() {
   const [snapshot, setSnapshot] = useState<PortfolioSnapshot | null>(() => getCachedSnapshot())
   const [isEditing, setIsEditing] = useState(() => getWatchedAddress() === null)
+  const [missingAddress] = useState(() => (getCachedSnapshot() ? null : getWatchedAddress()))
+  const { tintColor } = useTheme()
   const track = useTrackPortfolio()
+  const { mutate } = track
+  const isLoadingFirst = !isEditing && !snapshot && (track.isIdle || track.isPending)
+
+  useEffect(() => {
+    if (missingAddress) {
+      mutate(missingAddress, { onSuccess: () => setSnapshot(getCachedSnapshot()) })
+    }
+  }, [missingAddress, mutate])
 
   function trackAddress(address: string) {
-    track.mutate(address, {
-      onSuccess: (fresh) => {
-        setSnapshot(fresh)
+    mutate(address, {
+      onSuccess: () => {
+        setSnapshot(getCachedSnapshot())
         setIsEditing(false)
       },
     })
@@ -45,7 +55,12 @@ export function PortfolioFeature() {
 
   return (
     <ShellUiPage>
-      {isEditing || !snapshot ? (
+      {isLoadingFirst ? (
+        <Card className="w-full items-center gap-3 p-6">
+          <ActivityIndicator color={tintColor} />
+          <Text className="text-sm text-neutral-500 dark:text-neutral-400">Loading portfolio…</Text>
+        </Card>
+      ) : isEditing || !snapshot ? (
         <PortfolioWalletPicker
           error={track.error}
           initialAddress={getWatchedAddress()}
@@ -216,7 +231,7 @@ function PortfolioAddWidgetCard({ canPin }: { canPin: boolean }) {
         </View>
         <CardDescription>
           {pinUnsupported
-            ? 'Your launcher can’t add widgets from apps. Long-press your home screen → Widgets → demo → Solana Portfolio.'
+            ? 'Your launcher can’t add widgets from apps. Long-press your home screen → Widgets → Tape → Solana Portfolio.'
             : 'Refreshes every 30 minutes, or tap ⟳ on the widget. Tap the widget to come back here.'}
         </CardDescription>
         {canPin && !pinUnsupported ? (

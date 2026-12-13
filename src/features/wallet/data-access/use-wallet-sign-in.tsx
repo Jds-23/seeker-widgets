@@ -1,14 +1,12 @@
-import { Account, SignInOutput, type SignInPayload, type SolanaClusterId } from '@wallet-ui/react-native-kit'
+import { SignInOutput, type SignInPayload, type SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { useMutation } from '@tanstack/react-query'
+import { createSignInPayload } from '@/features/wallet/util/create-sign-in-payload'
 import { createSignInSession } from '@/features/wallet/util/create-sign-in-session'
-import { executeWalletSignIn } from '@/features/wallet/util/execute-wallet-sign-in'
 
 export function useWalletSignIn({
-  account,
   cluster,
   signIn,
 }: {
-  account: Account
   cluster: SolanaClusterId
   signIn: (signInPayload: SignInPayload) => Promise<SignInOutput>
 }) {
@@ -16,13 +14,7 @@ export function useWalletSignIn({
     mutationFn: (statement: string) => {
       const session = createSignInSession()
 
-      return executeWalletSignIn({
-        account,
-        cluster,
-        session,
-        signIn,
-        statement,
-      })
+      return signIn(createSignInPayload({ cluster, session, statement }))
     },
   })
 }

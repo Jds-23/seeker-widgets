@@ -12,7 +12,7 @@ import { Text } from '@/components/ui/text'
 
 export function SettingsFeatureEntry() {
   const { tintColor } = useTheme()
-  const appName = Constants.expoConfig?.name ?? 'demo'
+  const appName = Constants.expoConfig?.name ?? 'Tape'
   const appVersion = packageJson.version
 
   return (

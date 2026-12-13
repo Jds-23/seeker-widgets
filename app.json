@@ -7,7 +7,7 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "package": "com.anonymous.demo",
+      "package": "com.jds23.tape",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -18,7 +18,7 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    "name": "demo",
+    "name": "Tape",
     "orientation": "portrait",
     "plugins": [
       [
@@ -106,8 +106,8 @@
         }
       ]
     ],
-    "scheme": "demo",
-    "slug": "demo",
+    "scheme": "tape",
+    "slug": "tape",
     "userInterfaceStyle": "automatic",
     "web": {
       "favicon": "./assets/images/favicon.png",

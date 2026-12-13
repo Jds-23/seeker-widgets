@@ -24,7 +24,7 @@ export function WalletFeatureConnected({
       <WalletFeatureAccount account={account} disconnect={wallet.disconnect} />
       <WalletFeatureBalance account={account} />
       <PortfolioPromoCard address={account.address} key={account.address} />
-      <Link asChild href="./activity">
+      <Link asChild href="/wallet/activity">
         <Button variant="outline">
           <View className="flex-row items-center justify-center gap-2">
             <Ionicons color={tintColor} name="time-outline" size={18} />

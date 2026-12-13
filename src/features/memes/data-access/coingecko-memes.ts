@@ -226,7 +226,7 @@ async function fetchLogo(pool: Pool): Promise<string | null> {
   }
   try {
     // The image server refuses Android's default client name (okhttp), so send the app's own.
-    const response = await fetch(pool.imageUrl, { headers: { 'User-Agent': 'demo/1.0' } })
+    const response = await fetch(pool.imageUrl, { headers: { 'User-Agent': 'tape/1.0' } })
     if (!response.ok) {
       return null
     }

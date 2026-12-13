@@ -95,15 +95,14 @@ function getTransactionStatus(transaction: WalletActivityTransaction): {
 }
 
 export function WalletFeatureActivity() {
-  const wallet = useMobileWallet()
-  const { account, connect } = wallet
+  const { account } = useMobileWallet()
 
   return (
     <ShellUiPage>
       {account ? (
         <WalletFeatureActivityList account={account} />
       ) : (
-        <WalletUiConnectButton connect={connect}>Connect Wallet</WalletUiConnectButton>
+        <WalletUiConnectButton>Connect Wallet</WalletUiConnectButton>
       )}
     </ShellUiPage>
   )

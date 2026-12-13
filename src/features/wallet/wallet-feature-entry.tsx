@@ -5,16 +5,14 @@ import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-bu
 
 export function WalletFeatureEntry() {
   const wallet = useMobileWallet()
-  const { account, connect } = wallet
+  const { account } = wallet
 
   return (
     <ShellUiPage>
       {account ? (
         <WalletFeatureConnected account={account} wallet={wallet} />
       ) : (
-        <WalletUiConnectButton connect={connect} size="lg">
-          Connect Wallet
-        </WalletUiConnectButton>
+        <WalletUiConnectButton size="lg">Connect Wallet</WalletUiConnectButton>
       )}
     </ShellUiPage>
   )

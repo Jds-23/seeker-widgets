@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { Link } from 'expo-router'
 import { type ComponentProps, useState } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
@@ -14,8 +15,24 @@ import { LAUNCH_BOARD_WIDGET_NAME } from './widget/launch-board-widget'
 import { MEME_WIDGET_NAME } from './widget/meme-widget'
 
 export function MemeFeature() {
+  const { tintColor } = useTheme()
+
   return (
     <ShellUiPage>
+      <Link asChild href="/portfolio">
+        <Pressable accessibilityRole="button">
+          <Card className="w-full gap-3 p-4">
+            <View className="flex-row items-center gap-2">
+              <Ionicons color={tintColor} name="pie-chart-outline" size={20} />
+              <CardTitle className="flex-1 text-lg font-bold">Portfolio</CardTitle>
+              <Ionicons color={tintColor} name="chevron-forward" size={18} />
+            </View>
+            <CardDescription>
+              Track any Solana wallet on your home screen: value, 24h move, PnL and top holdings.
+            </CardDescription>
+          </Card>
+        </Pressable>
+      </Link>
       <AddWidgetCard
         description="Solana news and how SOL moved after it. Tap the story to read it, or the red banner to refresh. Make the widget shorter for a three-story ticker."
         icon="newspaper-outline"
@@ -71,7 +88,7 @@ function AddWidgetCard({
         </View>
         <CardDescription>
           {pinUnsupported
-            ? `Your launcher can’t add widgets from apps. Long-press your home screen → Widgets → demo → ${title}.`
+            ? `Your launcher can’t add widgets from apps. Long-press your home screen → Widgets → Tape → ${title}.`
             : description}
         </CardDescription>
         {pinUnsupported ? null : (

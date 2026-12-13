@@ -47,7 +47,7 @@ export function SettingsFeatureCluster() {
               <CardTitle className="text-xl font-bold">{selectedCluster.label} URL</CardTitle>
             </View>
             <CardDescription className="leading-relaxed">
-              Leave the URL empty to keep this cluster visible but disabled.
+              Leave the URL empty to use the default. Localhost has no default, so it stays disabled.
             </CardDescription>
           </CardContent>
           <Input

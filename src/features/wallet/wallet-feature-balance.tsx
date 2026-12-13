@@ -32,7 +32,7 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
   const { cluster } = useAppCluster()
   const { tintColor } = useTheme()
   // Faucets only exist on devnet, testnet and localnet.
-  const canAirdrop = cluster.id !== 'solana:mainnet'
+  const canAirdrop = ['solana:devnet', 'solana:localnet', 'solana:testnet'].includes(cluster.id)
   const value = balance.data?.value
   const balanceText = value !== undefined ? formatLamports(value) : balance.isError ? 'Unable to load' : 'Loading...'
   // A failed refetch keeps the last value, so say so rather than passing it off as current.
@@ -77,14 +77,14 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
             </View>
           </Button>
         ) : null}
-        {airdrop.isSuccess ? (
+        {canAirdrop && airdrop.isSuccess ? (
           <WalletUiStatusAlert
             description={`Signature: ${airdrop.data.slice(0, 8)}...${airdrop.data.slice(-8)}`}
             status="success"
             title="Airdrop confirmed"
           />
         ) : null}
-        {airdrop.isError ? (
+        {canAirdrop && airdrop.isError ? (
           <>
             <WalletUiStatusAlert description={formatError(airdrop.error)} status="danger" title="Airdrop failed" />
             <Button onPress={() => void Linking.openURL(WEB_FAUCET_URL)} variant="outline">

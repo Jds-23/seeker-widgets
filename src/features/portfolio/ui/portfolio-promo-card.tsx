@@ -38,7 +38,7 @@ export function PortfolioPromoCard({ address }: { address: string }) {
     const pinned = await pinPortfolioWidget()
     setHidden(true)
     if (!pinned) {
-      router.push('/tools/portfolio')
+      router.push('/portfolio')
     }
   }
 
@@ -60,7 +60,7 @@ export function PortfolioPromoCard({ address }: { address: string }) {
         </Pressable>
       </View>
       <CardDescription>
-        A widget with this wallet’s value, 24h move, PnL and top holdings, plus value charts in Tools.
+        A widget with this wallet’s value, 24h move, PnL and top holdings, plus value charts in Widgets.
       </CardDescription>
       <View className="flex-row gap-2">
         <Button className="flex-1" onPress={() => void trackAndPin()}>
@@ -71,7 +71,7 @@ export function PortfolioPromoCard({ address }: { address: string }) {
           className="flex-1"
           onPress={() => {
             track.mutate(address)
-            router.push('/tools/portfolio')
+            router.push('/portfolio')
           }}
           variant="outline"
         >

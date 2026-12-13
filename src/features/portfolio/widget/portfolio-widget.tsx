@@ -8,9 +8,10 @@ import type { ColorProp } from 'react-native-android-widget'
 import type { PortfolioSnapshot } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { formatPct, formatSignedUsd, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
+import { APP_SCHEME } from '@/lib/app-scheme'
 
 export const PORTFOLIO_WIDGET_NAME = 'Portfolio'
-export const PORTFOLIO_SCREEN_URI = 'demo://tools/portfolio'
+export const PORTFOLIO_SCREEN_URI = `${APP_SCHEME}://portfolio`
 
 type Theme = 'light' | 'dark'
 

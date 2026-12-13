@@ -10,9 +10,10 @@ import { STACK_PAGES, type CachedPage, type StackPage } from '@/features/memes/d
 import { formatAge, formatCompactUsd, formatPrice } from '@/features/memes/util/format-meme'
 import type { PortfolioSnapshot } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { formatPct, formatSignedUsd, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { APP_SCHEME } from '@/lib/app-scheme'
 
 export const MEME_WIDGET_NAME = 'MemeStack'
-const PORTFOLIO_SCREEN_URI = 'demo://tools/portfolio'
+const PORTFOLIO_SCREEN_URI = `${APP_SCHEME}://portfolio`
 const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 
 type Theme = 'light' | 'dark'
