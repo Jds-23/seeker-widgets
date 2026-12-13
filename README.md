@@ -41,6 +41,19 @@ This template depends on native modules and `expo-dev-client`, so use a developm
 You can start developing by editing the files inside the `src` directory. Expo Router routes live in `src/app`, and
 feature code lives in `src/features`.
 
+## CoinGecko proxy
+
+The widgets and charts get their data from CoinGecko through a Cloudflare Worker in [`proxy`](proxy), so the API key
+never ships in the app. The Worker allows only the paths the app uses, caches answers briefly and loosely
+limits requests per IP.
+
+To deploy your own:
+
+1. Rename the Worker in `proxy/cloudflare.config.ts` if you like, then run `bun install` in `proxy`.
+2. Put `COINGECKO_API_KEY` in a gitignored file, such as `proxy/.dev.vars`.
+3. Run `bun run deploy --secrets-file .dev.vars` in `proxy`. Later deploys keep the secret, so `bun run deploy` is enough.
+4. Put the URL it prints in `.env` as `EXPO_PUBLIC_COINGECKO_PROXY_URL`.
+
 ## Wallet and network notes
 
 - Devnet and Testnet have default RPC URLs. Localhost and Mainnet are disabled until you add an RPC URL in

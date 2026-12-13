@@ -1,0 +1,16 @@
+{
+  "name": "coingecko-proxy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy",
+    "dev": "cf dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261208.1",
+    "cf": "^1.1.0",
+    "typescript": "~6.0.3",
+    "wrangler": "^4.173.1"
+  }
+}
