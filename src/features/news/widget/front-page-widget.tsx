@@ -46,10 +46,20 @@ export interface FrontPageWidgetProps {
   isRefreshing?: boolean
   news: Snapshot<SolanaNews> | null
   now: number
+  /** Which story the newspaper shows; 0 is the lead. */
+  storyIndex?: number
   width: number
 }
 
-export function FrontPageWidget({ error, height, isRefreshing, news, now, width }: FrontPageWidgetProps) {
+export function FrontPageWidget({
+  error,
+  height,
+  isRefreshing,
+  news,
+  now,
+  storyIndex = 0,
+  width,
+}: FrontPageWidgetProps) {
   const scale = width / DESIGN_WIDTH
   const designHeight = height / scale
   const status = isRefreshing
@@ -67,7 +77,7 @@ export function FrontPageWidget({ error, height, isRefreshing, news, now, width 
   return designHeight < MIN_PAPER_HEIGHT ? (
     <Tape height={designHeight} news={news.data} scale={scale} status={status} />
   ) : (
-    <Paper height={designHeight} news={news.data} now={now} scale={scale} status={status} />
+    <Paper height={designHeight} news={news.data} now={now} scale={scale} status={status} storyIndex={storyIndex} />
   )
 }
 
@@ -91,8 +101,9 @@ function Empty({ message, scale }: { message: string; scale: number }) {
 }
 
 /** Leads with the newest story that has an hour of prices after it, so there's a move to show. */
-function pickLead(stories: NewsStory[]) {
-  return stories.find((story) => story.hourPct !== null) ?? stories[0]
+function leadFirst(stories: NewsStory[]) {
+  const lead = stories.find((story) => story.hourPct !== null) ?? stories[0]
+  return [lead, ...stories.filter((story) => story !== lead)]
 }
 
 function Paper({
@@ -101,19 +112,23 @@ function Paper({
   now,
   scale,
   status,
+  storyIndex,
 }: {
   height: number
   news: SolanaNews
   now: number
   scale: number
   status: string
+  storyIndex: number
 }) {
-  const lead = pickLead(news.stories)
-  const color = lead.sincePct >= 0 ? GREEN : RED
+  const stories = leadFirst(news.stories)
+  const position = storyIndex % stories.length
+  const story = stories[position]
+  const color = story.sincePct >= 0 ? GREEN : RED
   const chartWidth = 200
   // What's left under the banner, headline, source line and rule, minus the chart's label and the footer.
   const chartHeight = Math.max(50, height - 207)
-  const chart = storyChart(news.prices, lead.postedAt, chartWidth, chartHeight, color)
+  const chart = storyChart(news.prices, story.postedAt, chartWidth, chartHeight, color)
   const labelWidth = 76
   const labelLeft = Math.min(Math.max(chart.storyX - labelWidth / 2, 0), chartWidth - labelWidth)
 
@@ -153,12 +168,13 @@ function Paper({
           text={formatDate(now)}
         />
         <SvgWidget style={{ height: 28 * scale, width: 28 * scale }} svg={SOLANA_LOGO} />
+        {stories.length > 1 ? <NextButton position={position + 1} scale={scale} total={stories.length} /> : null}
       </FlexWidget>
 
       <FlexWidget
-        accessibilityLabel={`${lead.headline}. ${lead.source}. SOL ${formatMove(lead.sincePct)} since the story`}
+        accessibilityLabel={`${story.headline}. ${story.source}. SOL ${formatMove(story.sincePct)} since the story`}
         clickAction="OPEN_URI"
-        clickActionData={{ uri: lead.url }}
+        clickActionData={{ uri: story.url }}
         style={{
           flex: 1,
           flexDirection: 'column',
@@ -175,7 +191,7 @@ function Paper({
             maxLines={3}
             scale={scale}
             size={26}
-            text={shortenHeadline(lead.headline, 76)}
+            text={shortenHeadline(story.headline, 76)}
           />
         </FlexWidget>
         <Label
@@ -184,7 +200,7 @@ function Paper({
           lineHeight={16}
           scale={scale}
           size={12}
-          text={`${lead.source} · ${formatStoryTime(lead.postedAt, now)}`}
+          text={`${story.source} · ${formatStoryTime(story.postedAt, now)}`}
         />
         <FlexWidget style={{ backgroundColor: INK, height: 2 * scale, marginTop: 5 * scale, width: 'match_parent' }} />
 
@@ -196,7 +212,7 @@ function Paper({
               lineHeight={32}
               scale={scale}
               size={31}
-              text={formatMove(lead.sincePct)}
+              text={formatMove(story.sincePct)}
             />
             <Label color={INK} font="Figtree-SemiBold" scale={scale} size={13} text="since the story" />
             <Label
@@ -205,7 +221,7 @@ function Paper({
               scale={scale}
               size={15}
               style={{ marginTop: 5 * scale }}
-              text={lead.hourPct === null ? 'Just in' : verdict(lead.sincePct)}
+              text={story.hourPct === null ? 'Just in' : verdict(story.sincePct)}
             />
           </FlexWidget>
           <FlexWidget style={{ flexDirection: 'column', paddingTop: 8 * scale, width: chartWidth * scale }}>
@@ -225,6 +241,38 @@ function Paper({
       </FlexWidget>
 
       <Footer color={INK_SOFT} right={status} scale={scale} />
+    </FlexWidget>
+  )
+}
+
+/** The tap area is the banner's full height, so it's easier to hit than the pill it draws. */
+function NextButton({ position, scale, total }: { position: number; scale: number; total: number }) {
+  return (
+    <FlexWidget
+      accessibilityLabel={`Next story. Showing ${position} of ${total}`}
+      clickAction="NEXT_STORY"
+      style={{ height: 'match_parent', justifyContent: 'center', paddingLeft: 8 * scale }}
+    >
+      <FlexWidget
+        style={{
+          alignItems: 'center',
+          backgroundColor: '#FFFFFF',
+          borderRadius: 14 * scale,
+          flexDirection: 'row',
+          height: 28 * scale,
+          paddingHorizontal: 11 * scale,
+        }}
+      >
+        <Label
+          color={INK_SOFT}
+          font="Figtree-SemiBold"
+          scale={scale}
+          size={11}
+          style={{ marginRight: 5 * scale }}
+          text={`${position}/${total}`}
+        />
+        <Label color={RED} font="Figtree-ExtraBold" scale={scale} size={13} text="Next ›" />
+      </FlexWidget>
     </FlexWidget>
   )
 }
