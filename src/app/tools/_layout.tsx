@@ -49,10 +49,10 @@ export default function ToolsLayout() {
               foregroundColor={foregroundColor}
               icon="layers-outline"
               tintColor={tintColor}
-              title="Meme widgets"
+              title="Solana widgets"
             />
           ),
-          title: 'Meme widgets',
+          title: 'Solana widgets',
         }}
       />
       <Stack.Screen

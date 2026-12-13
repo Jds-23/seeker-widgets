@@ -1,5 +1,7 @@
 import { createMMKV } from 'react-native-mmkv'
 
+import type { Snapshot } from '@/lib/snapshot-widget'
+
 import type { BoardRow, MemePages, TokenSafety } from './coingecko-memes'
 
 // Separate storage so the widget's headless task can read it without loading the app's providers.
@@ -11,10 +13,7 @@ const SAFETY_MAX_AGE_MS = 6 * 60 * 60 * 1000
 export const STACK_PAGES = ['trending', 'new', 'movers', 'portfolio'] as const
 export type StackPage = (typeof STACK_PAGES)[number]
 
-export interface CachedPage<Data> {
-  data: Data
-  updatedAt: number
-}
+export type CachedPage<Data> = Snapshot<Data>
 
 function readJson<T>(key: string): T | null {
   const raw = storage.getString(key)

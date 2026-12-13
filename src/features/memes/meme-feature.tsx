@@ -6,24 +6,32 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { FRONT_PAGE_WIDGET_NAME } from '@/features/news/widget/front-page-widget'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { pinWidget } from '@/lib/snapshot-widget'
 
-import { pinLaunchBoardWidget } from './widget/launch-board-task-handler'
-import { pinMemeWidget } from './widget/meme-widget-task-handler'
+import { LAUNCH_BOARD_WIDGET_NAME } from './widget/launch-board-widget'
+import { MEME_WIDGET_NAME } from './widget/meme-widget'
 
 export function MemeFeature() {
   return (
     <ShellUiPage>
       <AddWidgetCard
+        description="Solana news and how SOL moved after it. Tap the story to read it, or the red banner to refresh. Make the widget shorter for a three-story ticker."
+        icon="newspaper-outline"
+        title="Front Page"
+        widgetName={FRONT_PAGE_WIDGET_NAME}
+      />
+      <AddWidgetCard
         description="New launchpad coins and how close they are to graduating. Tap a coin to open its chart, or the arrow to refresh."
         icon="rocket-outline"
-        onPin={pinLaunchBoardWidget}
+        widgetName={LAUNCH_BOARD_WIDGET_NAME}
         title="Launch Board"
       />
       <AddWidgetCard
         description="Tap a tab to switch page, scroll for more, tap a coin to open its chart. Refreshes about every 30 minutes, or tap ⟳."
         icon="layers-outline"
-        onPin={pinMemeWidget}
+        widgetName={MEME_WIDGET_NAME}
         title="Meme Stack"
       />
       <Card className="w-full p-4">
@@ -43,13 +51,13 @@ export function MemeFeature() {
 function AddWidgetCard({
   description,
   icon,
-  onPin,
   title,
+  widgetName,
 }: {
   description: string
   icon: ComponentProps<typeof Ionicons>['name']
-  onPin: () => Promise<boolean>
   title: string
+  widgetName: string
 }) {
   const { tintColor } = useTheme()
   const [pinUnsupported, setPinUnsupported] = useState(false)
@@ -69,7 +77,7 @@ function AddWidgetCard({
         {pinUnsupported ? null : (
           <Button
             accessibilityLabel={`Add ${title} to home screen`}
-            onPress={() => void onPin().then((pinned) => setPinUnsupported(!pinned))}
+            onPress={() => void pinWidget(widgetName).then((pinned) => setPinUnsupported(!pinned))}
           >
             <Ionicons color="white" name="add-circle-outline" size={18} />
             <Text>Add to home screen</Text>

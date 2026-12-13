@@ -19,12 +19,12 @@ type ToolItem = {
 
 const toolItems = [
   {
-    description: 'Launch Board and Meme Stack: new launches, trending coins and movers on your home screen.',
+    description: 'Solana news, new launches, trending coins and movers on your home screen.',
     href: '/tools/memes',
     icon: 'layers-outline',
     id: 'memes',
-    summary: 'Android home-screen widgets for meme coins.',
-    title: 'Meme widgets',
+    summary: 'Android home-screen widgets for Solana.',
+    title: 'Solana widgets',
   },
   {
     description: 'Track any Solana wallet on your home screen: value, 24h move, PnL and top holdings.',

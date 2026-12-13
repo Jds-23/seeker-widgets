@@ -46,6 +46,9 @@
         {
           "fonts": [
             "./assets/fonts/Anybody-Black.ttf",
+            "./assets/fonts/Anybody-CondensedBlack.ttf",
+            "./assets/fonts/Anybody-ExtraCondensedBlack.ttf",
+            "./assets/fonts/Anybody-SemiCondensedBlack.ttf",
             "./assets/fonts/Figtree-ExtraBold.ttf",
             "./assets/fonts/Figtree-SemiBold.ttf"
           ],
@@ -62,6 +65,18 @@
               "updatePeriodMillis": 1800000,
               "resizeMode": "horizontal|vertical",
               "widgetFeatures": "reconfigurable|configuration_optional"
+            },
+            {
+              "name": "FrontPage",
+              "label": "Front Page",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "description": "Solana news and how SOL moved after each story",
+              "previewImage": "./assets/widget-preview/front-page.png",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
             },
             {
               "name": "LaunchBoard",

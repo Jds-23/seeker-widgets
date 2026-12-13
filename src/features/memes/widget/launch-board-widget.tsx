@@ -24,7 +24,7 @@ const YELLOW = '#FFD400'
 const BLACK = '#111111'
 const DIVIDER = 'rgba(17, 17, 17, 0.22)'
 
-const ARROW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 26"><path d="M12 23V3M3 12l9-9 9 9" fill="none" stroke="${YELLOW}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+const ARROW = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M12 23V3M3 12l9-9 9 9" fill="none" stroke="${YELLOW}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 
 export interface LaunchBoardWidgetProps {
   board: CachedPage<BoardRow[]> | null

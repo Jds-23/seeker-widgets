@@ -1,5 +1,5 @@
 import type { WidgetTaskHandlerProps } from 'react-native-android-widget'
-import { requestPinWidget, requestWidgetUpdate } from 'react-native-android-widget'
+import { requestWidgetUpdate } from 'react-native-android-widget'
 
 import { memePageFetchers, type MemePages } from '@/features/memes/data-access/coingecko-memes'
 import {
@@ -124,13 +124,4 @@ export async function renderCachedMemeWidgets() {
     renderWidget: ({ widgetId }) => themed({ content: readContent(getWidgetPage(widgetId)) }),
     widgetName: MEME_WIDGET_NAME,
   })
-}
-
-/** Opens the launcher's "Add widget" prompt. Resolves false when the launcher can't pin widgets. */
-export async function pinMemeWidget() {
-  try {
-    return await requestPinWidget({ widgetName: MEME_WIDGET_NAME })
-  } catch {
-    return false
-  }
 }
