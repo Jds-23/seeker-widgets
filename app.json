@@ -40,7 +40,56 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/Anybody-Black.ttf",
+            "./assets/fonts/Figtree-ExtraBold.ttf",
+            "./assets/fonts/Figtree-SemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Portfolio",
+              "label": "Solana Portfolio",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "description": "Wallet value, 24h move, PnL and top holdings",
+              "previewImage": "./assets/widget-preview/portfolio.png",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical",
+              "widgetFeatures": "reconfigurable|configuration_optional"
+            },
+            {
+              "name": "LaunchBoard",
+              "label": "Launch Board",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "description": "New Solana meme coins and how close they are to graduating",
+              "previewImage": "./assets/widget-preview/launch-board.png",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "MemeStack",
+              "label": "Meme Stack",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 4,
+              "description": "Trending memes, new launches, movers and your portfolio in one widget",
+              "previewImage": "./assets/widget-preview/meme-stack.png",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "demo",
     "slug": "demo",

@@ -27,6 +27,48 @@ export default function ToolsLayout() {
           title: 'Tools',
         }}
       />
+      <Stack.Screen
+        name="fortune"
+        options={{
+          headerTitle: () => (
+            <ShellUiHeaderTitle
+              foregroundColor={foregroundColor}
+              icon="sparkles-outline"
+              tintColor={tintColor}
+              title="Fortune cookie"
+            />
+          ),
+          title: 'Fortune cookie',
+        }}
+      />
+      <Stack.Screen
+        name="memes"
+        options={{
+          headerTitle: () => (
+            <ShellUiHeaderTitle
+              foregroundColor={foregroundColor}
+              icon="layers-outline"
+              tintColor={tintColor}
+              title="Meme widgets"
+            />
+          ),
+          title: 'Meme widgets',
+        }}
+      />
+      <Stack.Screen
+        name="portfolio"
+        options={{
+          headerTitle: () => (
+            <ShellUiHeaderTitle
+              foregroundColor={foregroundColor}
+              icon="pie-chart-outline"
+              tintColor={tintColor}
+              title="Portfolio widget"
+            />
+          ),
+          title: 'Portfolio widget',
+        }}
+      />
       <Stack.Screen name="network" options={{ title: 'Network tools' }} />
       <Stack.Screen name="transaction" options={{ title: 'Transaction tools' }} />
       <Stack.Screen

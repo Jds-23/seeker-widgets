@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/utils'
 import type { ComponentProps } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import type { Theme } from '@/features/shell/data-access/use-theme'
 import { setTheme, useTheme } from '@/features/shell/data-access/use-theme'
+import { Text } from '@/components/ui/text'
 
 type ThemeIcon = ComponentProps<typeof Ionicons>['name']
 

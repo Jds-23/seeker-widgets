@@ -1,15 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { useState } from 'react'
-import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
-import { Input } from 'heroui-native/input'
-import { Text, View } from 'react-native'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { AppClusterSwitcher } from '@/features/core/ui/app-cluster-switcher'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { Text } from '@/components/ui/text'
 
 export function SettingsFeatureCluster() {
   const { cluster, clusters, resetClusters, updateClusterUrl } = useAppCluster()
@@ -23,13 +24,13 @@ export function SettingsFeatureCluster() {
   return (
     <ShellUiPage>
       <Card className="gap-4 p-5">
-        <Card.Body className="gap-1">
+        <CardContent className="px-0 gap-1">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="server-outline" size={22} />
-            <Card.Title className="text-xl font-bold">Cluster</Card.Title>
+            <CardTitle className="text-xl font-bold">Cluster</CardTitle>
           </View>
-          <Card.Description className="leading-relaxed">RPC and wallet authorization target.</Card.Description>
-        </Card.Body>
+          <CardDescription className="leading-relaxed">RPC and wallet authorization target.</CardDescription>
+        </CardContent>
         <AppClusterSwitcher
           onSelectCluster={(clusterId) => {
             setSelectedClusterId(clusterId)
@@ -40,15 +41,15 @@ export function SettingsFeatureCluster() {
       </Card>
       {selectedCluster ? (
         <Card className="gap-4 p-5">
-          <Card.Body className="gap-1">
+          <CardContent className="px-0 gap-1">
             <View className="flex-row items-center gap-2">
               <Ionicons color={tintColor} name="link-outline" size={22} />
-              <Card.Title className="text-xl font-bold">{selectedCluster.label} URL</Card.Title>
+              <CardTitle className="text-xl font-bold">{selectedCluster.label} URL</CardTitle>
             </View>
-            <Card.Description className="leading-relaxed">
+            <CardDescription className="leading-relaxed">
               Leave the URL empty to keep this cluster visible but disabled.
-            </Card.Description>
-          </Card.Body>
+            </CardDescription>
+          </CardContent>
           <Input
             autoCapitalize="none"
             autoCorrect={false}
@@ -80,7 +81,7 @@ export function SettingsFeatureCluster() {
                 }
               }}
             >
-              Update URL
+              <Text>Update URL</Text>
             </Button>
             <Button
               variant="ghost"
@@ -90,7 +91,7 @@ export function SettingsFeatureCluster() {
                 setStatus('Cluster settings reset to default.')
               }}
             >
-              Reset to Default
+              <Text>Reset to Default</Text>
             </Button>
           </View>
         </Card>

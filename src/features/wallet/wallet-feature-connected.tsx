@@ -1,12 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { Account, useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Link } from 'expo-router'
-import { Button } from 'heroui-native/button'
+import { Button } from '@/components/ui/button'
 import { View } from 'react-native'
 
+import { PortfolioPromoCard } from '@/features/portfolio/ui/portfolio-promo-card'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureBalance } from '@/features/wallet/wallet-feature-balance'
+import { Text } from '@/components/ui/text'
 
 export function WalletFeatureConnected({
   account,
@@ -21,11 +23,12 @@ export function WalletFeatureConnected({
     <View className="gap-6">
       <WalletFeatureAccount account={account} disconnect={wallet.disconnect} />
       <WalletFeatureBalance account={account} />
+      <PortfolioPromoCard address={account.address} key={account.address} />
       <Link asChild href="./activity">
         <Button variant="outline">
           <View className="flex-row items-center justify-center gap-2">
             <Ionicons color={tintColor} name="time-outline" size={18} />
-            <Button.Label>Activity</Button.Label>
+            <Text>Activity</Text>
           </View>
         </Button>
       </Link>

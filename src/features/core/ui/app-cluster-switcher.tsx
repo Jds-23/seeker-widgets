@@ -1,11 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
-import { Chip } from 'heroui-native/chip'
-import { Description } from 'heroui-native/description'
-import { Label } from 'heroui-native/label'
-import { cn } from 'heroui-native/utils'
+import { cn } from '@/lib/utils'
 import { Pressable, View } from 'react-native'
 
+import { StatusBadge } from '@/components/status-badge'
+import { Text } from '@/components/ui/text'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 
 export function AppClusterSwitcher({
@@ -44,17 +43,19 @@ export function AppClusterSwitcher({
           >
             <View className="flex-1 gap-1">
               <View className="flex-row items-center gap-2">
-                <Label
+                <Text
                   className={cn(
                     'text-base font-semibold',
                     isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-neutral-900 dark:text-white',
                   )}
                 >
                   {cluster.label}
-                </Label>
+                </Text>
                 {isActive ? <Ionicons color="#22C55E" name="checkmark-circle" size={16} /> : null}
               </View>
-              <Description>{cluster.url || 'No RPC URL configured.'}</Description>
+              <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+                {cluster.url || 'No RPC URL configured.'}
+              </Text>
             </View>
             <ClusterStatusChip isActive={isActive} isEnabled={cluster.isEnabled} />
           </Pressable>
@@ -66,24 +67,7 @@ export function AppClusterSwitcher({
 
 function ClusterStatusChip({ isActive, isEnabled }: { isActive: boolean; isEnabled: boolean }) {
   if (isActive) {
-    return (
-      <Chip color="success" size="sm" variant="soft">
-        Active
-      </Chip>
-    )
+    return <StatusBadge tone="success">Active</StatusBadge>
   }
-
-  if (isEnabled) {
-    return (
-      <Chip color="default" size="sm" variant="soft">
-        Ready
-      </Chip>
-    )
-  }
-
-  return (
-    <Chip color="warning" size="sm" variant="soft">
-      Disabled
-    </Chip>
-  )
+  return isEnabled ? <StatusBadge>Ready</StatusBadge> : <StatusBadge tone="warning">Disabled</StatusBadge>
 }

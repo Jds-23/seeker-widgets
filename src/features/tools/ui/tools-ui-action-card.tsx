@@ -1,8 +1,9 @@
 import { type ReactNode, useState } from 'react'
 import { View } from 'react-native'
-import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
-import { Input } from 'heroui-native/input'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Text } from '@/components/ui/text'
 
 import { formatError } from '@/features/wallet/util/format-error'
 import { ToolsUiStatusAlert } from '@/features/tools/ui/tools-ui-status-alert'
@@ -36,16 +37,16 @@ export function ToolsUiActionCard({
 
   return (
     <Card className="w-full gap-3 p-4">
-      <Card.Body className="gap-4">
+      <CardContent className="px-0 gap-4">
         <View className="gap-1">
-          <Card.Title className="text-xl font-bold">{title}</Card.Title>
-          <Card.Description className="leading-relaxed">{description}</Card.Description>
+          <CardTitle className="text-xl font-bold">{title}</CardTitle>
+          <CardDescription className="leading-relaxed">{description}</CardDescription>
         </View>
         {renderExtra?.(text)}
         <Input autoCapitalize="none" editable={!isLoading} onChangeText={setText} placeholder="Text" value={text} />
         {status ? <ToolsUiStatusAlert {...status} /> : null}
         <Button
-          isDisabled={submitDisabled}
+          disabled={submitDisabled}
           variant="outline"
           onPress={async () => {
             const value = text.trim()
@@ -65,9 +66,9 @@ export function ToolsUiActionCard({
             }
           }}
         >
-          {isLoading ? 'Working...' : actionLabel}
+          <Text>{isLoading ? 'Working...' : actionLabel}</Text>
         </Button>
-      </Card.Body>
+      </CardContent>
     </Card>
   )
 }

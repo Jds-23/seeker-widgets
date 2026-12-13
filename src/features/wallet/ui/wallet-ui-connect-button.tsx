@@ -1,10 +1,10 @@
-import { Button, type ButtonRootProps } from 'heroui-native/button'
-import { useToast } from 'heroui-native/toast'
-import type { PropsWithChildren } from 'react'
+import { useState, type PropsWithChildren } from 'react'
+import { View } from 'react-native'
 
+import { Button, type ButtonProps } from '@/components/ui/button'
+import { Text } from '@/components/ui/text'
+import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
 import { formatError } from '@/features/wallet/util/format-error'
-
-const WALLET_CONNECT_TOAST_ID = 'wallet-connect-error'
 
 function getErrorCode(error: unknown) {
   if (error !== null && typeof error === 'object' && 'code' in error) {
@@ -42,37 +42,34 @@ export function WalletUiConnectButton({
   children = 'Connect Wallet',
   connect,
   size,
-}: PropsWithChildren<{ connect: () => Promise<unknown>; size?: ButtonRootProps['size'] }>) {
-  const { toast } = useToast()
+}: PropsWithChildren<{ connect: () => Promise<unknown>; size?: ButtonProps['size'] }>) {
+  const [error, setError] = useState<{ description: string; title: string } | null>(null)
+  const [isConnecting, setIsConnecting] = useState(false)
 
   async function handleConnect() {
+    setError(null)
+    setIsConnecting(true)
     try {
-      toast.hide(WALLET_CONNECT_TOAST_ID)
       await connect()
-    } catch (error) {
-      const isCanceled = isWalletConnectionCanceled(error)
-
-      toast.show({
-        actionLabel: 'Try again',
+    } catch (caught) {
+      const isCanceled = isWalletConnectionCanceled(caught)
+      setError({
         description: isCanceled
           ? 'The wallet connection request was dismissed before authorization completed.'
-          : formatError(error),
-        duration: 'persistent',
-        id: WALLET_CONNECT_TOAST_ID,
-        label: isCanceled ? 'Wallet connection canceled' : 'Could not connect wallet',
-        onActionPress: ({ hide }) => {
-          hide(WALLET_CONNECT_TOAST_ID)
-          void handleConnect()
-        },
-        placement: 'bottom',
-        variant: isCanceled ? 'warning' : 'danger',
+          : formatError(caught),
+        title: isCanceled ? 'Wallet connection canceled' : 'Could not connect wallet',
       })
+    } finally {
+      setIsConnecting(false)
     }
   }
 
   return (
-    <Button size={size} onPress={() => void handleConnect()}>
-      {children}
-    </Button>
+    <View className="gap-3">
+      <Button disabled={isConnecting} onPress={() => void handleConnect()} size={size}>
+        <Text>{isConnecting ? 'Connecting...' : children}</Text>
+      </Button>
+      {error ? <WalletUiStatusAlert description={error.description} status="danger" title={error.title} /> : null}
+    </View>
   )
 }

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { AppIdentity } from '@wallet-ui/react-native-kit'
 import { MobileWalletProvider } from '@wallet-ui/react-native-kit'
-import { HeroUINativeProvider } from 'heroui-native/provider'
+import { PortalHost } from '@rn-primitives/portal'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import type { PropsWithChildren, ReactNode } from 'react'
@@ -17,13 +17,11 @@ const clusterConfig = createClusterProps()
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
-        <QueryClientProvider client={queryClient}>
-          <ClusterProvider store={clusterConfig.store}>
-            <AppWalletProviders>{children}</AppWalletProviders>
-          </ClusterProvider>
-        </QueryClientProvider>
-      </HeroUINativeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ClusterProvider store={clusterConfig.store}>
+          <AppWalletProviders>{children}</AppWalletProviders>
+        </ClusterProvider>
+      </QueryClientProvider>
     </GestureHandlerRootView>
   )
 }
@@ -33,9 +31,11 @@ function AppWalletProviders({ children }: PropsWithChildren) {
 
   return (
     <MobileWalletProvider cluster={cluster} identity={identity}>
-      <View className="flex-1 bg-white dark:bg-black">
+      <View className="flex-1 bg-background">
         {children}
         <ShellUiThemeStatusBar />
+        {/* Overlays from React Native Reusables (Select, Popover, ...) render here. */}
+        <PortalHost />
       </View>
     </MobileWalletProvider>
   )

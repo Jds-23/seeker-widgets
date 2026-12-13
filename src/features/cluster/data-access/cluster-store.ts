@@ -41,7 +41,7 @@ export const DEFAULT_CLUSTERS = [
   {
     id: 'solana:devnet' as SolanaClusterId,
     label: 'Devnet',
-    url: 'https://api.devnet.solana.com',
+    url: process.env.EXPO_PUBLIC_SOLANA_DEVNET_RPC_URL || 'https://api.devnet.solana.com',
   },
   {
     id: 'solana:testnet' as SolanaClusterId,

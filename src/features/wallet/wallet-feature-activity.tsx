@@ -2,10 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { getExplorerUrl, useMobileWallet } from '@wallet-ui/react-native-kit'
 import type { Account } from '@wallet-ui/react-native-kit'
 import * as Linking from 'expo-linking'
-import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
-import { Chip } from 'heroui-native/chip'
-import { Pressable, Text, View } from 'react-native'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
+import { StatusBadge } from '@/components/status-badge'
+import { Pressable, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -15,6 +15,7 @@ import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-bu
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatError } from '@/features/wallet/util/format-error'
+import { Text } from '@/components/ui/text'
 
 type WalletActivityGroup = {
   dateKey: string
@@ -120,32 +121,31 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
   return (
     <View className="gap-5">
       <Card className="w-full gap-3 p-4">
-        <Card.Body className="gap-3">
+        <CardContent className="px-0 gap-3">
           <View className="gap-1">
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-row items-center gap-2">
                 <Ionicons color={tintColor} name="time-outline" size={22} />
-                <Card.Title className="text-xl font-bold">Activity</Card.Title>
+                <CardTitle className="text-xl font-bold">Activity</CardTitle>
               </View>
               <Button
                 accessibilityLabel="Refresh activity"
-                isDisabled={activity.isFetching}
-                isIconOnly
-                size="sm"
+                disabled={activity.isFetching}
+                size="icon"
                 variant="ghost"
                 onPress={() => void activity.refetch()}
               >
                 <Ionicons color={tintColor} name={activity.isFetching ? 'sync-outline' : 'refresh-outline'} size={20} />
               </Button>
             </View>
-            <Card.Description className="leading-relaxed">
+            <CardDescription className="leading-relaxed">
               Latest confirmed transactions on {cluster.label}.
-            </Card.Description>
+            </CardDescription>
           </View>
           {activity.isError ? (
             <WalletUiStatusAlert description={formatError(activity.error)} status="danger" title="Activity error" />
           ) : null}
-        </Card.Body>
+        </CardContent>
       </Card>
 
       {activity.isLoading ? (
@@ -165,7 +165,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                 {group.title}
               </Text>
               <Card className="w-full gap-3 p-4">
-                <Card.Body className="gap-4">
+                <CardContent className="px-0 gap-4">
                   {group.transactions.map((transaction) => {
                     const explorerUrl = getExplorerUrl({
                       network: {
@@ -193,9 +193,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                             </Pressable>
                             <Ionicons color={tintColor} name="open-outline" size={16} />
                           </View>
-                          <Chip color={transactionStatus.color} size="sm" variant="soft">
-                            {transactionStatus.label}
-                          </Chip>
+                          <StatusBadge tone={transactionStatus.color}>{transactionStatus.label}</StatusBadge>
                         </View>
                         <View className="flex-row items-center justify-between gap-3">
                           <Text className="flex-1 text-sm text-neutral-600 dark:text-neutral-300">
@@ -208,7 +206,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                       </View>
                     )
                   })}
-                </Card.Body>
+                </CardContent>
               </Card>
             </View>
           ))}
