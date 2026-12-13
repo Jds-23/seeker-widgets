@@ -119,13 +119,13 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
 
   return (
     <View className="gap-5">
-      <Card className="w-full gap-3 p-4">
-        <CardContent className="px-0 gap-3">
+      <Card className="w-full gap-3">
+        <CardContent className="gap-3">
           <View className="gap-1">
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-row items-center gap-2">
                 <Ionicons color={tintColor} name="time-outline" size={22} />
-                <CardTitle className="text-xl font-bold">Activity</CardTitle>
+                <CardTitle>Activity</CardTitle>
               </View>
               <Button
                 accessibilityLabel="Refresh activity"
@@ -148,23 +148,19 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
       </Card>
 
       {activity.isLoading ? (
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">Loading activity...</Text>
+        <Text className="text-sm text-muted-foreground">Loading activity...</Text>
       ) : transactions === undefined ? (
         // Without this branch a failed read falls through to the empty state and claims there is
         // no activity, which is indistinguishable from a genuinely empty history.
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">Unable to load activity.</Text>
+        <Text className="text-sm text-muted-foreground">Unable to load activity.</Text>
       ) : groups.length ? (
         <View className="gap-5">
-          {isStale ? (
-            <Text className="text-sm text-neutral-500 dark:text-neutral-400">Last known activity; refresh failed</Text>
-          ) : null}
+          {isStale ? <Text className="text-sm text-muted-foreground">Last known activity; refresh failed</Text> : null}
           {groups.map((group) => (
             <View className="gap-3" key={group.dateKey}>
-              <Text className="text-sm font-semibold uppercase text-neutral-500 dark:text-neutral-400">
-                {group.title}
-              </Text>
-              <Card className="w-full gap-3 p-4">
-                <CardContent className="px-0 gap-4">
+              <Text className="text-sm font-strong uppercase text-muted-foreground">{group.title}</Text>
+              <Card className="w-full gap-3">
+                <CardContent className="gap-4">
                   {group.transactions.map((transaction) => {
                     const explorerUrl = getExplorerUrl({
                       network: {
@@ -186,19 +182,17 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                               accessibilityRole="link"
                               onPress={() => void Linking.openURL(explorerUrl)}
                             >
-                              <Text className="font-mono text-base font-semibold text-blue-600 underline dark:text-blue-400">
-                                {ellipsify(transaction.signature)}
-                              </Text>
+                              <Text className="font-mono underline">{ellipsify(transaction.signature)}</Text>
                             </Pressable>
                             <Ionicons color={tintColor} name="open-outline" size={16} />
                           </View>
                           <StatusBadge tone={transactionStatus.color}>{transactionStatus.label}</StatusBadge>
                         </View>
                         <View className="flex-row items-center justify-between gap-3">
-                          <Text className="flex-1 text-sm text-neutral-600 dark:text-neutral-300">
+                          <Text className="flex-1 text-sm text-muted-foreground">
                             Slot {transaction.slot.toLocaleString()}
                           </Text>
-                          <Text className="text-right text-sm text-neutral-600 dark:text-neutral-300">
+                          <Text className="text-right text-sm text-muted-foreground">
                             {formatTime(transaction.blockTime)}
                           </Text>
                         </View>
@@ -211,7 +205,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
           ))}
         </View>
       ) : (
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">No recent activity found.</Text>
+        <Text className="text-sm text-muted-foreground">No recent activity found.</Text>
       )}
     </View>
   )

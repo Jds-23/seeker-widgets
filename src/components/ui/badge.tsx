@@ -26,12 +26,12 @@ const badgeVariants = cva(
   },
 )
 
-const badgeTextVariants = cva('text-xs font-medium', {
+const badgeTextVariants = cva('font-strong text-xs', {
   variants: {
     variant: {
       default: 'text-primary-foreground',
       secondary: 'text-secondary-foreground',
-      destructive: 'text-white',
+      destructive: 'text-background',
       outline: 'text-foreground',
     },
   },

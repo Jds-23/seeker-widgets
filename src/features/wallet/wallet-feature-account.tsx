@@ -1,13 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Account } from '@wallet-ui/react-native-kit'
 import * as Clipboard from 'expo-clipboard'
-import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
-import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { COLORS } from '@/lib/look'
 import { showToast } from '@/lib/toast'
 import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { useHasSeekerGenesisToken } from '@/features/wallet/data-access/use-has-seeker-genesis-token'
@@ -16,7 +15,6 @@ import { formatError } from '@/features/wallet/util/format-error'
 
 export function WalletFeatureAccount({ account, disconnect }: { account: Account; disconnect: () => Promise<void> }) {
   const label = account.label ?? 'Mobile wallet'
-  const { tintColor } = useTheme()
   const [isDisconnecting, setIsDisconnecting] = useState(false)
   const { data: skrDomain } = useGetPrimarySkrDomain(account.address)
   const { data: isSeekerVerified } = useHasSeekerGenesisToken(account.address)
@@ -42,38 +40,40 @@ export function WalletFeatureAccount({ account, disconnect }: { account: Account
   }
 
   return (
-    <Card className="gap-2 p-5">
-      <View className="flex-row items-center gap-2">
-        <Ionicons color={tintColor} name="wallet-outline" size={22} />
-        <CardTitle className="flex-1 text-xl font-bold">{label}</CardTitle>
-        <Pressable
+    <View>
+      <View className="flex-row items-center">
+        <Text className="flex-1 font-strong" numberOfLines={1}>
+          {label} · {ellipsify(account.address, 4)}
+        </Text>
+        <Button
+          accessibilityLabel="Copy wallet address"
+          onPress={() => void handleCopyAddress()}
+          size="icon"
+          variant="ghost"
+        >
+          <Ionicons color={COLORS.wallet.ink} name="copy-outline" size={18} />
+        </Button>
+        <Button
           accessibilityLabel="Disconnect wallet"
-          accessibilityRole="button"
-          className="items-center justify-center rounded-full"
           disabled={isDisconnecting}
           onPress={() => void handleDisconnect()}
+          size="icon"
+          variant="ghost"
         >
-          <Ionicons color={tintColor} name="power" size={18} />
-        </Pressable>
+          <Ionicons color={COLORS.wallet.ink} name="power" size={18} />
+        </Button>
       </View>
-      <View className="flex-row items-center gap-2">
-        <CardDescription className="leading-relaxed">
-          {skrDomain ? `${skrDomain} · ${ellipsify(account.address)}` : ellipsify(account.address)}
-        </CardDescription>
-        <Pressable
-          accessibilityLabel="Copy wallet address"
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={() => void handleCopyAddress()}
-        >
-          <Ionicons color={tintColor} name="copy-outline" size={16} />
-        </Pressable>
-      </View>
-      {isSeekerVerified ? (
-        <Badge className="self-start border-transparent bg-success/15">
-          <Text className="text-success">Seeker verified</Text>
-        </Badge>
+      {skrDomain || isSeekerVerified ? (
+        <View className="flex-row flex-wrap items-center gap-x-3">
+          {skrDomain ? <Text className="text-sm">{skrDomain}</Text> : null}
+          {isSeekerVerified ? (
+            <View className="flex-row items-center gap-1">
+              <Ionicons color={COLORS.wallet.ink} name="checkmark-circle" size={16} />
+              <Text className="text-sm">Seeker verified</Text>
+            </View>
+          ) : null}
+        </View>
       ) : null}
-    </Card>
+    </View>
   )
 }

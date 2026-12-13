@@ -8,9 +8,9 @@
 
 ## Status (14 Dec)
 
-- Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`).
+- Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b.
 - Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
-- **Next: Phase 1b, app look.** Added because the plan styled widgets only; app screens still use the template's look.
+- **Next: Phase 2, coin screen.**
 
 ## Rules
 
@@ -71,7 +71,7 @@
 
 **Done when:** fresh install, Fake Wallet connects and signs with zero SOL; Portfolio widget fills in.
 
-## Phase 1b: App look (14 Dec, before coin screen)
+## Phase 1b: App look (done)
 
 **Why:** Front Page + Launch Board widgets were drawn from the design, with their own fonts + colours. App screens use template parts: white cards, blue buttons, system font. Doing this first means coin + trade screens start in the right style.
 

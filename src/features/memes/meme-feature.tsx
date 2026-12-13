@@ -1,13 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { Link } from 'expo-router'
-import { type ComponentProps, useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { type ReactNode, useState } from 'react'
+import { Image, type ImageSourcePropType, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
 import { Text } from '@/components/ui/text'
-import { useTheme } from '@/features/shell/data-access/use-theme'
 import { FRONT_PAGE_WIDGET_NAME } from '@/features/news/widget/front-page-widget'
+import { pinPortfolioWidget } from '@/features/portfolio/widget/widget-task-handler'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { pinWidget } from '@/lib/snapshot-widget'
 
@@ -15,92 +13,107 @@ import { LAUNCH_BOARD_WIDGET_NAME } from './widget/launch-board-widget'
 import { MEME_WIDGET_NAME } from './widget/meme-widget'
 
 export function MemeFeature() {
-  const { tintColor } = useTheme()
-
   return (
-    <ShellUiPage>
-      <Link asChild href="/portfolio">
-        <Pressable accessibilityRole="button">
-          <Card className="w-full gap-3 p-4">
-            <View className="flex-row items-center gap-2">
-              <Ionicons color={tintColor} name="pie-chart-outline" size={20} />
-              <CardTitle className="flex-1 text-lg font-bold">Portfolio</CardTitle>
-              <Ionicons color={tintColor} name="chevron-forward" size={18} />
-            </View>
-            <CardDescription>
-              Track any Solana wallet on your home screen: value, 24h move, PnL and top holdings.
-            </CardDescription>
-          </Card>
-        </Pressable>
-      </Link>
-      <AddWidgetCard
-        description="Solana news and how SOL moved after it. Tap the story to read it, or the red banner to refresh. Make the widget shorter for a three-story ticker."
-        icon="newspaper-outline"
+    <ShellUiPage contentClassName="gap-12 pb-6">
+      <WidgetSection
+        aspectRatio={600 / 572}
+        description="The top Solana story, and what SOL did after it."
+        pin={() => pinWidget(FRONT_PAGE_WIDGET_NAME)}
+        preview={require('@/assets/widget-preview/front-page.png')}
+        previewLabel="Front Page widget with a Solana headline and a SOL price chart"
         title="Front Page"
-        widgetName={FRONT_PAGE_WIDGET_NAME}
       />
-      <AddWidgetCard
-        description="New launchpad coins and how close they are to graduating. Tap a coin to open its chart, or the arrow to refresh."
-        icon="rocket-outline"
-        widgetName={LAUNCH_BOARD_WIDGET_NAME}
+      <WidgetSection
+        aspectRatio={600 / 572}
+        description="Brand new coins, and how close each is to graduating."
+        pin={() => pinWidget(LAUNCH_BOARD_WIDGET_NAME)}
+        preview={require('@/assets/widget-preview/launch-board.png')}
+        previewLabel="Launch Board widget with a list of new coins and their progress"
         title="Launch Board"
       />
-      <AddWidgetCard
-        description="Tap a tab to switch page, scroll for more, tap a coin to open its chart. Refreshes about every 30 minutes, or tap ⟳."
-        icon="layers-outline"
-        widgetName={MEME_WIDGET_NAME}
+      <WidgetSection
+        aspectRatio={600 / 573}
+        description="What a wallet is worth, today’s move and its top coins."
+        pin={pinPortfolioWidget}
+        preview={require('@/assets/widget-preview/portfolio.png')}
+        previewLabel="Portfolio widget with a wallet’s value, profit and top coins"
+        title="Solana Portfolio"
+      >
+        <Link asChild href="/portfolio">
+          <Button variant="outline">
+            <Text>Track any wallet</Text>
+          </Button>
+        </Link>
+      </WidgetSection>
+      <WidgetSection
+        aspectRatio={600 / 770}
+        description="Trending coins, new launches, big movers and your wallet."
+        pin={() => pinWidget(MEME_WIDGET_NAME)}
+        preview={require('@/assets/widget-preview/meme-stack.png')}
+        previewLabel="Meme Stack widget with a list of trending coins and their prices"
         title="Meme Stack"
       />
-      <Card className="w-full p-4">
-        <CardContent className="gap-2 px-0">
-          <CardTitle className="text-lg font-bold">How Trending is filtered</CardTitle>
-          <CardDescription>
-            Launchpad tokens with a GeckoTerminal trust score of 75+, $25K+ liquidity, $50K+ daily volume, and no known
-            mint or freeze authority. This lowers the risk but doesn’t make a token safe. New launches aren’t
-            safety-checked.
-          </CardDescription>
-        </CardContent>
-      </Card>
+      <View className="gap-2">
+        <Text variant="muted">
+          Trending only shows launchpad coins with a GeckoTerminal trust score of 75+, $25K+ liquidity, $50K+ daily
+          volume and no known mint or freeze authority. That doesn’t make a coin safe. New launches aren’t
+          safety-checked.
+        </Text>
+        <Text variant="muted">Data provided by CoinGecko.</Text>
+      </View>
     </ShellUiPage>
   )
 }
 
-function AddWidgetCard({
+function WidgetSection({
+  aspectRatio,
+  children,
   description,
-  icon,
+  pin,
+  preview,
+  previewLabel,
   title,
-  widgetName,
 }: {
+  aspectRatio: number
+  children?: ReactNode
   description: string
-  icon: ComponentProps<typeof Ionicons>['name']
+  pin: () => Promise<boolean>
+  preview: ImageSourcePropType
+  previewLabel: string
   title: string
-  widgetName: string
 }) {
-  const { tintColor } = useTheme()
   const [pinUnsupported, setPinUnsupported] = useState(false)
 
   return (
-    <Card className="w-full p-4">
-      <CardContent className="gap-3 px-0">
-        <View className="flex-row items-center gap-2">
-          <Ionicons color={tintColor} name={icon} size={20} />
-          <CardTitle className="flex-1 text-lg font-bold">{title}</CardTitle>
-        </View>
-        <CardDescription>
+    <View className="gap-4">
+      <View className="w-full overflow-hidden border border-border" style={{ aspectRatio, borderRadius: '8%' }}>
+        <Image
+          accessibilityLabel={previewLabel}
+          accessible
+          resizeMode="contain"
+          source={preview}
+          style={{ height: '100%', transform: [{ scale: 1.01 }], width: '100%' }}
+        />
+      </View>
+      <View className="gap-1">
+        <Text className="text-[25px] leading-8" variant="h3">
+          {title}
+        </Text>
+        <Text className="text-muted-foreground">
           {pinUnsupported
             ? `Your launcher can’t add widgets from apps. Long-press your home screen → Widgets → Tape → ${title}.`
             : description}
-        </CardDescription>
-        {pinUnsupported ? null : (
-          <Button
-            accessibilityLabel={`Add ${title} to home screen`}
-            onPress={() => void pinWidget(widgetName).then((pinned) => setPinUnsupported(!pinned))}
-          >
-            <Ionicons color="white" name="add-circle-outline" size={18} />
-            <Text>Add to home screen</Text>
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+        </Text>
+      </View>
+      {pinUnsupported ? null : (
+        <Button
+          accessibilityLabel={`Add ${title} to home screen`}
+          onPress={() => void pin().then((pinned) => setPinUnsupported(!pinned))}
+        >
+          <Text>Add to home screen</Text>
+        </Button>
+      )}
+      {children}
+    </View>
   )
 }

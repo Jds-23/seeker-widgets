@@ -24,7 +24,7 @@ function Alert({
     >
       <View
         role="alert"
-        className={cn('bg-card border-border relative w-full rounded-lg border px-4 pb-2 pt-3.5', className)}
+        className={cn('border-border relative w-full rounded-[17px] border px-4 pb-2 pt-3.5', className)}
         {...props}
       >
         <View className="absolute left-3.5 top-3">
@@ -37,9 +37,7 @@ function Alert({
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<typeof Text>) {
-  return (
-    <Text className={cn('mb-1 ml-0.5 min-h-4 pl-6 font-medium leading-none tracking-tight', className)} {...props} />
-  )
+  return <Text className={cn('mb-1 ml-0.5 min-h-4 pl-6 font-strong leading-tight', className)} {...props} />
 }
 
 function AlertDescription({ className, ...props }: React.ComponentProps<typeof Text>) {
@@ -48,7 +46,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<typeof T
     <Text
       className={cn(
         'text-muted-foreground ml-0.5 pb-1.5 pl-6 text-sm leading-relaxed',
-        textClass?.includes('text-destructive') && 'text-destructive/90',
+        textClass?.includes('text-destructive') && 'text-destructive',
         className,
       )}
       {...props}

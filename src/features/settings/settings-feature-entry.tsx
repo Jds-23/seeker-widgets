@@ -20,10 +20,10 @@ export function SettingsFeatureEntry() {
       <View className="gap-6">
         <Link asChild href="/settings/cluster">
           <Pressable accessibilityRole="button">
-            <Card className="gap-2 p-5">
+            <Card className="gap-2">
               <View className="flex-row items-center gap-2">
                 <Ionicons color={tintColor} name="server-outline" size={22} />
-                <CardTitle className="flex-1 text-xl font-bold">Cluster</CardTitle>
+                <CardTitle className="flex-1">Cluster</CardTitle>
                 <Ionicons color={tintColor} name="chevron-forward" size={18} />
               </View>
               <CardDescription className="leading-relaxed">RPC and wallet authorization target.</CardDescription>
@@ -32,7 +32,7 @@ export function SettingsFeatureEntry() {
         </Link>
         <ShellUiThemeSwitcher />
       </View>
-      <Text className="w-full py-3 text-center text-muted">{`${appName} v${appVersion}`}</Text>
+      <Text className="w-full py-3 text-center text-muted-foreground">{`${appName} v${appVersion}`}</Text>
     </ShellUiPage>
   )
 }

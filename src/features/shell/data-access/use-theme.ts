@@ -2,16 +2,10 @@ import * as SystemUI from 'expo-system-ui'
 import { useEffect } from 'react'
 import { Uniwind, useUniwind } from 'uniwind'
 
+import { COLORS, FONTS, LINE_COLORS, MUTED_COLORS } from '@/lib/look'
+
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
-
-const ACTIVE_TINT = '#208AEF'
-const BG_DARK = '#000000'
-const BG_LIGHT = '#FFFFFF'
-const FG_DARK = '#FAFAFA'
-const FG_LIGHT = '#111827'
-const MUTED_DARK = '#A3A3A3'
-const MUTED_LIGHT = '#6B7280'
 
 const themes: ThemeOption[] = [
   { label: 'Dark', name: 'dark' },
@@ -27,13 +21,14 @@ export interface UseThemeResult {
   indicatorColor: string
   isDark: boolean
   isLight: boolean
+  lineColor: string
   mutedColor: string
   navigationHeaderOptions: {
     headerShadowVisible: false
     headerStyle: { backgroundColor: string }
     headerTitleAlign: 'left'
     headerTintColor: string
-    headerTitleStyle: { color: string }
+    headerTitleStyle: { color: string; fontFamily: string; fontSize: number; fontWeight: 'normal' }
   }
   theme: 'dark' | 'light'
   themes: ThemeOption[]
@@ -48,9 +43,9 @@ export function useTheme(): UseThemeResult {
   const { hasAdaptiveThemes, theme } = useUniwind()
   const isDark = theme === 'dark'
   const isLight = theme === 'light'
-  const backgroundColor = isLight ? BG_LIGHT : BG_DARK
-  const foregroundColor = isLight ? FG_LIGHT : FG_DARK
-  const mutedColor = isLight ? MUTED_LIGHT : MUTED_DARK
+  const { bg: backgroundColor, ink: foregroundColor } = isLight ? COLORS.paper : COLORS.ink
+  const lineColor = isLight ? LINE_COLORS.light : LINE_COLORS.dark
+  const mutedColor = isLight ? MUTED_COLORS.light : MUTED_COLORS.dark
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(backgroundColor).catch(() => undefined)
@@ -60,20 +55,21 @@ export function useTheme(): UseThemeResult {
     activeTheme: hasAdaptiveThemes ? 'system' : theme,
     backgroundColor,
     foregroundColor,
-    iconColor: { default: mutedColor, selected: ACTIVE_TINT },
-    indicatorColor: isLight ? '#E6F4FE' : '#102A43',
+    iconColor: { default: mutedColor, selected: foregroundColor },
+    indicatorColor: lineColor,
     isDark,
     isLight,
+    lineColor,
     mutedColor,
     navigationHeaderOptions: {
       headerShadowVisible: false,
       headerStyle: { backgroundColor },
       headerTitleAlign: 'left',
-      headerTintColor: ACTIVE_TINT,
-      headerTitleStyle: { color: foregroundColor },
+      headerTintColor: foregroundColor,
+      headerTitleStyle: { color: foregroundColor, fontFamily: FONTS.display, fontSize: 25, fontWeight: 'normal' },
     },
     theme,
     themes,
-    tintColor: ACTIVE_TINT,
+    tintColor: foregroundColor,
   }
 }

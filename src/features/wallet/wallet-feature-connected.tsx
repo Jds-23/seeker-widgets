@@ -1,14 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { Account, useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Link } from 'expo-router'
-import { Button } from '@/components/ui/button'
+import { useEffect } from 'react'
 import { View } from 'react-native'
 
-import { PortfolioPromoCard } from '@/features/portfolio/ui/portfolio-promo-card'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { Button } from '@/components/ui/button'
+import { Text } from '@/components/ui/text'
+import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
+import { setLastConnectedAddress } from '@/features/portfolio/data-access/portfolio-store'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureBalance } from '@/features/wallet/wallet-feature-balance'
-import { Text } from '@/components/ui/text'
+import { WalletFeaturePortfolio } from '@/features/wallet/wallet-feature-portfolio'
+import { COLORS } from '@/lib/look'
 
 export function WalletFeatureConnected({
   account,
@@ -17,21 +20,36 @@ export function WalletFeatureConnected({
   account: Account
   wallet: ReturnType<typeof useMobileWallet>
 }) {
-  const { tintColor } = useTheme()
+  const { cluster } = useAppCluster()
+  const { address } = account
+  const isMainnet = cluster.id === 'solana:mainnet'
+
+  useEffect(() => {
+    // The widget configuration screen runs without the wallet provider; this lets it offer this wallet.
+    setLastConnectedAddress(address)
+  }, [address])
 
   return (
-    <View className="gap-6">
-      <WalletFeatureAccount account={account} disconnect={wallet.disconnect} />
-      <WalletFeatureBalance account={account} />
-      <PortfolioPromoCard address={account.address} key={account.address} />
-      <Link asChild href="/wallet/activity">
-        <Button variant="outline">
-          <View className="flex-row items-center justify-center gap-2">
-            <Ionicons color={tintColor} name="time-outline" size={18} />
+    <View className="gap-5">
+      <View className="gap-1">
+        <WalletFeatureAccount account={account} disconnect={wallet.disconnect} />
+        {isMainnet ? <WalletFeaturePortfolio address={address} key={address} /> : null}
+      </View>
+      {isMainnet ? null : <WalletFeatureBalance account={account} />}
+      <View className="gap-3">
+        <Link asChild href="/wallet/activity">
+          <Button variant="outline">
+            <Ionicons color={COLORS.wallet.ink} name="time-outline" size={18} />
             <Text>Activity</Text>
-          </View>
-        </Button>
-      </Link>
+          </Button>
+        </Link>
+        <Link asChild href="/portfolio">
+          <Button variant="outline">
+            <Text>Track another wallet</Text>
+          </Button>
+        </Link>
+      </View>
+      {isMainnet ? <Text className="text-sm">Prices by CoinGecko</Text> : null}
     </View>
   )
 }

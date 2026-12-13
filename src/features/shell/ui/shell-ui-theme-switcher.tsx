@@ -19,7 +19,7 @@ export function ShellUiThemeSwitcher() {
   const { activeTheme, themes } = useTheme()
 
   return (
-    <View className="flex-row rounded-2xl border border-neutral-200 bg-neutral-100 p-1 dark:border-neutral-800 dark:bg-neutral-950">
+    <View className="flex-row rounded-[17px] border border-border p-1">
       {themes.map((theme) => {
         const isSelected = activeTheme === theme.name
 
@@ -48,7 +48,7 @@ function ThemeSwitcherItem({
   label: string
   onPress(): void
 }) {
-  const color = isSelected ? '#208AEF' : '#737373'
+  const { backgroundColor, mutedColor } = useTheme()
 
   return (
     <Pressable
@@ -56,17 +56,12 @@ function ThemeSwitcherItem({
       accessibilityState={{ selected: isSelected }}
       className={cn(
         'min-h-16 flex-1 items-center justify-center gap-1 rounded-xl px-2 py-2',
-        isSelected ? 'bg-white dark:bg-neutral-900' : 'bg-transparent',
+        isSelected ? 'bg-primary' : 'bg-transparent',
       )}
       onPress={onPress}
     >
-      <Ionicons color={color} name={icon} size={22} />
-      <Text
-        className={cn(
-          'text-sm font-semibold',
-          isSelected ? 'text-blue-600 dark:text-blue-300' : 'text-neutral-600 dark:text-neutral-300',
-        )}
-      >
+      <Ionicons color={isSelected ? backgroundColor : mutedColor} name={icon} size={22} />
+      <Text className={cn('font-strong text-sm', isSelected ? 'text-primary-foreground' : 'text-muted-foreground')}>
         {label}
       </Text>
     </Pressable>

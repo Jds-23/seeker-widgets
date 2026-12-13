@@ -23,11 +23,11 @@ export function SettingsFeatureCluster() {
 
   return (
     <ShellUiPage>
-      <Card className="gap-4 p-5">
-        <CardContent className="px-0 gap-1">
+      <Card className="gap-4">
+        <CardContent className="gap-1">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="server-outline" size={22} />
-            <CardTitle className="text-xl font-bold">Cluster</CardTitle>
+            <CardTitle>Cluster</CardTitle>
           </View>
           <CardDescription className="leading-relaxed">RPC and wallet authorization target.</CardDescription>
         </CardContent>
@@ -40,11 +40,11 @@ export function SettingsFeatureCluster() {
         />
       </Card>
       {selectedCluster ? (
-        <Card className="gap-4 p-5">
-          <CardContent className="px-0 gap-1">
+        <Card className="gap-4">
+          <CardContent className="gap-1">
             <View className="flex-row items-center gap-2">
               <Ionicons color={tintColor} name="link-outline" size={22} />
-              <CardTitle className="text-xl font-bold">{selectedCluster.label} URL</CardTitle>
+              <CardTitle className="flex-1">{selectedCluster.label} URL</CardTitle>
             </View>
             <CardDescription className="leading-relaxed">
               Leave the URL empty to use the default. Localhost has no default, so it stays disabled.
@@ -63,7 +63,7 @@ export function SettingsFeatureCluster() {
             placeholder="RPC URL"
             value={url}
           />
-          {status ? <Text className="text-sm text-neutral-600 dark:text-neutral-300">{status}</Text> : null}
+          {status ? <Text className="text-sm text-muted-foreground">{status}</Text> : null}
           <View className="gap-3">
             <Button
               variant="outline"

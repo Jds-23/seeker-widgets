@@ -1,29 +1,22 @@
 {
   "fill": {
-    "automatic-gradient": "extended-srgb:0.00000,0.47843,1.00000,1.00000"
+    "solid": "extended-srgb:1.00000,0.83137,0.00000,1.00000"
   },
   "groups": [
     {
       "layers": [
         {
-          "image-name": "expo-symbol.svg",
-          "name": "expo-symbol",
-          "position": {
-            "scale": 1,
-            "translation-in-points": [1.1008400065293245e-5, -16.046875]
-          }
-        },
-        {
-          "image-name": "grid.png",
-          "name": "grid"
+          "glass": false,
+          "image-name": "tape-mark.svg",
+          "name": "tape-mark"
         }
       ],
       "shadow": {
-        "kind": "neutral",
+        "kind": "none",
         "opacity": 0.5
       },
       "translucency": {
-        "enabled": true,
+        "enabled": false,
         "value": 0.5
       }
     }

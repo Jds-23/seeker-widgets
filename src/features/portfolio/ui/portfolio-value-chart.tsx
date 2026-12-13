@@ -10,11 +10,10 @@ import type { PortfolioSnapshot } from '@/features/portfolio/data-access/coingec
 import { CHART_RANGES, type ChartRange } from '@/features/portfolio/data-access/portfolio-store'
 import { usePortfolioChart } from '@/features/portfolio/data-access/use-portfolio-chart'
 import { formatPct, formatSignedUsd, formatUsd } from '@/features/portfolio/util/format-portfolio'
-import { cn } from '@/lib/utils'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { CHANGE_COLORS } from '@/lib/look'
+import { cn } from '@/lib/utils'
 
-const UP = '#16A34A'
-const DOWN = '#DC2626'
 const CHART_HEIGHT = 180
 const RANGES = Object.keys(CHART_RANGES) as ChartRange[]
 
@@ -28,8 +27,24 @@ function formatPointTime(t: number, range: ChartRange) {
   return range === '1D' ? time : `${day}, ${time}`
 }
 
-export function PortfolioValueChart({ snapshot }: { snapshot: PortfolioSnapshot }) {
-  const { mutedColor } = useTheme()
+export interface ValueChartColors {
+  down: string
+  muted: string
+  up: string
+}
+
+export function PortfolioValueChart({
+  colors,
+  hideTotal = false,
+  snapshot,
+}: {
+  colors?: ValueChartColors
+  hideTotal?: boolean
+  snapshot: PortfolioSnapshot
+}) {
+  const { mutedColor: themeMutedColor, theme } = useTheme()
+  const { down, up } = colors ?? CHANGE_COLORS[theme]
+  const mutedColor = colors?.muted ?? themeMutedColor
   const [range, setRange] = useState<ChartRange>('7D')
   const { error, isLoading, points } = usePortfolioChart(snapshot, range)
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
@@ -64,20 +79,24 @@ export function PortfolioValueChart({ snapshot }: { snapshot: PortfolioSnapshot 
   const shown = active ?? last
   const changeUsd = first && shown ? shown.v - first.v : 0
   const changePct = first && first.v > 0 && shown ? (changeUsd / first.v) * 100 : null
-  const color = changeUsd >= 0 ? UP : DOWN
+  const color = changeUsd === 0 ? mutedColor : changeUsd > 0 ? up : down
 
   return (
     <View className="gap-3">
       <View className="gap-1">
-        <Text className="text-3xl font-bold text-neutral-900 dark:text-white">
-          {formatUsd(shown?.v ?? snapshot.totalUsd)}
-        </Text>
-        <View className="flex-row items-center gap-2">
-          <Text className="font-semibold" style={{ color }}>
+        {hideTotal ? null : (
+          <Text adjustsFontSizeToFit className="font-display text-[46px] leading-[52px]" numberOfLines={1}>
+            {formatUsd(shown?.v ?? snapshot.totalUsd)}
+          </Text>
+        )}
+        <View className="flex-row flex-wrap items-center gap-x-2">
+          <Text className="font-strong" style={{ color }}>
             {formatSignedUsd(changeUsd)} ({formatPct(changePct)})
           </Text>
-          <Text className="text-sm text-neutral-500 dark:text-neutral-400">
-            {active ? `${formatPointTime(active.t, range)}${active.estimated ? ' · est.' : ''}` : range}
+          <Text className="text-sm text-muted-foreground">
+            {active
+              ? `${hideTotal ? `${formatUsd(active.v)} · ` : ''}${formatPointTime(active.t, range)}${active.estimated ? ' · est.' : ''}`
+              : range}
           </Text>
         </View>
       </View>
@@ -122,7 +141,7 @@ export function PortfolioValueChart({ snapshot }: { snapshot: PortfolioSnapshot 
         ) : (
           <View className="flex-1 items-center justify-center gap-2">
             {isLoading ? <ActivityIndicator color={mutedColor} /> : null}
-            <Text className="text-center text-sm text-neutral-500 dark:text-neutral-400">
+            <Text className="text-center text-sm text-muted-foreground">
               {isLoading
                 ? 'Loading price history…'
                 : error
@@ -139,14 +158,17 @@ export function PortfolioValueChart({ snapshot }: { snapshot: PortfolioSnapshot 
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: item === range }}
-              className={cn('rounded-full px-3 py-1', item === range && 'bg-neutral-200 dark:bg-neutral-800')}
+              className={cn(
+                'min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-1',
+                item === range && 'bg-secondary',
+              )}
               key={item}
               onPress={() => setRange(item)}
             >
               <Text
                 className={cn(
-                  'text-sm font-semibold',
-                  item === range ? 'text-neutral-900 dark:text-white' : 'text-neutral-500 dark:text-neutral-400',
+                  'font-strong text-sm',
+                  item === range ? 'text-secondary-foreground' : 'text-muted-foreground',
                 )}
               >
                 {item}
@@ -154,9 +176,7 @@ export function PortfolioValueChart({ snapshot }: { snapshot: PortfolioSnapshot 
             </Pressable>
           ))}
         </View>
-        {hasEstimate ? (
-          <Text className="text-xs text-neutral-500 dark:text-neutral-400">- - estimated from prices</Text>
-        ) : null}
+        {hasEstimate ? <Text className="text-xs text-muted-foreground">- - estimated from prices</Text> : null}
       </View>
     </View>
   )

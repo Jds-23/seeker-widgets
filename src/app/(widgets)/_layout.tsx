@@ -6,7 +6,7 @@ import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
 export const unstable_settings = { anchor: 'index' }
 
 export default function WidgetsLayout() {
-  const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
+  const { foregroundColor, navigationHeaderOptions } = useTheme()
 
   return (
     <Stack
@@ -18,28 +18,14 @@ export default function WidgetsLayout() {
       <Stack.Screen
         name="index"
         options={{
-          headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="layers-outline"
-              tintColor={tintColor}
-              title="Widgets"
-            />
-          ),
+          headerTitle: () => <ShellUiHeaderTitle foregroundColor={foregroundColor} title="Widgets" />,
           title: 'Widgets',
         }}
       />
       <Stack.Screen
         name="portfolio"
         options={{
-          headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="pie-chart-outline"
-              tintColor={tintColor}
-              title="Portfolio"
-            />
-          ),
+          headerTitle: () => <ShellUiHeaderTitle foregroundColor={foregroundColor} title="Portfolio" />,
           title: 'Portfolio',
         }}
       />

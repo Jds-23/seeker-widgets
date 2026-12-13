@@ -22,3 +22,25 @@ export function formatTime(timestamp: number) {
   const date = new Date(timestamp)
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
+
+export function formatQuantity(value: number) {
+  if (value >= 1e12) {
+    return `${(value / 1e12).toFixed(2)}T`
+  }
+  if (value >= 1e9) {
+    return `${(value / 1e9).toFixed(2)}B`
+  }
+  if (value >= 1e6) {
+    return `${(value / 1e6).toFixed(2)}M`
+  }
+  if (value >= 1e4) {
+    return `${(value / 1e3).toFixed(1)}K`
+  }
+  if (value >= 100) {
+    return value.toFixed(0)
+  }
+  if (value > 0 && value < 0.0001) {
+    return '<0.0001'
+  }
+  return String(Number(value.toFixed(value >= 1 ? 2 : 4)))
+}

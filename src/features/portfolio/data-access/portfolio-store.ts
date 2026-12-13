@@ -1,4 +1,5 @@
-import { createMMKV } from 'react-native-mmkv'
+import { useMemo } from 'react'
+import { createMMKV, useMMKVString } from 'react-native-mmkv'
 
 import type { BackfillQuery, PortfolioSnapshot, ValuePoint } from './coingecko-portfolio'
 
@@ -10,7 +11,6 @@ const SNAPSHOT_KEY = 'snapshot'
 const HISTORY_KEY = 'history'
 const BACKFILL_KEY = 'backfill'
 const LAST_CONNECTED_KEY = 'last-connected-address'
-const PROMO_DISMISSED_KEY = 'promo-dismissed'
 
 const HISTORY_MIN_GAP_MS = 10 * 60 * 1000
 const HISTORY_MAX_POINTS = 2000
@@ -37,7 +37,10 @@ interface StoredBackfill {
 }
 
 function readJson<T>(key: string): T | null {
-  const raw = storage.getString(key)
+  return parseJson<T>(storage.getString(key))
+}
+
+function parseJson<T>(raw: string | undefined): T | null {
   if (!raw) {
     return null
   }
@@ -66,6 +69,18 @@ export function setWatchedAddress(address: string) {
 export function getCachedSnapshot(): PortfolioSnapshot | null {
   const snapshot = readJson<PortfolioSnapshot>(SNAPSHOT_KEY)
   return snapshot?.address === getWatchedAddress() ? snapshot : null
+}
+
+export function useWatchedAddress() {
+  const [address] = useMMKVString(ADDRESS_KEY, storage)
+  return address ?? null
+}
+
+export function useCachedSnapshot(): PortfolioSnapshot | null {
+  const address = useWatchedAddress()
+  const [raw] = useMMKVString(SNAPSHOT_KEY, storage)
+  const snapshot = useMemo(() => parseJson<PortfolioSnapshot>(raw), [raw])
+  return snapshot?.address === address ? snapshot : null
 }
 
 export function setCachedSnapshot(snapshot: PortfolioSnapshot) {
@@ -136,12 +151,4 @@ export function getLastConnectedAddress() {
 
 export function setLastConnectedAddress(address: string) {
   storage.set(LAST_CONNECTED_KEY, address)
-}
-
-export function isPromoDismissed(address: string) {
-  return storage.getString(PROMO_DISMISSED_KEY) === address
-}
-
-export function dismissPromo(address: string) {
-  storage.set(PROMO_DISMISSED_KEY, address)
 }
