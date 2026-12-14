@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 const CHART_HEIGHT = 180
 const RANGES = Object.keys(CHART_RANGES) as ChartRange[]
 
-function formatPointTime(t: number, range: ChartRange) {
+export function formatPointTime(t: number, range: ChartRange) {
   const date = new Date(t)
   const day = date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
   if (range === '30D') {

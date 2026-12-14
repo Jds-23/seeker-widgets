@@ -44,5 +44,5 @@ export const COIN_COLORS: Record<string, ColorPair> = {
 }
 
 export function coinColors(symbol: string): ColorPair {
-  return COIN_COLORS[symbol.toUpperCase()] ?? COLORS.launch
+  return COIN_COLORS[symbol.replace(/^\$/, '').toUpperCase()] ?? COLORS.launch
 }

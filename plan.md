@@ -8,9 +8,9 @@
 
 ## Status (14 Dec)
 
-- Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b.
+- Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b, Phase 2.
 - Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
-- **Next: Phase 2, coin screen.**
+- **Next: Phase 3, buy and sell.**
 
 ## Rules
 
@@ -88,7 +88,7 @@
 
 **Done when:** Widgets + Wallet screens look like the mock side by side, light + dark, large font size; connect still works; no template blue left.
 
-## Phase 2: Coin screen (14 Dec, evening)
+## Phase 2: Coin screen (done)
 
 - Uses Phase 1b style. Screen takes the coin's colour, as in the mock.
 - New `src/app/coin/[mint].tsx` + `src/features/coin/`. Outside the tab bar.

@@ -4,7 +4,7 @@ const TOP_HOLDINGS = 3
 const ALLOCATION_HOLDINGS = 8
 const BACKFILL_TOKENS = 5
 // Native SOL is listed under the system program address, which has no price history; wrapped SOL does.
-const WRAPPED_SOL_MINT = 'So11111111111111111111111111111111111111112'
+export const WRAPPED_SOL_MINT = 'So11111111111111111111111111111111111111112'
 
 export interface PortfolioHolding {
   balance: number
@@ -134,7 +134,7 @@ export async function fetchPortfolio(address: string): Promise<PortfolioSnapshot
 }
 
 /** Close prices (USD) for a token, oldest first, as [time ms, close]. */
-async function fetchTokenCloses(tokenAddress: string, { aggregate, limit, resolution }: BackfillQuery) {
+export async function fetchTokenCloses(tokenAddress: string, { aggregate, limit, resolution }: BackfillQuery) {
   const response = await coingeckoGet<OhlcvResponse>(
     `/onchain/networks/solana/tokens/${encodeURIComponent(tokenAddress)}/ohlcv/${resolution}` +
       `?aggregate=${aggregate}&limit=${limit}&include_empty_intervals=true`,

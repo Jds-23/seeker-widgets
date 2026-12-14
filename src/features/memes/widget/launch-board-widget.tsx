@@ -9,6 +9,7 @@ import type { BoardRow } from '@/features/memes/data-access/coingecko-memes'
 import type { CachedPage } from '@/features/memes/data-access/meme-store'
 import { formatAgeLong, formatCompactUsd } from '@/features/memes/util/format-meme'
 import { formatTime } from '@/features/portfolio/util/format-portfolio'
+import { coinUri } from '@/lib/app-scheme'
 
 export const LAUNCH_BOARD_WIDGET_NAME = 'LaunchBoard'
 const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
@@ -165,7 +166,7 @@ function LaunchRow({
         row.graduationPct >= 100 ? 'graduated' : `${Math.floor(row.graduationPct)}% graduated`
       }`}
       clickAction="OPEN_URI"
-      clickActionData={{ uri: `https://www.geckoterminal.com/solana/pools/${row.poolAddress}` }}
+      clickActionData={{ uri: coinUri(row.mint) }}
       style={{ flex: 1, flexDirection: 'column', width: 'match_parent' }}
     >
       <FlexWidget style={{ backgroundColor: hasDivider ? DIVIDER : YELLOW, height: 1, width: 'match_parent' }} />

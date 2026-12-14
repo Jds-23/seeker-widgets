@@ -113,6 +113,8 @@ export function WalletFeaturePortfolio({ address }: { address: string }) {
           <PnlStat label="Unrealized PnL" value={snapshot.unrealizedPnlUsd} />
         </View>
       ) : null}
+
+      <Text className="text-sm text-muted-foreground">Prices by CoinGecko</Text>
     </View>
   )
 }

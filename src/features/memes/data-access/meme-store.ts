@@ -43,11 +43,11 @@ export function removeWidgetPage(widgetId: number) {
 
 /** Market data is shared by all widgets, so two widgets on one page don't fetch twice. */
 export function getCachedPage<Page extends keyof MemePages>(page: Page) {
-  return readJson<CachedPage<MemePages[Page]>>(`data:${page}`)
+  return readJson<CachedPage<MemePages[Page]>>(`data:v2:${page}`)
 }
 
 export function setCachedPage<Page extends keyof MemePages>(page: Page, data: MemePages[Page]) {
-  storage.set(`data:${page}`, JSON.stringify({ data, updatedAt: Date.now() }))
+  storage.set(`data:v2:${page}`, JSON.stringify({ data, updatedAt: Date.now() }))
 }
 
 const BOARD_KEY = 'launch-board'

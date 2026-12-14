@@ -8,10 +8,11 @@ import type { ColorProp } from 'react-native-android-widget'
 import type { PortfolioSnapshot } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { formatPct, formatSignedUsd, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
-import { APP_SCHEME } from '@/lib/app-scheme'
+import { APP_SCHEME, coinUri } from '@/lib/app-scheme'
 
 export const PORTFOLIO_WIDGET_NAME = 'Portfolio'
 export const PORTFOLIO_SCREEN_URI = `${APP_SCHEME}://portfolio`
+const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 
 type Theme = 'light' | 'dark'
 
@@ -138,8 +139,17 @@ function PortfolioWidgetBody({
         ) : (
           snapshot.top.map((holding) => (
             <FlexWidget
-              key={holding.symbol}
-              style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}
+              accessibilityLabel={`${holding.symbol}, ${formatUsd(holding.valueUsd)}, ${formatPct(holding.change24hPct)} in 24 hours`}
+              clickAction="OPEN_URI"
+              clickActionData={{ uri: coinUri(holding.tokenAddress) }}
+              key={holding.tokenAddress}
+              style={{
+                alignItems: 'center',
+                flex: 1,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                width: 'match_parent',
+              }}
             >
               <TextWidget
                 maxLines={1}
@@ -156,15 +166,22 @@ function PortfolioWidgetBody({
         )}
       </FlexWidget>
 
-      <TextWidget
-        maxLines={1}
-        style={{ color: error ? RED : colors.muted, fontSize: 10, marginTop: 6 }}
-        text={
-          error
-            ? `Refresh failed · showing ${formatTime(snapshot.updatedAt)}`
-            : `Updated ${formatTime(snapshot.updatedAt)}`
-        }
-      />
+      <FlexWidget style={{ flexDirection: 'row', flexGap: 6, marginTop: 6, width: 'match_parent' }}>
+        <FlexWidget style={{ flex: 1 }}>
+          <TextWidget
+            maxLines={1}
+            style={{ color: error ? RED : colors.muted, fontSize: 10 }}
+            text={`${error ? 'Failed · from' : 'Updated'} ${formatTime(snapshot.updatedAt)}`}
+            truncate="END"
+          />
+        </FlexWidget>
+        <TextWidget
+          clickAction="OPEN_URI"
+          clickActionData={{ uri: COINGECKO_API_URI }}
+          style={{ color: colors.muted, fontSize: 10 }}
+          text="Data provided by CoinGecko"
+        />
+      </FlexWidget>
     </FlexWidget>
   )
 }

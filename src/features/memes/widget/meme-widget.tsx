@@ -10,7 +10,7 @@ import { STACK_PAGES, type CachedPage, type StackPage } from '@/features/memes/d
 import { formatAge, formatCompactUsd, formatPrice } from '@/features/memes/util/format-meme'
 import type { PortfolioSnapshot } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { formatPct, formatSignedUsd, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
-import { APP_SCHEME } from '@/lib/app-scheme'
+import { APP_SCHEME, coinUri } from '@/lib/app-scheme'
 
 export const MEME_WIDGET_NAME = 'MemeStack'
 const PORTFOLIO_SCREEN_URI = `${APP_SCHEME}://portfolio`
@@ -190,12 +190,12 @@ function trendingItem(row: TrendingRow, theme: Theme) {
       detail={`Vol ${formatCompactUsd(row.volume24hUsd)} · Liq ${formatCompactUsd(row.liquidityUsd)} · ${
         row.score === null ? 'Not checked' : `Trust ${Math.round(row.score)}`
       }`}
-      key={row.poolAddress}
+      key={row.mint}
       status={formatPct(row.change24hPct)}
       statusColor={changeColor(row.change24hPct, theme)}
       theme={theme}
       title={row.symbol}
-      uri={poolUri(row.poolAddress)}
+      uri={coinUri(row.mint)}
       value={formatPrice(row.priceUsd)}
     />
   )
@@ -206,14 +206,14 @@ function launchItem(row: LaunchRow, now: number, theme: Theme) {
   return (
     <Row
       detail={`${formatAge(row.createdAt, now)} old · Liq ${formatCompactUsd(row.liquidityUsd)}`}
-      key={row.poolAddress}
+      key={row.mint}
       status={
         row.graduationPct === null ? ' ' : graduated ? 'Graduated' : `${Math.floor(row.graduationPct)}% graduated`
       }
       statusColor={graduated ? palette[theme].up : palette[theme].muted}
       theme={theme}
       title={row.symbol}
-      uri={poolUri(row.poolAddress)}
+      uri={coinUri(row.mint)}
       value={formatPrice(row.priceUsd)}
     />
   )
@@ -228,7 +228,7 @@ function moverItem(row: MoverRow, theme: Theme) {
       statusColor={changeColor(row.change24hPct, theme)}
       theme={theme}
       title={row.symbol}
-      uri={`https://www.coingecko.com/en/coins/${row.id}`}
+      uri={coinUri(row.id)}
       value={formatPrice(row.priceUsd)}
     />
   )
@@ -254,15 +254,11 @@ function portfolioItems(snapshot: PortfolioSnapshot, theme: Theme) {
         statusColor={changeColor(holding.change24hPct, theme)}
         theme={theme}
         title={holding.symbol}
-        uri={PORTFOLIO_SCREEN_URI}
+        uri={coinUri(holding.tokenAddress)}
         value={formatUsd(holding.valueUsd)}
       />
     )),
   ]
-}
-
-function poolUri(address: string) {
-  return `https://www.geckoterminal.com/solana/pools/${address}`
 }
 
 function Row({

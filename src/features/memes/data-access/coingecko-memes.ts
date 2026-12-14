@@ -17,7 +17,7 @@ const MOVER_MIN_VOLUME_USD = 50_000
 export interface TrendingRow {
   change24hPct: number | null
   liquidityUsd: number
-  poolAddress: string
+  mint: string
   priceUsd: number
   /** GeckoTerminal trust score, 0-100. Null when the safety lookup failed. */
   score: number | null
@@ -30,7 +30,7 @@ export interface LaunchRow {
   /** Bonding-curve progress, 0-100. Null when CoinGecko has no launchpad data for the token. */
   graduationPct: number | null
   liquidityUsd: number
-  poolAddress: string
+  mint: string
   priceUsd: number
   symbol: string
 }
@@ -43,7 +43,6 @@ export interface BoardRow {
   /** Logo as a data URI, so the widget can draw offline. Null when the token has none. */
   logo: string | null
   mint: string
-  poolAddress: string
   symbol: string
 }
 
@@ -70,7 +69,6 @@ export interface TokenSafety {
 interface PoolsResponse {
   data: {
     attributes: {
-      address: string
       base_token_price_usd: string | null
       name: string
       pool_created_at: string
@@ -116,7 +114,6 @@ interface Pool {
   imageUrl: string | null
   liquidityUsd: number
   mint: string
-  poolAddress: string
   priceUsd: number
   symbol: string
   volume24hUsd: number
@@ -144,7 +141,6 @@ async function fetchPools(filter: string): Promise<Pool[]> {
         imageUrl: tokens.get(tokenId)?.image_url ?? null,
         liquidityUsd: Number(attributes.reserve_in_usd ?? 0),
         mint: tokenId.replace(/^solana_/, ''),
-        poolAddress: attributes.address,
         priceUsd: Number(attributes.base_token_price_usd ?? 0),
         symbol: tokens.get(tokenId)?.symbol || attributes.name.split(' / ')[0],
         volume24hUsd: Number(attributes.volume_usd.h24 ?? 0),
@@ -203,7 +199,7 @@ async function fetchTrending(): Promise<TrendingRow[]> {
       {
         change24hPct: pool.change24hPct,
         liquidityUsd: pool.liquidityUsd,
-        poolAddress: pool.poolAddress,
+        mint: pool.mint,
         priceUsd: pool.priceUsd,
         score: result?.score ?? null,
         symbol: pool.symbol,
@@ -270,7 +266,6 @@ export async function fetchLaunchBoard(): Promise<BoardRow[]> {
     liquidityUsd: pool.liquidityUsd,
     logo: logos[index],
     mint: pool.mint,
-    poolAddress: pool.poolAddress,
     symbol: pool.symbol,
   }))
 }
@@ -287,7 +282,7 @@ async function fetchNew(): Promise<MemePages['new']> {
       createdAt: pool.createdAt,
       graduationPct: details?.completed ? 100 : (details?.graduation_percentage ?? null),
       liquidityUsd: pool.liquidityUsd,
-      poolAddress: pool.poolAddress,
+      mint: pool.mint,
       priceUsd: pool.priceUsd,
       symbol: pool.symbol,
     }
