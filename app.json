@@ -8,7 +8,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "package": "com.jds23.tape",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 1
     },
     "experiments": {
       "reactCompiler": true,
@@ -115,6 +116,7 @@
     "scheme": "tape",
     "slug": "tape",
     "userInterfaceStyle": "automatic",
+    "version": "1.0.0",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"

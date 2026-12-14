@@ -1,69 +1,123 @@
 # Tape
 
-Tape is an [Expo](https://expo.dev) Android app with home-screen widgets for Solana news, coins and portfolios. It uses
-[@solana/kit](https://www.solanakit.com/) and [@wallet-ui/react-native-kit](https://wallet-ui.dev/) to connect to a
-mobile wallet and read account state.
+Tape puts a small trading desk on your Android home screen. Widgets show Solana news, new coins, trending memes and your
+wallet. Tap a coin to check it, then buy or sell it with your own wallet.
 
-## Technologies
+**[Download the Android APK](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk)** (arm64 and
+x86_64)
 
-- [@solana/kit](https://www.solanakit.com/)
-- [@wallet-ui/react-native-kit](https://wallet-ui.dev/)
-- [Expo](https://expo.dev)
-- [HeroUI Native](https://heroui.com/docs/native)
-- [Uniwind](https://uniwind.dev/) (Tailwind CSS for React Native)
+| Front Page widget                                                                                | Launch Board widget                                                                         | Coin screen                                                                   |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Front Page widget with a Solana headline and SOL price chart](docs/screenshots/front-page.png) | ![Launch Board widget with new coins and their progress](docs/screenshots/launch-board.png) | ![Coin screen with price, chart and safety checks](docs/screenshots/coin.png) |
 
-## Included wallet flows
+## What it does
 
-- Connect with Sign in with Solana, and disconnect. The first wallet you connect is tracked in the Portfolio widget.
-- Read the connected account balance and recent activity for the selected cluster.
-- Show the connected wallet's primary `.skr` domain and a "Seeker verified" badge when it holds a Seeker Genesis Token.
+- **Front Page widget:** the top Solana story, and what SOL did after it.
+- **Launch Board widget:** brand new coins, and how close each is to graduating.
+- **Solana Portfolio widget:** what a wallet is worth, its 24h move, profit and top coins.
+- **Meme Stack widget:** trending coins, new launches, biggest movers and your wallet.
+- **Coin screen:** price, chart, liquidity, and whether anyone can still mint or freeze the coin. A missing check reads
+  "Not checked", never "safe".
+- **Buy and sell:** live quote with minimum received, price impact and fee. Your wallet app signs every trade.
 
-## Get started
+## Try it
 
-1. Install dependencies.
+1. Install the APK. Android may ask you to allow installs from your browser.
+2. Open Tape and add a widget from the **Widgets** tab.
+3. Connect a wallet in the **Wallet** tab. Signing in costs no SOL, and that wallet fills the Portfolio widget.
+4. Tap any coin on a widget to open it.
+
+Trades use real SOL on Solana mainnet. New coins are very risky, and nothing in Tape is financial advice.
+
+## How CoinGecko API is used
+
+All market data comes from the CoinGecko API. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the
+API key never ships in the app.
+
+| Endpoint                                                      | Used for                                               |
+| ------------------------------------------------------------- | ------------------------------------------------------ |
+| `/news`                                                       | Headlines on Front Page                                |
+| `/coins/solana/market_chart`                                  | SOL price around each story, and the SOL chart         |
+| `/coins/markets`                                              | Biggest movers among Solana meme coins                 |
+| `/coins/{id}`                                                 | Finding a mover's mint address                         |
+| `/onchain/pools/megafilter`                                   | Trending coins and new launches                        |
+| `/onchain/networks/solana/tokens/multi/{addresses}`           | Price, liquidity, logo and graduation progress         |
+| `/onchain/networks/solana/tokens/{address}/info`              | Mint and freeze authority, top 10 holders, trust score |
+| `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | Coin and portfolio charts                              |
+| `/onchain/wallets/{address}/balances`                         | Wallet value and holdings                              |
+| `/onchain/wallets/{address}/pnl`                              | Wallet profit and loss                                 |
+
+The Worker allows only the paths the app needs, caches answers briefly, and limits requests per IP.
+
+## How Solana Mobile is used
+
+- **Mobile Wallet Adapter:** connect, Sign in with Solana and trade signing all go through the user's own wallet app, using
+  [@wallet-ui/react-native-kit](https://wallet-ui.dev/). Tape never sees a private key.
+- **Seeker Genesis Token:** a wallet that holds one gets a "Seeker verified" badge.
+- **`.skr` domains:** the wallet's primary `.skr` name is shown when it has one.
+- **Android home screen:** native widgets open the matching coin in the app.
+
+We don't own a Seeker, so Tape has not been tested on one.
+
+Swaps come from [Jupiter](https://jup.ag). The Worker requests the order, the wallet signs it, and Jupiter sends it.
+
+## Run it from source
+
+You need Node.js, [Bun](https://bun.sh) for the Worker, and the Android SDK.
+
+1. Deploy the Worker. You need a Cloudflare account, a CoinGecko API key (Analyst plan) and a Jupiter API key.
+
+   ```bash
+   cd proxy
+   bun install
+   ```
+
+   Put `COINGECKO_API_KEY` and `JUPITER_API_KEY` in `proxy/.dev.vars`, which is gitignored. Then:
+
+   ```bash
+   bun run deploy --secrets-file .dev.vars
+   ```
+
+   Later deploys keep the secrets, so `bun run deploy` is enough.
+
+2. In the project root, copy `.env.example` to `.env` and set `EXPO_PUBLIC_COINGECKO_PROXY_URL` to the URL the Worker
+   printed.
+
+3. Build and run the app.
 
    ```bash
    npm install
-   ```
-
-2. Build and run the Android development client.
-
-   ```bash
    npm run android
    ```
 
-This app depends on native modules and `expo-dev-client`, so use a development build instead of Expo Go.
+Tape uses native modules, so it needs this development build and does not run in Expo Go.
 
-You can start developing by editing the files inside the `src` directory. Expo Router routes live in `src/app`, and
-feature code lives in `src/features`.
+### Build a signed APK
 
-## CoinGecko proxy
+Anything named `EXPO_PUBLIC_` ends up inside the APK. The command below blanks the devnet RPC URL, because a custom one
+often contains a key.
 
-The widgets and charts get their data from CoinGecko through a Cloudflare Worker in [`proxy`](proxy), so the API key
-never ships in the app. The Worker allows only the paths the app uses, caches answers briefly and loosely
-limits requests per IP.
+```bash
+npx expo prebuild -p android --clean
+rm -rf node_modules/.cache/metro
+cd android
+read -rs "STORE_PASS?Keystore password: "
+EXPO_PUBLIC_SOLANA_DEVNET_RPC_URL= ./gradlew :app:assembleRelease \
+  -PreactNativeArchitectures=arm64-v8a,x86_64 \
+  -Pandroid.injected.signing.store.file="$HOME/tape-release.jks" \
+  -Pandroid.injected.signing.store.password="$STORE_PASS" \
+  -Pandroid.injected.signing.key.alias=tape \
+  -Pandroid.injected.signing.key.password="$STORE_PASS"
+unset STORE_PASS
+```
 
-To deploy your own:
+The `read` line is for zsh. The APK lands in `android/app/build/outputs/apk/release/`.
 
-1. Rename the Worker in `proxy/cloudflare.config.ts` if you like, then run `bun install` in `proxy`.
-2. Put `COINGECKO_API_KEY` in a gitignored file, such as `proxy/.dev.vars`.
-3. Run `bun run deploy --secrets-file .dev.vars` in `proxy`. Later deploys keep the secret, so `bun run deploy` is enough.
-4. Put the URL it prints in `.env` as `EXPO_PUBLIC_COINGECKO_PROXY_URL`.
+## Built with
 
-## Wallet and network notes
+[Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/),
+[@wallet-ui/react-native-kit](https://wallet-ui.dev/),
+[react-native-android-widget](https://github.com/sAleksovski/react-native-android-widget),
+[Uniwind](https://uniwind.dev/) and [Cloudflare Workers](https://workers.cloudflare.com).
 
-- Mainnet is the default cluster. Mainnet, Devnet and Testnet have default RPC URLs. Localhost is disabled until you
-  add an RPC URL in Settings > Cluster.
-- The `.skr` domain and Seeker Genesis Token lookups always read from mainnet through the public
-  `https://api.mainnet-beta.solana.com` RPC, whichever cluster is selected.
-- The app asks the selected mobile wallet to approve connection and sign-in in one request. Signing in costs no SOL.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Solana documentation](https://solana.com/docs): Learn how to build on Solana.
-- [Solana Kit documentation](https://www.solanakit.com/): Learn how to use the JavaScript SDK for Solana.
-- [Uniwind documentation](https://uniwind.dev/): Learn how to style your app with Tailwind CSS.
-- [Wallet UI documentation](https://wallet-ui.dev/): Learn how to build wallet-enabled Solana apps on web and mobile.
+Data provided by [CoinGecko](https://www.coingecko.com).

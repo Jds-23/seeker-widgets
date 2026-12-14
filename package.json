@@ -16,7 +16,7 @@
     "web": "expo start --web"
   },
   "displayName": "Tape",
-  "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",
+  "description": "Android home screen widgets for Solana news, coins and wallets, with buying and selling in the app.",
   "usecase": "Mobile",
   "keywords": [
     "expo",
@@ -29,7 +29,7 @@
     "wallet-ui"
   ],
   "main": "./index.js",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "dependencies": {
     "@expo/metro-runtime": "~58.0.15",
     "@expo/vector-icons": "^15.0.2",

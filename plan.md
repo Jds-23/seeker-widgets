@@ -11,7 +11,8 @@
 - Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b, Phase 2.
 - Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
 - Phase 3 built. Real 0.001 SOL buy + 100% sell done on mainnet from the emulator. **Open: one swap with Phantom or Solflare on a phone.**
-- **Next: Phase 4, safe submission.**
+- Phase 4, my part done: README, version 1.0.0, git history scan clean, signed build rehearsed, APK has no keys. Release build tested on emulator.
+- **Next, you: keystore + signed build (README, "Build a signed APK"), make repo public, release, video, submit.**
 
 ## Rules
 
