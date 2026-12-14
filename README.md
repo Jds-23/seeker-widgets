@@ -1,32 +1,130 @@
-# Tape
+![Tape: a trading desk on your Seeker home screen](docs/assets/readme-header.png)
 
-Tape puts a small trading desk on your Android home screen. Widgets show Solana news, new coins, trending memes and your
-wallet. Tap a coin to check it, then buy or sell it with your own wallet.
+**Tape puts a small trading desk on your Android home screen.** Six widgets show Solana news, new coins, trending memes, the day's winners, what big wallets bought and what your own wallet is worth. Tap a coin to check it, then buy or sell it with your own wallet, through Jupiter. All market data comes from the CoinGecko API.
 
-**[Download the Android APK](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk)** (arm64 and
-x86_64)
+🌐 Website: [gettape.fun](https://gettape.fun) · 📱 Android APK: [`tape.apk`](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk) (arm64 and x86_64)
 
-Website: [gettape.fun](https://gettape.fun)
+Built for the Long Tail hackathon (CoinGecko × Superteam), Seeker track.
 
 | Front Page widget                                                                                | Launch Board widget                                                                         | Coin screen                                                                   |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | ![Front Page widget with a Solana headline and SOL price chart](docs/screenshots/front-page.png) | ![Launch Board widget with new coins and their progress](docs/screenshots/launch-board.png) | ![Coin screen with price, chart and safety checks](docs/screenshots/coin.png) |
 
-## What it does
+## Problem
 
-- **Front Page widget:** the top Solana story, and what SOL did after it.
-- **Launch Board widget:** brand new coins, and how close each is to graduating.
-- **Trending widget:** the four hottest Solana memes and their 24h move.
-- **Winners widget:** the day's three biggest gains, on a podium.
-- **Big Wallets widget:** coins that big wallets bought in the last hour. Bigger bubble, bigger buy; nearer the top, more
-  recent.
-- **Coin Stack widget:** what a wallet is worth, its 24h move and its top five coins.
-- **Paste or search:** a coin's address, a pump.fun or DexScreener link, or a name opens the coin.
-- **Am I up?:** profit and average buy price on coins you bought, in the wallet and on the coin.
-- **Coin screen:** price, chart, liquidity, and whether anyone can still mint or freeze the coin. A missing check reads
-  "Not checked", never "safe". It also
-  shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
-- **Buy and sell:** live quote with minimum received, price impact and fee. Your wallet app signs every trade.
+A coin moves. You open a chart app, then a scanner, then your wallet, then a swap. By then it has moved again.
+
+The phone's home screen is the one place you already look all day, and it shows none of this. A normal price widget shows a number, but it can't tell you whether someone can still mint more of the coin, and it can't trade.
+
+## Solution
+
+- **Front Page widget.** The top Solana story, and what SOL did after it: "SOL jumped", "SOL dropped" or "SOL shrugged".
+- **Launch Board widget.** Brand new coins, and how close each is to graduating.
+- **Trending widget.** The four hottest Solana memes and their 24h move.
+- **Winners widget.** The day's three biggest gains, on a podium.
+- **Big Wallets widget.** Coins that big wallets bought in the last hour. Bigger bubble, bigger buy; nearer the top, more recent.
+- **Coin Stack widget.** What a wallet is worth, its 24h move and its top five coins.
+- **Coin screen.** Price, chart, market cap, liquidity, holders and a safety check. A missing check reads "Not checked", never "safe". It also shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
+- **Paste or search.** A coin's address, a pump.fun or DexScreener link, or a name opens the coin.
+- **Buy and sell.** Live quote with the least you'll get, price impact and fees. Pick a preset or type your own amount. Your wallet app signs every trade.
+- **Am I up?** Profit and average buy price on coins you bought, in the wallet and on the coin.
+
+## How it works
+
+```mermaid
+flowchart LR
+    H[Home screen widget] -->|tap a coin| C[Coin screen]
+    C -->|buy or sell| T[Trade sheet]
+    H -->|GET market data| W[Cloudflare Worker]
+    C -->|GET market data| W
+    W --> CG[(CoinGecko API)]
+    T -->|GET /jup/order| W
+    W --> J[(Jupiter)]
+    T -->|Mobile Wallet Adapter| WL[Your wallet app]
+    WL -->|signed transaction| T
+    T -->|POST /jup/execute| W
+```
+
+1. **Fill the widgets.** Android asks each widget to update every 30 minutes, and each has a refresh button. If a refresh fails, the last saved data stays on screen ([`createSnapshotTaskHandler`](src/lib/snapshot-widget.tsx#L33)).
+2. **Open a coin.** A tap opens `tape://coin/<mint>`. Winners only come with a CoinGecko ID, so the mint address is looked up first ([`resolveMint`](src/features/coin/data-access/coingecko-coin.ts#L107)).
+3. **Check it.** The coin screen loads price and pool data ([`fetchCoin`](src/features/coin/data-access/coingecko-coin.ts#L130)), the safety check ([`fetchCoinSafety`](src/features/coin/data-access/coingecko-coin.ts#L156)) and the last hour's big trades ([`fetchBigTrades`](src/features/whales/data-access/coingecko-whales.ts#L148)).
+4. **Get a quote.** The Worker asks Jupiter for an order for your wallet ([`jupiterOrder`](proxy/src/index.ts#L94)). A quote older than 15 seconds is fetched again before you sign, and if you would now get less, Tape stops and shows you the new amounts ([`runTrade`](src/features/trade/trade-sheet.tsx#L139)).
+5. **Sign and send.** Your wallet app signs, and the signed transaction goes to Jupiter through the Worker ([`executeSwap`](src/features/trade/util/execute-swap.ts#L27), [`jupiterExecute`](proxy/src/index.ts#L121)). Tape never retries a trade by itself. The Worker holds no wallet keys or funds.
+
+## Rules and messages
+
+What decides which coins you see, and what Tape says when something is wrong.
+
+### Which coins the widgets show
+
+| Widget       | Rule                                                                                                                                                                 | Code                                                                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Trending     | Started on a launchpad, passes CoinGecko's good trust score filter, $25K+ liquidity, $50K+ 24h volume, and no known mint or freeze authority. Sorted by 24h trending | [`fetchTrendingCandidates`](src/features/memes/data-access/coingecko-memes.ts#L168) |
+| Launch Board | Launchpad coins with a pool under 24 hours old, $5K+ liquidity and $10K+ volume. Not safety-checked, and the widget says so                                          | [`fetchBoardCandidates`](src/features/memes/data-access/coingecko-memes.ts#L203)    |
+| Winners      | Biggest 24h gains among the 250 largest Solana meme coins, with $50K+ volume                                                                                         | [`fetchWinners`](src/features/memes/data-access/coingecko-memes.ts#L270)            |
+| Big Wallets  | Up to 10 coins from Trending and Launch Board. A big trade is at least 1% of the coin's liquidity and at least $500, in the last hour                                | [`fetchBigWallets`](src/features/whales/data-access/coingecko-whales.ts#L170)       |
+
+The top buyer is left out as a likely bot if it has traded over 1,000 tokens or has over $10M in total profit or loss. Tape checks up to three top buyers per coin this way ([`summarize`](src/features/whales/data-access/coingecko-whales.ts#L123)).
+
+### Safety check
+
+Shown on every coin except SOL ([`CoinSafetyCheck`](src/features/coin/ui/coin-ui-details.tsx#L134)).
+
+| Row                   | Answer                                         |
+| --------------------- | ---------------------------------------------- |
+| More can be minted    | Yes / No / Not checked                         |
+| Can freeze your coins | Yes / No / Not checked                         |
+| Top 10 wallets hold   | Share of the supply / Not checked              |
+| Trust score           | GeckoTerminal's score out of 100 / Not checked |
+
+Below it, always: "Passing these checks doesn’t make a coin safe." The coin's X, Telegram and website links are marked "Added by the coin’s team. Not checked."
+
+### Profit
+
+Profit and average buy price show only when CoinGecko's records cover at least 95% of what you hold. Coins you were sent have no buy price, so Tape shows today's move instead of a made-up profit ([`findAverageBuy`](src/features/portfolio/data-access/coingecko-portfolio.ts#L108)).
+
+### Trading
+
+| Message                                                                                                          | When                                                                     |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| "Warning: this trade moves the price against you. You lose about X% of its value."                               | Price impact of 5% or more                                               |
+| "Not enough SOL for this. We keep 0.01 SOL back for fees."                                                       | The amount would leave less than 0.01 SOL                                |
+| "Not tradable yet. Jupiter has no way to swap this coin right now."                                              | Jupiter has no route                                                     |
+| "The price changed. Check the new amounts."                                                                      | The quote was too old and the new one gives you less                     |
+| "You rejected it. Nothing was sent."                                                                             | You declined in your wallet                                              |
+| "The price expired before it was sent. Nothing was swapped."                                                     | Jupiter says the order expired                                           |
+| "The price moved too much or the coin blocked the trade, so Solana reversed it. Only the network fee was spent." | The trade failed on Solana                                               |
+| "Check your wallet activity"                                                                                     | No clear answer. It may still go through, so Tape doesn't call it failed |
+
+## Built with CoinGecko
+
+All market data in Tape comes from CoinGecko: prices, charts, headlines and wallet values. Only the swap quotes come from Jupiter. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the API key never ships in the app.
+
+| What Tape shows                                            | CoinGecko endpoint                                            | Code                                                                                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Headlines on Front Page                                    | `/news`                                                       | [`fetchSolanaNews`](src/features/news/data-access/coingecko-news.ts#L35)                                                                                     |
+| SOL price around each story, and the SOL chart             | `/coins/solana/market_chart`                                  | [`fetchSolanaNews`](src/features/news/data-access/coingecko-news.ts#L35), [`fetchCoinChart`](src/features/coin/data-access/coingecko-coin.ts#L175)           |
+| Winners                                                    | `/coins/markets`                                              | [`fetchWinners`](src/features/memes/data-access/coingecko-memes.ts#L270)                                                                                     |
+| A winner's mint address                                    | `/coins/{id}`                                                 | [`resolveMint`](src/features/coin/data-access/coingecko-coin.ts#L107)                                                                                        |
+| Trending coins and new launches                            | `/onchain/pools/megafilter`                                   | [`fetchPools`](src/features/memes/data-access/coingecko-memes.ts#L102)                                                                                       |
+| Price, market cap, liquidity, logo and graduation progress | `/onchain/networks/solana/tokens/multi/{addresses}`           | [`fetchCoin`](src/features/coin/data-access/coingecko-coin.ts#L130)                                                                                          |
+| Mint and freeze authority, holders, trust score, links     | `/onchain/networks/solana/tokens/{address}/info`              | [`fetchCoinSafety`](src/features/coin/data-access/coingecko-coin.ts#L156)                                                                                    |
+| Coin and portfolio charts                                  | `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | [`fetchTokenCloses`](src/features/portfolio/data-access/coingecko-portfolio.ts#L176)                                                                         |
+| Big buys and sells in the last hour                        | `/onchain/networks/solana/tokens/{address}/trades`            | [`fetchLastHourTrades`](src/features/whales/data-access/coingecko-whales.ts#L67)                                                                             |
+| Wallet value and holdings                                  | `/onchain/wallets/{address}/balances`                         | [`fetchPortfolio`](src/features/portfolio/data-access/coingecko-portfolio.ts#L119)                                                                           |
+| Profit per coin, a top buyer's profit, spotting bots       | `/onchain/wallets/{address}/pnl`                              | [`fetchPortfolio`](src/features/portfolio/data-access/coingecko-portfolio.ts#L119), [`fetchWallet`](src/features/whales/data-access/coingecko-whales.ts#L93) |
+| Finding a coin by name, link or pool address               | `/onchain/search/pools`                                       | [`searchCoins`](src/features/search/data-access/coingecko-search.ts#L69), [`findMintByPool`](src/features/search/data-access/coingecko-search.ts#L53)        |
+
+The Worker allows only the paths the app needs ([`ROUTES`](proxy/src/index.ts#L23)), caches answers briefly and limits requests per IP.
+
+## Built for Solana Mobile
+
+- **Mobile Wallet Adapter.** Connect, Sign in with Solana and trade signing all go through your own wallet app, using [@wallet-ui/react-native-kit](https://wallet-ui.dev/). Tape never sees a private key.
+- **Seeker Genesis Token.** A wallet that holds one gets a "Seeker verified" badge ([`useHasSeekerGenesisToken`](src/features/wallet/data-access/use-has-seeker-genesis-token.ts#L7)).
+- **`.skr` names.** The wallet's primary `.skr` name is shown when it has one ([`useGetPrimarySkrDomain`](src/features/wallet/data-access/use-get-primary-skr-domain.ts#L7)).
+- **Android home screen.** Native widgets open the matching coin in the app.
+
+We don't own a Seeker, so Tape has not been tested on one.
 
 ## Try it
 
@@ -37,41 +135,7 @@ Website: [gettape.fun](https://gettape.fun)
 
 Trades use real SOL on Solana mainnet. New coins are very risky, and nothing in Tape is financial advice.
 
-## How CoinGecko API is used
-
-All market data comes from the CoinGecko API. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the
-API key never ships in the app.
-
-| Endpoint                                                      | Used for                                                        |
-| ------------------------------------------------------------- | --------------------------------------------------------------- |
-| `/news`                                                       | Headlines on Front Page                                         |
-| `/coins/solana/market_chart`                                  | SOL price around each story, and the SOL chart                  |
-| `/coins/markets`                                              | Winners: biggest gains among Solana meme coins                  |
-| `/coins/{id}`                                                 | Finding a winner's mint address                                 |
-| `/onchain/pools/megafilter`                                   | Trending coins and new launches                                 |
-| `/onchain/networks/solana/tokens/multi/{addresses}`           | Price, liquidity, logo and graduation progress                  |
-| `/onchain/networks/solana/tokens/{address}/info`              | Mint and freeze authority, top 10 holders, trust score          |
-| `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | Coin and portfolio charts                                       |
-| `/onchain/networks/solana/tokens/{address}/trades`            | Big buys and sells in the last hour                             |
-| `/onchain/wallets/{address}/balances`                         | Wallet value and holdings                                       |
-| `/onchain/wallets/{address}/pnl`                              | Profit per coin and wallet, a top buyer's profit, spotting bots |
-| `/onchain/search/pools`                                       | Finding a coin by name, link or pool address                    |
-
-The Worker allows only the paths the app needs, caches answers briefly, and limits requests per IP.
-
-## How Solana Mobile is used
-
-- **Mobile Wallet Adapter:** connect, Sign in with Solana and trade signing all go through the user's own wallet app, using
-  [@wallet-ui/react-native-kit](https://wallet-ui.dev/). Tape never sees a private key.
-- **Seeker Genesis Token:** a wallet that holds one gets a "Seeker verified" badge.
-- **`.skr` domains:** the wallet's primary `.skr` name is shown when it has one.
-- **Android home screen:** native widgets open the matching coin in the app.
-
-We don't own a Seeker, so Tape has not been tested on one.
-
-Swaps come from [Jupiter](https://jup.ag). The Worker requests the order, the wallet signs it, and Jupiter sends it.
-
-## Run it from source
+## Run locally
 
 You need Node.js, [Bun](https://bun.sh) for the Worker, and the Android SDK.
 
@@ -123,11 +187,31 @@ unset STORE_PASS
 
 The `read` line is for zsh. The APK lands in `android/app/build/outputs/apk/release/`.
 
-## Built with
+## Layout
 
-[Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/),
-[@wallet-ui/react-native-kit](https://wallet-ui.dev/),
-[react-native-android-widget](https://github.com/sAleksovski/react-native-android-widget),
-[Uniwind](https://uniwind.dev/) and [Cloudflare Workers](https://workers.cloudflare.com).
+- `src/app/`: screens and links, with Expo Router.
+- `src/features/`: one folder per feature: `news`, `memes`, `whales`, `portfolio`, `coin`, `search`, `trade`, `wallet`, `onboarding` and more. Widgets live in each feature's `widget/` folder.
+- `src/lib/`: colours, fonts, the CoinGecko client and shared widget parts.
+- `proxy/`: Cloudflare Worker that calls CoinGecko and Jupiter and holds the API keys.
+- `site/`: the landing page at [gettape.fun](https://gettape.fun).
+
+## Built during the hackathon vs. reused
+
+The widgets, coin screen, search, trading, big wallets, onboarding, `proxy/` and `site/` were written during the hackathon (see the commit history). The project started from an Expo template for Solana Mobile wallets, which already had wallet connect and sign-in, the `.skr` name, the "Seeker verified" badge and wallet activity.
+
+Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@wallet-ui/react-native-kit](https://wallet-ui.dev/), [react-native-android-widget](https://github.com/sAleksovski/react-native-android-widget), [Uniwind](https://uniwind.dev/), the CoinGecko API, the [Jupiter](https://jup.ag) Swap API and [Cloudflare Workers](https://workers.cloudflare.com). Fonts: Anybody and Figtree.
+
+## Limitations and next steps
+
+- **Not tested on a Seeker.** So far Tape has run on an Android emulator, including real buys and sells on mainnet.
+- **Solana and Android only.**
+- **Widgets aren't live.** They update about every 30 minutes, or when you tap refresh.
+- **Big wallet totals can be low.** Tape reads the latest big trades from the last hour and leaves out likely bots.
+- **Not on an app store yet.** Install is the APK.
+- **Next:** price alerts on the home screen.
+
+## Team
+
+Joydeep Singha ([@Jds-23](https://github.com/Jds-23)): solo.
 
 Data provided by [CoinGecko](https://www.coingecko.com).
