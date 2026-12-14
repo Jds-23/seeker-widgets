@@ -16,7 +16,9 @@
 - Phase 5 done on the emulator: widget + coin screen section. CALYPSO matched GeckoTerminal's trades, minus one bot. **Open: check it on a phone.**
 - Phase 6b done on the emulator. **Open: connect Phantom or Solflare on a phone and see real coins.**
 - Phase 6c done on the emulator, Worker deployed. **Open on a phone: buy your own amount, then check “You’re up” on that coin.**
-- **Next, you: keystore + signed build (README, "Build a signed APK"), make repo public, release, video, submit.**
+- Phase 8 (video) started: real buy + sell filmed on the emulator, silent draft rendered, script updated for Seeker. **Open: you approve the script, then voice.**
+- Phase 9 (landing page) live at gettape.fun, code in `site/`. **Open: swap “APK coming soon” for the real download after the release, show the GitHub link, add the video, check on a phone.**
+- **Next, you: approve the video script; keystore + signed build (README, "Build a signed APK"); make repo public; release; submit.**
 
 ## Rules
 
@@ -36,18 +38,21 @@
 
 ## Decisions
 
-| Topic                  | Decision                                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| Name                   | **Tape**. Package `com.jds23.tape`, links `tape://`. Package can't change after a store release |
-| Delivery               | Commit straight to `main`                                                                       |
-| Big buy                | ≥1% of coin's liquidity, min $500, last hour                                                    |
-| Alerts                 | Planned separately, after 6b + 6c                                                               |
-| Onboarding             | Wallet first, always skippable. Add SOL is optional                                             |
-| Auto-sell              | Not before the contest: coins would move to a vault held by another company                     |
-| Template demo screens  | Removed                                                                                         |
-| Swaps                  | Jupiter Swap v2, mainnet, through our Worker                                                    |
-| Cloudflare             | I deploy existing Worker; you log in and set secrets                                            |
-| Real swap test + video | Your Android phone                                                                              |
+| Topic                 | Decision                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------- |
+| Name                  | **Tape**. Package `com.jds23.tape`, links `tape://`. Package can't change after a store release |
+| Delivery              | Commit straight to `main`                                                                       |
+| Made for              | Seeker. Say "made for Seeker", never "tested on Seeker" until we have tried one                 |
+| Landing page          | `gettape.fun`                                                                                   |
+| Big buy               | ≥1% of coin's liquidity, min $500, last hour                                                    |
+| Alerts                | Planned separately, after 6b + 6c                                                               |
+| Onboarding            | Wallet first, always skippable. Add SOL is optional                                             |
+| Auto-sell             | Not before the contest: coins would move to a vault held by another company                     |
+| Template demo screens | Removed                                                                                         |
+| Swaps                 | Jupiter Swap v2, mainnet, through our Worker                                                    |
+| Cloudflare            | I deploy existing Worker; you log in and set secrets                                            |
+| Real swap test        | Your Android phone                                                                              |
+| Video                 | Filmed on the emulator, voice by Inworld ("Jason")                                              |
 
 ---
 
@@ -128,7 +133,7 @@ A complete entry before any extras.
 - **You:** create release keystore, keep it + passwords out of git, run the signed build command I give you (signing passed as Gradle properties, since `android/` is generated). One APK: arm64 + x86_64.
 - README: setup, "How CoinGecko API is used", "How Solana Mobile is used", 2–4 screenshots, APK link. Update `.env.example`.
 - **You:** run a secret scan over git history, then make repo public if it isn't. Check APK contains no keys.
-- GitHub release with APK. First video, ≤3 min. **You** submit.
+- GitHub release with APK. Video from Phase 8. **You** submit.
 
 **Done when:** APK from the README link installs clean; connect + sign work.
 
@@ -205,18 +210,66 @@ Earlier draft, to be reviewed on the board first.
 
 **Done when:** alert near current price arrives once, phone locked, app killed.
 
-## Phase 8: Final release
+## Phase 8: Demo video (started)
 
-- **Code freeze 16 Dec 00:00 IST.** Rebuild signed APK, update release, README, screenshots, video.
+Lives in `../tape-video/`, outside this repo: the clips are large and this repo goes public. Style reference: the Tell demo video. ~2:10, 1080p, hard limit 3:00.
+
+- [x] Deck in Tape's look, with cut, render and voice tools. Steps in its `README.md`
+- [x] Footage: widgets, coin + safety check, paste a link, real buy and sell of Pnut on mainnet
+- [x] Silent draft: `out/tape-demo-draft.mp4`
+- [x] Script for Seeker: `vo/tape-demo/script.md`. Lines below
+- [ ] **You:** approve the script. No audio before that
+- [ ] Record all 12 lines, ~1,550 Inworld characters. The old line 1 says "Android", so it is recorded again
+- [ ] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with a plain drawn phone, `.skr` name and "Seeker verified"; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
+- [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption says "already there", but the widget can take a minute
+- [ ] Match cuts to the voice, add captions, full check
+- [ ] **You:** upload it, then link it in the README + landing page
+
+| #   | On screen          | Voice                                                                                                                                                                                                                                                |
+| --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Title              | This is Tape. A trading desk... right on your Seeker home screen.                                                                                                                                                                                    |
+| 2   | Four apps pile up  | A coin moves. You open a chart app. Then a scanner. Then your wallet. Then a swap. By then... it's moved again.                                                                                                                                      |
+| 3   | One widget         | What if your Seeker's home screen... just showed you?                                                                                                                                                                                                |
+| 4   | Four widgets       | Pick your widgets. Brand new launches. Solana news, and what SOL did after it. The hottest memes. And today's biggest winners.                                                                                                                       |
+| 5   | Big Wallets        | Big Wallets shows where the big money went in the last hour. Bigger bubble? Bigger buy.                                                                                                                                                              |
+| 6   | Coin, safety check | Tap a coin. Price, market cap, and the big question: can anyone still mint more, or freeze it? If Tape can't tell, it says so.                                                                                                                       |
+| 7   | Paste a link       | A friend sends you a link? Paste it. Same checks.                                                                                                                                                                                                    |
+| 8   | Buy                | Want in? Pick your own amount. See the least you'll get, before you sign. Then approve it in your wallet.                                                                                                                                            |
+| 9   | Coin Stack, sell   | And there it is, on your home screen. Want out? Tap it... and sell it all.                                                                                                                                                                           |
+| 10  | CoinGecko          | All the market data comes from CoinGecko's API. What's trending, and what just launched? Pools. Can they mint more? Token info. Who's buying big? Trades. Your profit? Wallet P and L.                                                               |
+| 11  | Seeker             | And it's made for Seeker, the Solana phone. Your .skr name shows up in the app, and your Genesis Token gets you a verified badge. Mobile Wallet Adapter connects your wallet. Jupiter builds the swap. You sign it... and Tape never sees your keys. |
+| 12  | End card           | Get it at gettape.fun. Tape. Your trading desk... on your Seeker.                                                                                                                                                                                    |
+
+**Done when:** under 3:00, every line matches its picture, no private data or slurs on screen, and you approve it.
+
+## Phase 9: Landing page (gettape.fun)
+
+**Why:** the video ends with "Get it at gettape.fun", so the page must be live, with a working download, before the video is shared.
+
+- One static page in `site/`, no framework. Tape's look: same fonts + colours as `src/lib/look.ts`. Works on phones first.
+- **Top:** "A trading desk on your Seeker home screen.", Download APK button, demo video.
+- **Then:** the six widgets from `assets/widget-preview/`; check → buy → sell in three steps; Seeker section (`.skr` name, Seeker verified badge, Mobile Wallet Adapter, your wallet signs); CoinGecko credit + Jupiter; how to install an APK; GitHub link.
+- Say plainly: real SOL, new coins are very risky, not financial advice, not yet tested on a Seeker.
+- Download button → `releases/latest/download/tape.apk`. It works only once the repo is public and the release exists.
+- Link preview picture + title for X and Telegram. No tracking, no cookies.
+- Hosted on Cloudflare as Worker `tape-site`, same account as the proxy. Deploy: `bun run deploy` in `site/`.
+- Video: static assets ignore Range requests (tested live), so a file in `site/` may not play on iPhones. Link a poster to the uploaded video, or host the file elsewhere.
+- README links to it.
+
+**Done when:** on a phone, logged out, `gettape.fun` loads, the video plays, and the APK downloads and installs.
+
+## Phase 10: Final release
+
+- **Code freeze 16 Dec 00:00 IST.** Rebuild signed APK, update release, README, screenshots, video, landing page.
 - Full run on phone from README link. **You** update submission by 02:00 IST.
 
 ## If late
 
-Cut in this order: alerts → am I up (6c.5) → Add SOL (6c.4) → onboarding (6b). Never cut Phases 1–4.
+Alerts go first. Then shrink the landing page to headline, video and download button; it can't be dropped, because the video names it. Never cut Phases 1–4.
 
 ## Verify end to end
 
-1. Install APK from README link, no dev server.
+1. Install APK from the README link and from gettape.fun, no dev server.
 2. Onboarding shows once. Connect + sign with Fake Wallet, zero SOL.
 3. Add widgets; kill app; tap coin → right coin screen.
 4. Phone: buy, approve, widget updates, sell all.
@@ -235,4 +288,4 @@ Cut in this order: alerts → am I up (6c.5) → Add SOL (6c.4) → onboarding (
 None block the release.
 
 1. "See the intro again" in Settings, for the video + judges?
-2. Alerts: in the contest build or after? Needs your Firebase project.
+2. Alerts: in the contest build or after? Needs your Firebase project. Suggest after.
