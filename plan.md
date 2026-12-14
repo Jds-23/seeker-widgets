@@ -28,6 +28,7 @@
 - Handover coding implementation to subagents.
 - Only single line commit. (No body, no co-author trailer.)
 - No tests in CI. (No CI exists; none added.)
+- Price alerts never go straight to `main`: push branch `alerts`, open a PR, only you merge it.
 
 ## How we work
 
@@ -41,7 +42,7 @@
 | Topic                 | Decision                                                                                        |
 | --------------------- | ----------------------------------------------------------------------------------------------- |
 | Name                  | **Tape**. Package `com.jds23.tape`, links `tape://`. Package can't change after a store release |
-| Delivery              | Commit straight to `main`                                                                       |
+| Delivery              | Commit straight to `main`. Price alerts: PR only                                                |
 | Made for              | Seeker. Say "made for Seeker", never "tested on Seeker" until we have tried one                 |
 | Landing page          | `gettape.fun`                                                                                   |
 | Big buy               | ≥1% of coin's liquidity, min $500, last hour                                                    |
