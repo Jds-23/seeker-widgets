@@ -136,13 +136,20 @@ A complete entry before any extras.
 
 ## Phase 6: Widget look (15 Dec, evening)
 
-- Meme Stack + Portfolio are the two widgets that never got the design.
-- Portfolio widget → coin stack.
-- Trending tiles + Winners podium as own widgets, replacing Meme Stack.
-- Reuse `fetchLogo` + logo cache. Logo cache now shared by several widgets: stop one widget's save wiping another's logos.
-- Later, not now: graduation ring, mascot, posters.
+**Why:** Front Page + Launch Board match the board. Solana Portfolio + Meme Stack were built before it: system fonts, grey rows, no logos. After this: 5 widgets, all from `design/widget-brainstorm.html`.
 
-**Done when:** widgets match the mock on emulator and phone, at smallest and largest size.
+- **Logos:** `fetchLogo` takes mint + image URL. `setCachedLogos` replaces everything today, so one widget would wipe another's: store one logo set per widget, look up across all.
+- **Shared parts:** move `Label` + `Logo` out of `launch-board-widget.tsx`. Launch Board look must not change.
+- **Colours:** `coinColors` gives every unlisted coin yellow, so 4 trending tiles could match. Unlisted coins get a fixed palette colour picked by mint; coin screen uses the same one. New launches stay yellow.
+- **Coin stack** replaces Solana Portfolio. Keep widget name `Portfolio` so placed widgets update. Purple, big total, "+x% today", "N coins", top 5 logos overlapping, largest in front (`OverlapWidget`). Tap coin → coin screen, elsewhere → portfolio. No wallet → dashed circles, "Put your wallet here". PnL + rows stay in the Wallet tab only. Config screen follows the new look.
+- **Trending** (new): black header, 2×2 colour tiles with logo, 24h change, symbol. Top 4 from `fetchTrending`. Tap → coin.
+- **Winners** (new): red podium with rays, top 3 gainers from `fetchMovers` + logo URL from its response. Block height = gain. Tap → coin by id. None → "No winners today".
+- **All three:** refresh, updated time, CoinGecko credit, saved data offline. Trending + Winners use `createSnapshotTaskHandler`. Scale from 364-wide design units, like Launch Board.
+- **Remove Meme Stack:** widget, task handler, page storage, New page fetch, every `renderCachedMemeWidgets` call. Update `index.js`, `app.json`, `meme-feature.tsx`. Biggest losers list goes too. Already placed Meme Stacks stop working.
+- **Previews:** new pictures in `assets/widget-preview/` from emulator renders. Clean prebuild.
+- Later, not now: graduation ring, mascot, posters, bubbles, dot matrix.
+
+**Done when:** widgets match the mock on emulator and phone, at smallest and largest size; app killed, every coin tap opens the right coin in its tile's colour; refreshing one widget never removes another's logos; airplane mode keeps saved data; no wallet, empty wallet, 1 coin and missing logo look right.
 
 ## Phase 7: Price alerts (only if Phase 6 is done by 15 Dec 20:00 IST)
 
