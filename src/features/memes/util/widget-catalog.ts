@@ -61,7 +61,7 @@ export const WIDGETS: WidgetCatalogEntry[] = [
   ...(ALERTS_URL
     ? [
         {
-          aspectRatio: 364 / 180,
+          aspectRatio: 600 / 373,
           description: 'Name a price, and watch your coin walk to it.',
           name: PRICE_ALERT_WIDGET_NAME,
           preview: require('@/assets/widget-preview/price-alert.png'),
