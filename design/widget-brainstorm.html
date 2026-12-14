@@ -79,14 +79,60 @@ ol,ul{margin:20px 0 0;padding-left:22px;max-width:66ch}li{margin-top:10px}
 @media(max-width:700px){.need thead{display:none}.need tr,.need th,.need td{display:block;border:0;padding:0}.need tr{border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding:12px 0}.need td[data-l]::before{content:attr(data-l)": ";font-weight:800}.need tr:has(.grp){border:0;padding:24px 0 4px}.need .grp{padding:0}}
 @media(max-width:520px){.mock .phone{box-shadow:0 0 0 2px #3b3b44}}
 @media(prefers-reduced-motion:no-preference){.sheet,.notif{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+/* Daily trader */
+.rng{display:flex;gap:6px;margin-top:4px}.rng button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;font-weight:800;opacity:.75}.rng [aria-pressed=true]{background:color-mix(in srgb,currentColor 16%,transparent);opacity:1}
+.links{display:flex;gap:8px;margin-top:14px}.links button{flex:1;min-height:44px;border:2px solid;border-radius:14px;background:none;font-weight:800}
+.gain{margin-top:14px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,currentColor 13%,transparent)}
+.chips.four{grid-template-columns:repeat(4,1fr);font-size:14px}.chips.four button{padding:0 2px}
+.field{display:flex;align-items:center;gap:8px;border:2px solid;border-radius:16px;min-height:54px;padding:0 6px 0 14px;margin-top:14px;font-weight:800}.field input{flex:1;width:100%;border:0;background:none;color:inherit;font:800 17px Figtree,sans-serif;min-height:48px;outline:0}.field:focus-within{box-shadow:0 0 0 2px currentColor}.field input::placeholder{color:inherit;opacity:.65}
+.field button{border:0;border-radius:11px;background:#141414;color:#fff!important;min-height:44px;padding:0 16px;font-weight:800!important}
+.hit{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;border:0;border-top:1px solid #14141433;background:none;text-align:left;padding:6px 0}.hit svg{width:44px;flex:none}.hit span{flex:1}.hit span:last-child{text-align:right}.hit b,.hit small{display:block}.hit small{font-size:13px;font-weight:600}
+.bub{background:#fff;border-radius:6px 22px 22px;padding:14px 16px;margin-top:12px;max-width:290px;overflow-wrap:anywhere}.bub button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:14px;background:#14202b;color:#fff!important;font-weight:800!important}
+.dock button{border:0;background:none;padding:0;border-radius:50%}
+/* Onboarding */
+.onb .phone{box-shadow:0 0 0 2px #3b3b44,22px 26px 0 light-dark(#b79bf5,#0e0626)}
+.onb .pick button{background:light-dark(#cdb9fb,#38216f)}.onb .pick button[aria-pressed=true]{background:light-dark(#1f0f4d,#c9b2ff);color:light-dark(#fff,#1f0f4d)}
+.onb .hint button{background:light-dark(#1f0f4d,#c9b2ff);color:light-dark(#fff,#1f0f4d)}
+.ob{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}.ob .body{display:flex;flex-direction:column;padding-top:6px}
+.ob .end{display:block;margin-top:auto;padding-top:18px}.ob .t{font:900 33px/1.04 Anybody,Figtree,sans-serif;margin:0;text-wrap:balance}.ob .end p{margin-top:10px;font-weight:600}
+.ob .acts{flex-direction:column;gap:8px;padding-top:6px}.ob .acts .cta{flex:none}.cta.txt{border-color:#0000;background:none;color:var(--ink)!important}
+.ob .say{border:2px solid;border-radius:16px;padding:10px 14px;font-weight:800!important;margin-top:14px!important}
+.deck{display:grid}.deck>*{grid-area:1/1;border-radius:26px;box-shadow:0 -3px 0 var(--bg)}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:16px -20px 0;padding:0 20px;flex:none}.car::-webkit-scrollbar{display:none}
+.car>*{flex:0 0 92%;scroll-snap-align:center;border-radius:27px;box-shadow:inset 0 0 0 1px #0003,0 0 0 1px #0003}
+.ob .pgs{margin-top:4px}.ob .pgs i{background:#14141455}.ob .pgs [aria-current=true] i{background:#141414}
+.ob ol{margin:12px 0 0;font-weight:600}.ob li{margin-top:6px}
+.tabs{flex:none;display:flex;border-top:1px solid #14141433;padding:12px 0 18px;text-align:center;font-weight:600;font-size:14px}.tabs span{flex:1;opacity:.65}.tabs span:first-child{opacity:1;font-weight:800}
+.launch{justify-self:start;grid-column:span 2;border:0;background:none;padding:4px 8px;font-size:13px!important;font-weight:600!important}.launch svg{width:58px;margin:0 auto 4px}
+#oscr .toast{top:auto;bottom:100px;pointer-events:none}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:30px 20px;margin-top:24px}.frames .mscr{width:378px;zoom:.53;box-shadow:0 0 0 8px #101014}
+.frames button.cap{display:block;width:200px;text-align:left;font:800 16px/1.3 Figtree,sans-serif;color:inherit;background:none;border:0;padding:12px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.onb h3.sub{font:900 24px/1.1 Anybody,Figtree,sans-serif;margin:clamp(40px,6vw,72px) 0 0}
+@media(max-width:820px){.onb .phone{box-shadow:0 0 0 2px #3b3b44}}
+@media(max-width:520px){#oscr .t{font-size:29px}#oscr .end{padding-top:12px}#oscr .deck>*{margin-top:calc(var(--i)*38px)!important}.frames{display:flex;overflow-x:auto;padding:6px}.frames>div{flex:none}}
+@media(prefers-reduced-motion:no-preference){#oscr .fill>g{animation:drop .34s ease-out backwards}@keyframes drop{from{transform:translateY(-36px);opacity:0}}}
 </style></head><body>
 <main>
+<section class="band onb" style="background:light-dark(#e4d8ff,#1d1140);color:light-dark(#1f0f4d,#efe7ff)"><div class="in"><div class="mock"><div class="in">
+ <div class="mintro"><h2 style="font-size:clamp(34px,5.2vw,58px)">The first minute</h2>
+ <p>Someone just installed Tape. Connect a wallet, see your own coins, put them on the home screen. Tap through the phone, or jump to a moment that could go wrong.</p>
+ <div class="pick" id="ostories" role="group" aria-label="Start an onboarding case"></div></div>
+ <div class="phone"><div class="mscr" id="oscr"></div></div>
+ <div class="hint" id="ohint" aria-live="polite"></div>
+</div></div>
+ <h3 class="sub">The main path</h3><div class="frames" id="omain"></div>
+ <h3 class="sub">When it goes another way</h3><div class="frames" id="oside"></div>
+</div></section>
 <section class="band mock" style="background:light-dark(#d7f26b,#1b2403);color:light-dark(#151b02,#f0f7d2)"><div class="in">
  <div class="mintro"><h1>Your home screen is the trading desk</h1>
  <p>See it on a widget, check it, then buy or sell from your Seeker wallet. Pick a story, or just tap around the phone.</p>
  <div class="pick" id="mstories" role="group" aria-label="Start a story"></div></div>
  <div class="phone"><div class="mscr" id="mscr"></div></div>
  <div class="hint" id="mhint" aria-live="polite"></div>
+</div></section>
+<section class="band onb" style="background:light-dark(#ffe9a8,#2b2203);color:light-dark(#2a2000,#fff3cc)"><div class="in">
+ <h2>No reason to open another app</h2><p style="margin-top:16px">What a daily trader leaves for today: opening a coin from a message, its market cap, their own amount, and “am I up?”. Pick a screen to try it on the phone above.</p>
+ <div class="frames" id="tframes"></div>
 </div></section>
 <section class="band" style="background:light-dark(#fff,#141416);color:light-dark(#141416,#fff)"><div class="in">
  <h2>What a trader checks every day</h2>
@@ -212,11 +258,15 @@ const FEE=.0005,KEEP=.01,USD={usdc:1};for(const k in M)USD[k]=M[k].p;
 const unit=k=>k=='usdc'?'USDC':M[k].sym;
 const qty=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':v>=100?v.toFixed(0):String(+v.toFixed(v>=1?2:4));
 const usd=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const compact=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+(v/1e3).toFixed(1)+'K';
-const fresh=()=>({screen:'home',page:0,coin:null,side:'buy',amt:null,sheet:null,msg:'',toast:'',connected:true,story:null,from:'home',last:null,note:'',notif:null,hit:null,pick:25,alerts:{wif:{from:.1082,to:.1252}},bag:{sol:4,usdc:80,penguin:120000,wif:600}});
+const compact=v=>v>=1e9?'$'+(v/1e9).toFixed(1)+'B':v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+(v/1e3).toFixed(1)+'K';
+const SAVED=Object.fromEntries(Object.keys(M).map(k=>[k,{p:M[k].p,ch:M[k].ch,sp:M[k].sp}]));
+// Supply, holders, addresses, buy prices and the 1-hour chart are samples.
+const SUPPLY={bonk:88e12,pengu:62.9e9,sol:56e7},cap=k=>M[k].p*(SUPPLY[k]||1e9),HOLD={MARO:212,DEV:148,HOUSECOIN:390,TSI:421,penguin:6120,sol:null};
+const ADDR={MARO:'MARo…pump',pengu:'2zMM…uauv'},addr=k=>ADDR[k]||k.slice(0,4).padEnd(4,'x')+'…pump';
+const gain=k=>{const c=S.cost[k],q=have(k);if(!c||!q)return null;const d=(M[k].p-c)*q;return{d,pc:(M[k].p/c-1)*100,w:d>=0?'up':'down',W:d>=0?'Up':'Down'}};
+const fresh=()=>({screen:'home',page:0,coin:null,side:'buy',amt:null,sheet:null,msg:'',toast:'',connected:true,story:null,from:'home',last:null,note:'',notif:null,hit:null,pick:25,alerts:{wif:{from:.1082,to:.1252}},range:null,q:'',other:false,copied:false,clip:false,friend:false,jumped:false,cost:{penguin:SAVED.penguin.p*.72,wif:SAVED.wif.p*1.12},bag:{sol:4,usdc:80,penguin:120000,wif:600}});
 let S=fresh(),timer;
 // Prices can move in one story only: when an alert hits. Every story starts from the saved prices again.
-const SAVED=Object.fromEntries(Object.keys(M).map(k=>[k,{p:M[k].p,ch:M[k].ch,sp:M[k].sp}]));
 const resetPrices=()=>{for(const k in M){Object.assign(M[k],SAVED[k]);USD[k]=M[k].p}};
 const movePrice=(k,p)=>{const c=M[k];if(c.ch!=null)c.ch=(p/(c.p/(1+c.ch/100))-1)*100;c.sp=[...c.sp,p*c.sp[c.sp.length-1]/c.p];c.p=USD[k]=p};
 const away=k=>Math.abs(S.alerts[k].to/M[k].p-1)*100,nearest=()=>Object.keys(S.alerts).sort((a,b)=>away(a)-away(b))[0];
@@ -228,7 +278,8 @@ function quote(){const k=S.coin,pay=payOf(k),buy=S.side=='buy';
  const spend=k=>Math.max(0,have(k)-(k=='sol'?KEEP:0)),give=buy?S.amt:spend(k)*S.amt/100,from=buy?pay:k,to=buy?k:pay;
  const value=give*USD[from],impact=value/(M[k].liq/2),get=value/(1+impact)/USD[to];
  return{from,to,give,get,value,impact:100*impact/(1+impact),ok:give>0&&give<=spend(from)+1e-9&&have('sol')>FEE}}
-function settle(q){S.bag[q.from]-=q.give;S.bag[q.to]=have(q.to)+q.get;S.bag.sol-=FEE;if(q.from!='sol'&&q.from!='usdc'&&S.bag[q.from]<1e-6)delete S.bag[q.from];
+function settle(q){if(S.side=='buy'){const k=q.to,o=have(k),c=S.cost[k];if(c||!o)S.cost[k]=((c||0)*o+q.value)/(o+q.get)}
+ S.bag[q.from]-=q.give;S.bag[q.to]=have(q.to)+q.get;S.bag.sol-=FEE;if(q.from!='sol'&&q.from!='usdc'&&S.bag[q.from]<1e-6)delete S.bag[q.from];
  S.last=q;S.note=S.side=='buy'?'Just bought '+unit(q.to):'Just sold '+unit(q.from)}
 
 // A widget picture with tap areas on top, the way Android widgets work: [x,y,w,h,label,action,value].
@@ -261,24 +312,48 @@ const app=(k,body,acts='')=>{const[b,f]=k=='wallet'?['#c9b2ff','#1f0f4d']:ink(k)
 const cta=(a,v,t,o='')=>`<button class="cta ${o.includes('alt')?'alt':''}" data-a="${a}" data-v="${v}" ${o.includes('off')?'disabled':''}>${t}</button>`;
 const chart=(sp,f)=>{const p=line(sp,4,330,8,104),e=p[p.length-1];return`<svg viewBox="0 0 340 112" role="img" aria-label="Price chart" style="margin-top:12px"><path d="${path(p)}" fill="none" stroke="${f}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${f}"/></svg>`};
 
+const ranged=k=>{const c=M[k],young=c.grad!=null,f=ink(k)[1];
+ if(young)return chart(c.sp,f)+`<p class="small" style="margin-top:2px">Since launch, minute by minute${tag}</p>`;
+ const all=k=='sol'?['1H','1D']:['1H','1D','7D'],g=all.includes(S.range)?S.range:all[all.length-1],sp=g=='1H'?Array.from({length:40},(_,i)=>1+i*.0008*Math.sign(c.ch||1)+.012*Math.sin(i*.31+1)+.006*Math.sin(i*.83)+.003*Math.sin(i*2.1)):g=='1D'&&k!='sol'?c.sp.slice(-7):c.sp;
+ return chart(sp,f)+`<div class="rng" role="group" aria-label="Chart range">${all.map(x=>`<button data-a="range" data-v="${x}" aria-pressed="${x==g}">${x}</button>`).join('')}</div>${g=='1H'?`<p class="small" style="margin-top:2px">Last hour${tag}</p>`:''}`};
+const owned=(k,h)=>{const g=gain(k);return g?`<div class="gain"><h4 class="h">You’re ${g.w} ${usd(Math.abs(g.d))}</h4><p style="font-weight:800;margin-top:4px">${pct(g.pc)} since you bought${tag}</p><dl class="rows" style="margin-top:8px">${row('You hold',qty(h)+' · '+usd(h*M[k].p))}${row('Average buy price',price(S.cost[k]))}</dl></div>`:''};
+// Search. Any pasted address or link opens MARO here; names search the saved coins.
+const isLink=q=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q)||/(pump\.fun|dexscreener\.com)\//i.test(q);
+const found=()=>{const q=S.q.trim().toLowerCase();if(!q)return[];return isLink(S.q.trim())?['MARO']:Object.keys(M).filter(k=>M[k].sym.toLowerCase().includes(q)).sort((a,b)=>cap(b)-cap(a))};
+const hitRow=(art,name,sub,c,l,act,v)=>`<button class="hit" data-a="${act}" data-v="${v}">${art}<span><b>${name}</b><small>${sub}</small></span><span><b>${c}</b><small>${l} liquidity</small></span></button>`;
+const fakeArt='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#d9d6cc"/><text x="50" y="64" font-size="40" font-weight="800" text-anchor="middle" fill="#141414">?</text></svg>';
+const results=()=>{const q=S.q.trim(),f=found();if(!q)return`<div style="margin-top:18px;border-radius:27px;box-shadow:0 0 0 1px #0003">${frontpage()}</div><p class="h" style="margin-top:14px">Front Page</p><p style="margin-top:4px">The top Solana story, and what SOL did after it.</p>`;
+ if(!f.length)return`<h4 class="h" style="margin-top:22px">No coin found</h4><p style="margin-top:6px;font-weight:600">Check the spelling, or paste the coin’s address. Brand new coins can take a minute to show up.</p>`;
+ const twin=!isLink(q)&&f[0]!='sol'&&M[f[0]].grad==null;
+ return`<div style="margin-top:14px">${f.slice(0,5).map(k=>hitRow(logo(k),M[k].sym,addr(k),compact(cap(k)),compact(M[k].liq),'coin',k)).join('')}${twin?hitRow(fakeArt,M[f[0]].sym,'7xKf…pump','$4.1K','$900','twin',''):''}</div><p class="small">${twin?'Names can be copied. Compare market cap and address.':'Market cap on the right.'}${tag}</p>`};
+const findBody=()=>`<h3 class="h" style="font-size:33px" tabindex="-1">Widgets</h3><div class="field"><input name="q" aria-label="Paste or search a coin" placeholder="Paste or search a coin" autocomplete="off" spellcheck="false" value="${S.q.replace(/[&"<]/g,x=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[x]))}"><button data-a="${S.q?'clear':'paste'}" data-v="">${S.q?'Clear':'Paste'}</button></div><div class="res">${results()}</div>`;
+const tabsBar='<div class="tabs"><span>Widgets</span><span>Wallet</span><span>Settings</span></div>';
+const FRIEND='MARo7hYqk2vXc9sTjWnE4dLbZ8uGfR5aQpump';
 const SCREENS={
- home:()=>`<div class="pages" id="mpages">${PAGES.map(([t,f])=>`<div class="pg" role="group" aria-label="${t} page">${f()}</div>`).join('')}</div><div class="pgs">${PAGES.map(([t],i)=>`<button data-a="page" data-v="${i}" aria-label="${t} page" aria-current="${i==S.page}"><i></i></button>`).join('')}</div><div class="dock">${$('dock').innerHTML}</div>`,
+ chat:()=>`<div class="app"><div class="body"><h3 class="h" tabindex="-1">Sam</h3><p class="small" style="margin-top:2px">Sample chat</p><div class="bub">you seeing this??</div><div class="bub"><b>MARO</b> just launched<br><span style="font-size:14px">${FRIEND}</span><button data-a="copy" data-v="">Copy address</button></div></div></div>`,
+ find:()=>`<div class="app" style="color:#141414"><div class="body">${findBody()}</div>${tabsBar}</div>`,
+ home:()=>`<div class="pages" id="mpages">${PAGES.map(([t,f])=>`<div class="pg" role="group" aria-label="${t} page">${f()}</div>`).join('')}</div><div class="pgs">${PAGES.map(([t],i)=>`<button data-a="page" data-v="${i}" aria-label="${t} page" aria-current="${i==S.page}"><i></i></button>`).join('')}</div><div class="dock">${$('dock').innerHTML}<button data-a="find" data-v="" aria-label="Open Tape" ${S.clip?'class="next"':''}><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#ffd400"/><path d="M10 12H38V22H29V36L26.500 32.500 24 36 21.500 32.500 19 36V22H10Z" fill="#141414"/><g fill="#ffd400"><circle cx="15" cy="17" r="2.200"/><circle cx="24" cy="17" r="2.200"/><circle cx="33" cy="17" r="2.200"/></g></svg></button></div>`,
  coin:()=>{const k=S.coin,c=M[k],young=c.grad!=null,h=S.connected?have(k):0;
-  return app(k,`<div class="top"><div><h3 class="${young?'h':'big'}" tabindex="-1">${young?c.sym:pct(c.ch)}</h3><p style="font-weight:800;margin-top:6px">${young?'':c.sym+' '}${price(c.p)}${young?tag:''}</p></div>${logo(k)}</div>
-  ${chart(c.sp,ink(k)[1])}<p class="small" style="margin-top:2px">${young?'Since launch'+tag:'Last '+c.span}</p>
+  return app(k,`<div class="top"><div><h3 class="${young?'h':'big'}" tabindex="-1">${young?c.sym:pct(c.ch)}</h3><p style="font-weight:800;margin-top:6px">${young?'':c.sym+' '}${price(c.p)}${young?tag:''}</p><p style="font-weight:800">${compact(cap(k))} market cap${young?'':tag}</p></div>${logo(k)}</div>
+  ${ranged(k)}
+  ${owned(k,h)}
   ${young?`<p style="font-weight:800;margin-top:12px">${c.grad==100?'Graduated':c.grad+'% of the way to graduating'}</p><div class="prog"><i style="width:${c.grad}%"></i></div>`:''}
   <button class="cta alt" style="width:100%;margin-top:14px" data-a="alert" data-v="${k}">${S.alerts[k]?'Alert set for '+price(S.alerts[k].to):'Tell me when it hits a price'}</button>
   ${BIG[k]?`<h4 class="h" style="font-size:19px;margin-top:20px">Big wallets, last hour${tag}</h4><dl class="rows" style="margin-top:8px">${row('Bought',compact(BIG[k].buy)+' by '+BIG[k].n)}${row('Sold',BIG[k].sell?compact(BIG[k].sell):'Nothing')}${row('Top buyer’s total profit',BIG[k].up)}</dl><p class="small">They can sell at any time, and you’d be late to know.</p>`:''}
-  <dl class="rows">${h?row('You hold',qty(h)+' · '+usd(h*c.p)):''}${young?row('Age',c.age):''}${c.vol?row('24h volume',compact(c.vol)):''}${row('Liquidity'+(young?'':tag),compact(c.liq))}</dl>
+  ${k=='sol'?'':`<div class="links">${['X','Telegram','Website'].map(x=>`<button data-a="link" data-v="${x}">${x}</button>`).join('')}</div><p class="small" style="margin-top:6px">Added by the coin’s team. Not checked.</p>`}
+  <dl class="rows">${h&&!gain(k)?row('You hold',qty(h)+' · '+usd(h*c.p)):''}${young?row('Age',c.age):''}${k=='sol'?'':row('Holders'+tag,(HOLD[k]||24300).toLocaleString('en-US'))}${c.vol?row('24h volume',compact(c.vol)):''}${row('Liquidity'+(young?'':tag),compact(c.liq))}</dl>
   ${k=='sol'?'':`<h4 class="h" style="font-size:19px;margin-top:20px">Safety check${tag}</h4><dl class="rows" style="margin-top:8px">${row('More can be minted','No')}${row('Can freeze your coins','No')}${row('Top 10 wallets hold',young?'31%':'18%')}${row('Trust score',young?'Too new to score':'84 of 100')}</dl>`}
   <p class="small">${k=='sol'?'':'Passing these checks doesn’t make a coin safe. '}Data provided by CoinGecko</p>`,
   cta('trade','buy','Buy')+(h?cta('trade','sell','Sell','alt'):''))},
  story:()=>{const s=NEWS.s[2];return app('sol',`<p style="color:#d90d22;font-weight:800">The Daily SOL</p><h3 class="h" style="font-size:29px;font-stretch:75%;margin-top:6px" tabindex="-1">Swiss banking giant EFG completes first live tokenized trades on Solana</h3><p class="small">${s.src} · Sunday, ${s.time}</p>
   ${chart(NEWS.p.slice(s.i),tone(s.since))}<p class="small" style="margin-top:2px">SOL since the story broke</p>
   <dl class="rows">${row('First hour',move(s.hour))}${row('Until now',move(s.since))}${row('Verdict',verdict(s.since))}</dl><p style="margin-top:14px"><a href="${s.url}" target="_blank" rel="noopener">Read it on ${s.src}</a></p><p class="small">The move came after the story. The story may not have caused it. Data provided by CoinGecko</p>`,cta('coin','sol','Trade SOL'))},
- wallet:()=>{const a=bagList(),tot=a.reduce((s,x)=>s+x.v,S.bag.usdc);return app('wallet',`<p style="font-weight:800">Sample wallet</p><h3 class="big" tabindex="-1">${usd(tot)}</h3><div style="margin-top:18px">${a.map(x=>`<button class="hold" data-a="coin" data-v="${x.k}">${logo(x.k)}<span><b>${M[x.k].sym}</b><small>${qty(x.q)}</small></span><span><b>${usd(x.v)}</b><small>${M[x.k].ch==null?'New':pct(M[x.k].ch)}</small></span></button>`).join('')}<div class="hold"><span><b>USDC</b><small>Cash</small></span><span><b>${usd(S.bag.usdc)}</b></span></div></div><p class="small">Tap a coin to sell or buy more. Prices by CoinGecko</p>`)}
+ wallet:()=>{const a=bagList(),tot=a.reduce((s,x)=>s+x.v,S.bag.usdc);return app('wallet',`<p style="font-weight:800">Sample wallet</p><h3 class="big" tabindex="-1">${usd(tot)}</h3><div style="margin-top:18px">${a.map(x=>`<button class="hold" data-a="coin" data-v="${x.k}">${logo(x.k)}<span><b>${M[x.k].sym}</b><small>${qty(x.q)}</small></span><span><b>${usd(x.v)}</b><small>${gain(x.k)?gain(x.k).W+' '+usd(Math.abs(gain(x.k).d)):M[x.k].ch==null?'New':pct(M[x.k].ch)+' today'}</small></span></button>`).join('')}<div class="hold"><span><b>USDC</b><small>Cash</small></span><span><b>${usd(S.bag.usdc)}</b></span></div></div><p class="small">Up and Down compare with what you paid. Coins you didn’t buy show today’s move. Prices by CoinGecko</p>`)}
 };
 const wal=(title,rows,no,yes)=>`<div class="sheet wal" role="dialog" aria-label="Mock wallet"><p style="font-weight:800">Mock wallet</p><h3 class="h" style="margin-top:8px" tabindex="-1">${title}</h3><dl class="rows">${rows}</dl><div class="acts">${cta(no,'','Reject','alt')}${cta(yes,'','Approve')}</div></div>`;
+const tradeBody=()=>{const buy=S.side=='buy',q=quote(),short=q.from=='sol'&&buy&&q.give>0&&!q.ok;
+ return`<dl class="rows">${row('You pay',qty(q.give)+' '+unit(q.from))}${row('You get about',qty(q.get)+' '+unit(q.to))}${row('Price impact'+tag,q.impact<.01?'Under 0.01%':q.impact.toFixed(2)+'%')}${row('You have',qty(have(q.from))+' '+unit(q.from))}</dl>
+  ${q.ok?(q.impact>=5?'<p style="font-weight:800;margin-top:8px;color:#b80008">This is big for such a small coin. You lose about '+q.impact.toFixed(0)+'% to the price moving.</p>':''):`<p style="font-weight:800;margin-top:8px" role="status">${!(q.give>0)?'Type an amount.':!buy&&S.amt>100?'You can sell up to 100%.':'Not enough '+unit(q.from)+' for this'+(q.from=='sol'?'. We keep 0.01 SOL back for fees':'')+'.'}</p>`}<div class="acts">${short?cta('fund','','Add SOL','alt'):''}${cta('review','','Review in wallet',q.ok?'':'off')}</div>`};
 const aim=(k,v)=>M[k].p*(1+v/100);
 const SHEETS={
  alert:()=>{const k=S.coin,on=S.alerts[k];return`<div class="sheet" role="dialog" aria-label="Price alert"><div class="top"><h3 class="h" tabindex="-1">${M[k].sym} price alert</h3><button data-a="close" style="border:0;background:none;min-height:44px;padding:0 4px;font-weight:800">Close</button></div>
@@ -286,17 +361,18 @@ const SHEETS={
   <div class="chips">${[-20,-10,10,25,50,100].map(o=>`<button data-a="aim" data-v="${o}" aria-pressed="${o==S.pick}">${o==100?'Double':(o>0?'+':'−')+Math.abs(o)+'%'}</button>`).join('')}</div>
   <p class="small">You’ll get a notification with a trade button. Nothing sells by itself.</p><div class="acts">${on?cta('noalert','','Remove','alt'):''}${cta('setalert','',on?'Change alert':'Set alert')}</div></div>`},
  connect:()=>wal('Let this app see your wallet?',row('It can','See your coins')+row('It can’t','Move anything without asking'),'close','connected'),
- trade:()=>{const buy=S.side=='buy',k=S.coin,pay=payOf(k),q=quote(),opts=buy?(pay=='sol'?[.05,.1,.5]:[10,25,50]):[25,50,100];
+ trade:()=>{const buy=S.side=='buy',k=S.coin,pay=payOf(k),opts=buy?(pay=='sol'?[.05,.1,.5]:[10,25,50]):[25,50,100];
   return`<div class="sheet" role="dialog" aria-label="Trade"><div class="top"><h3 class="h" tabindex="-1">${buy?'Buy':'Sell'} ${M[k].sym}</h3><button data-a="close" style="border:0;background:none;min-height:44px;padding:0 4px;font-weight:800">Close</button></div>${S.msg?`<p style="font-weight:800;margin-top:8px" role="status">${S.msg}</p>`:''}
-  <div class="chips">${opts.map(o=>`<button data-a="amt" data-v="${o}" aria-pressed="${o==S.amt}">${buy?o+' '+unit(pay):o==100?'All':o+'%'}</button>`).join('')}</div>
-  <dl class="rows">${row('You pay',qty(q.give)+' '+unit(q.from))}${row('You get about',qty(q.get)+' '+unit(q.to))}${row('Price impact'+tag,q.impact<.01?'Under 0.01%':q.impact.toFixed(2)+'%')}${row('You have',qty(have(q.from))+' '+unit(q.from))}</dl>
-  ${q.ok?'':`<p style="font-weight:800;margin-top:8px">Not enough ${unit(q.from)} for this${q.from=='sol'?'. We keep 0.01 SOL back for fees':''}.</p>`}<div class="acts">${cta('review','','Review in wallet',q.ok?'':'off')}</div></div>`},
+  <div class="chips four">${opts.map(o=>`<button data-a="amt" data-v="${o}" aria-pressed="${!S.other&&o==S.amt}">${buy?o+' '+unit(pay):o==100?'All':o+'%'}</button>`).join('')}<button data-a="other" data-v="" aria-pressed="${S.other}">Other</button></div>
+  ${S.other?`<label class="field"><input name="amt" inputmode="decimal" autocomplete="off" aria-label="${buy?'Amount in '+unit(pay):'Percent to sell'}" placeholder="${buy?'0.2':'33'}" value="${S.amt||''}"><span style="padding-right:10px">${buy?unit(pay):'%'}</span></label>`:''}<div class="tq">${tradeBody()}</div></div>`},
+ fund:()=>`<div class="sheet" role="dialog" aria-label="Add SOL"><h3 class="h" tabindex="-1">Add SOL</h3><p style="margin-top:8px;font-weight:600">Send SOL to your address from an exchange or another wallet. You need a little for every trade.</p><dl class="rows">${row('Your address','YouR…1234')}${row('Network','Solana only')}</dl><div class="acts">${cta('close','','Close','alt')}${cta('copysol','',S.copied?'Copied':'Copy address')}</div></div>`,
  approve:()=>{const q=quote();return wal('Approve this swap?',row('You send',qty(q.give)+' '+unit(q.from))+row('You receive about',qty(q.get)+' '+unit(q.to))+row('Network fee',FEE+' SOL'),'reject','approve')},
  sending:()=>`<div class="sheet wal" role="status"><h3 class="h" tabindex="-1">Sending…</h3><p style="margin-top:8px">Waiting for Solana to confirm.</p></div>`,
  done:()=>{const q=S.last;return`<div class="sheet" role="dialog" aria-label="Done"><h3 class="h" tabindex="-1">You got ${qty(q.get)} ${unit(q.to)}</h3><p style="margin-top:8px">For ${qty(q.give)} ${unit(q.from)}. Your wallet widget is already up to date.</p><div class="acts">${cta('finish','','See it on the home screen')}</div></div>`}
 };
 
 const STORIES={
+ friend:{t:'A friend sent me a coin',page:0,tap:['find'],set:()=>({screen:'chat',friend:true}),h:['Address copied','Tap the yellow Tape icon in the dock.']},
  grad:{t:'A launch is heading to graduation',page:1,tap:['coin','MARO'],h:['Launch board','MARO is 14 minutes old and 58% of the way. Tap its row.']},
  news:{t:'News just broke',page:0,tap:['story'],h:['Front page','A bank traded on Solana. Tap the story to see if SOL cared.']},
  bag:{t:'My bag is pumping',page:0,tap:['wallet'],h:['Wallet widget','Penguin is up 40.8% today. Tap the widget to find it.']},
@@ -305,9 +381,14 @@ const STORIES={
  first:{t:'First time, no wallet',page:0,tap:['connect'],connected:false,h:['Empty wallet widget','Every other widget works before you connect. Tap this one to add yours.']}
 };
 function hint(){
- const sheet={alert:['Name your price','Six choices, no typing. Pick one above or below today’s price.'],connect:['Connecting','In the real app, your Seeker wallet opens here. It only shares your address.'],trade:['Pick an amount','Three sizes, no typing. The cost of moving the price is shown before you commit.'],approve:['The wallet has the last word','Nothing moves until you approve. Try Reject too.'],sending:['Sending','The real app waits for Solana here.'],done:['Back to where you started','Go home to see the wallet widget change.']}[S.sheet];
+ const sheet={alert:['Name your price','Six choices, no typing. Pick one above or below today’s price.'],connect:['Connecting','In the real app, your Seeker wallet opens here. It only shares your address.'],trade:S.other?['Your own amount','Type 0.2. The quote follows as you type. Try 99 to see what happens.']:['Pick an amount','Three quick sizes, or Other for your own.'],approve:['The wallet has the last word','Nothing moves until you approve. Try Reject too.'],sending:['Sending','The real app waits for Solana here.'],fund:['No SOL, no problem','Most people get stuck here and leave. We show where to send it.'],done:['Back to where you started','Go home to see the wallet widget change.']}[S.sheet];
  if(sheet)return sheet;
  if(S.notif)return['The phone buzzes','This is what brings you back. Tap Sell half or Buy and the trade is already filled in. Your wallet still has to approve.'];
+ if(S.screen=='chat')return['This is how most coins arrive','Not from a chart. From a friend. Tap Copy address.'];
+ if(S.screen=='find')return S.q?(found().length?['Which one is real?','Copies share the name, so market cap and address sit right here.']:['Nothing found','We say so, and say what to try next.']):S.clip?['Tap Paste','One tap from a message to the coin. Any address, pump.fun link or DexScreener link works.']:['Find any coin','Type PENGU, or tap Paste.'];
+ if(S.friend&&S.last&&have('MARO')&&!S.jumped)return['You own it','Now the question is “am I up?”. See what happens when the price moves.','Pretend an hour passes'];
+ if(S.friend&&S.jumped)return S.screen=='coin'?['Am I up?','The answer is on the coin, next to Sell. No other app needed.']:S.screen=='wallet'?['Every coin, up or down','Compared with what you paid. Tap MARO.']:['MARO moved','Tap the wallet widget, then MARO.'];
+ if(S.screen=='coin'&&S.friend&&!S.last)return['Everything they’d check elsewhere','Market cap, a chart from minute one, the community links and the safety check. Then tap Buy and choose Other.'];
  if(S.screen=='coin'&&S.story=='alert'&&!S.alerts[S.coin]&&!S.last)return[M[S.coin].sym,'Tap “Tell me when it hits a price”.'];
  if(S.screen=='coin'&&BIG[S.coin])return['Who’s buying, and who’s selling','You see both sides, plus whether the top buyer tends to make money.'];
  if(S.screen=='coin')return S.coin=='sol'?['SOL','Trades against USDC. Sell shows up when you hold some.']:[M[S.coin].sym,'The screen keeps its own colour for each coin. Check it first, then '+(S.connected&&have(S.coin)?'buy more or sell.':'buy.')];
@@ -320,12 +401,14 @@ function hint(){
  return[['Morning page','What happened overnight, and what you’re worth.'],['Hunt page','New launches and what’s trading most.'],['Winners page','Today’s biggest gains, plus coins you follow.'],['Watching page','Your price alert, and what big wallets bought.']][S.page]}
 const drawHint=()=>{const[a,b,c]=hint(),h=`<b>${a}</b><p>${b}</p>${c?`<button id="mhit">${c}</button>`:''}`;if($('mhint').innerHTML!=h)$('mhint').innerHTML=h};
 let shown='';
+const mView=()=>`<div class="bar"><span>11:05</span><span class="cam"></span><span>84%</span></div><div style="display:contents" ${S.sheet?'inert':''}>${SCREENS[S.screen]()}</div>${S.sheet?`<div class="veil">${SHEETS[S.sheet]()}</div>`:''}`;
+const mInk=()=>({home:['#27356f','#fff'],wallet:['#c9b2ff','#1f0f4d'],chat:['#dfe9f2','#14202b'],find:['#fbfaf6','#141414']}[S.screen]||ink(S.screen=='story'?'sol':S.coin));
 function draw(){
  const el=$('mscr'),inside=el.contains(document.activeElement),key=S.screen+S.coin+S.sheet,moved=key!=shown,top=el.querySelector('.body')?.scrollTop;
  const keep=inside&&document.activeElement.dataset?[document.activeElement.dataset.a,document.activeElement.dataset.v]:null;
- const[b,f]=S.screen=='home'?['#27356f','#fff']:S.screen=='wallet'?['#c9b2ff','#1f0f4d']:ink(S.screen=='story'?'sol':S.coin);
+ const[b,f]=mInk();
  el.style.background=b;el.style.color=f;
- el.innerHTML=`<div class="bar"><span>11:05</span><span class="cam"></span><span>84%</span></div><div style="display:contents" ${S.sheet?'inert':''}>${SCREENS[S.screen]()}</div>${S.sheet?`<div class="veil">${SHEETS[S.sheet]()}</div>`:''}${S.notif?`<div class="notif" role="alert"><b>${M[S.notif].sym} hit ${price(M[S.notif].p)}</b><p>${have(S.notif)&&S.connected?'You hold '+usd(have(S.notif)*M[S.notif].p)+' of it.':'Your price alert just went off.'}</p><div>${have(S.notif)&&S.connected?'<button data-a="ntrade" data-v="sell">Sell half</button>':'<button data-a="ntrade" data-v="buy">Buy</button>'}<button data-a="hitopen" data-v="">Open</button></div></div>`:''}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
+ el.innerHTML=mView()+`${S.notif?`<div class="notif" role="alert"><b>${M[S.notif].sym} hit ${price(M[S.notif].p)}</b><p>${have(S.notif)&&S.connected?'You hold '+usd(have(S.notif)*M[S.notif].p)+' of it.':'Your price alert just went off.'}</p><div>${have(S.notif)&&S.connected?'<button data-a="ntrade" data-v="sell">Sell half</button>':'<button data-a="ntrade" data-v="buy">Buy</button>'}<button data-a="hitopen" data-v="">Open</button></div></div>`:''}${S.toast?`<div class="toast" role="status">${S.toast}</div>`:''}`;
  if(S.screen=='home'){const p=$('mpages');p.scrollLeft=S.page*p.clientWidth;p.onscroll=()=>{const i=Math.round(p.scrollLeft/p.clientWidth);if(i!=S.page&&p.clientWidth){S.page=i;[...el.querySelectorAll('.pgs button')].forEach((d,j)=>d.setAttribute('aria-current',j==i));drawHint()}}}
  else if(top&&S.sheet)el.querySelector('.body').scrollTop=top;
  if(inside){const t=moved?el.querySelector(S.sheet?'.sheet [tabindex]':'.body [tabindex],.tapw button'):[...el.querySelectorAll('button')].find(x=>x.dataset.a==keep[0]&&x.dataset.v==keep[1]);t?.focus({preventScroll:true})}
@@ -334,6 +417,9 @@ function draw(){
  drawHint()}
 const seen=()=>{const k=S.hit;S.coin=k;S.from='home';S.screen='coin';delete S.alerts[k];S.hit=S.notif=null};
 const ACT={
+ copy:()=>{S.clip=true;S.screen='home';S.page=0},find:()=>{S.screen='find';S.q=''},clear:()=>{S.q=''},paste:()=>{S.clip=false;S.q=FRIEND;ACT.coin('MARO')},
+ twin:()=>{S.toast='That’s the copy. Not in this mock';timer=setTimeout(()=>{S.toast='';draw()},1800)},link:v=>{S.toast='Opens '+v+'. Not linked in this mock';timer=setTimeout(()=>{S.toast='';draw()},1800)},
+ range:v=>{S.range=v},other:()=>{S.other=true;S.amt=0;S.msg=''},fund:()=>{S.sheet='fund';S.copied=false},copysol:()=>{S.copied=true},
  pickalert:()=>{if(S.connected)S.screen='wallet';else S.page=1},
  editalert:()=>{S.coin=nearest();S.from='home';S.screen='coin';S.sheet='alert'},
  alert:v=>{S.coin=v;S.pick=25;S.sheet='alert'},aim:v=>{S.pick=+v},
@@ -347,22 +433,108 @@ const ACT={
  refresh:()=>{S.toast='Refreshed. Saved prices in this mock';timer=setTimeout(()=>{S.toast='';draw()},1800)},
  connect:()=>{S.after=null;S.sheet='connect'},
  connected:()=>{S.connected=true;S.sheet=S.after;S.after=null;if(!S.sheet&&S.screen=='home')S.note='Wallet connected'},
- trade:v=>{S.side=v;S.msg='';S.amt=v=='buy'?(payOf(S.coin)=='sol'?.1:25):50;S.sheet='trade';if(!S.connected){S.after='trade';S.sheet='connect'}},
- amt:v=>{S.amt=+v;S.msg=''},close:()=>{S.sheet=null},review:()=>{if(quote().ok)S.sheet='approve'},
+ trade:v=>{S.side=v;S.msg='';S.other=false;S.amt=v=='buy'?(payOf(S.coin)=='sol'?.1:25):50;S.sheet='trade';if(!S.connected){S.after='trade';S.sheet='connect'}},
+ amt:v=>{S.amt=+v;S.other=false;S.msg=''},close:()=>{S.sheet=null},review:()=>{if(quote().ok)S.sheet='approve'},
  reject:()=>{S.sheet='trade';S.msg='You rejected it. Nothing was sent.'},
  approve:()=>{S.sheet='sending';timer=setTimeout(()=>{settle(quote());S.sheet='done';draw()},900)},
  finish:()=>{Object.assign(S,{screen:'home',page:0,sheet:null,story:null})}
 };
-$('mscr').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;clearTimeout(timer);S.toast='';if(b.dataset.a!='page'&&b.dataset.a!='hitopen'&&b.dataset.a!='ntrade')S.notif=null;ACT[b.dataset.a](b.dataset.v);draw()};
+$('mscr').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;clearTimeout(timer);S.toast='';if(b.dataset.a!='page'&&b.dataset.a!='hitopen'&&b.dataset.a!='ntrade')S.notif=null;ACT[b.dataset.a](b.dataset.v);draw();if(b.dataset.a=='other'||b.dataset.a=='clear')$('mscr').querySelector('input')?.focus()};
+$('mscr').oninput=e=>{const i=e.target;if(i.name=='amt'){S.amt=/^\d*\.?\d*$/.test(i.value)?+i.value||0:0;$('mscr').querySelector('.tq').innerHTML=tradeBody()}if(i.name=='q'){S.q=i.value;$('mscr').querySelector('.res').innerHTML=results();const b=i.nextElementSibling;b.dataset.a=S.q?'clear':'paste';b.textContent=S.q?'Clear':'Paste'}drawHint()};
 $('mscr').onkeydown=e=>{if(e.key!='Escape'||S.sheet=='sending')return;if(S.sheet=='approve')ACT.reject();else if(S.sheet=='done')ACT.finish();else if(S.sheet)ACT.close();else if(S.screen!='home')ACT.back();else return;draw()};
 $('mstories').innerHTML=Object.entries(STORIES).map(([k,s])=>`<button data-v="${k}">${s.t}</button>`).join('');
 $('mstories').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(timer);const s=STORIES[b.dataset.v];resetPrices();S={...fresh(),...s.set?.(),story:b.dataset.v,page:s.page,connected:s.connected??true};draw()};
-$('mhint').onclick=e=>{if(e.target.id!='mhit')return;const k=nearest();movePrice(k,S.alerts[k].to);S.hit=S.notif=k;draw()};
+$('mhint').onclick=e=>{if(e.target.id!='mhit')return;if(S.friend&&!S.jumped){movePrice('MARO',M.MARO.p*1.31);S.jumped=true;draw();return}const k=nearest();movePrice(k,S.alerts[k].to);S.hit=S.notif=k;draw()};
 addEventListener('resize',()=>{const p=$('mpages');if(p)p.scrollLeft=S.page*p.clientWidth});
 $('mneeds').innerHTML=[['Built in the app today',[['What’s trending?','Meme Stack','Opens the chart website','CoinGecko trending pools'],['What’s launching or graduating?','Launch Board','Opens the chart website','CoinGecko new pools, launchpad progress'],['Who’s winning and losing?','Meme Stack, Movers tab','Opens the coin’s website','CoinGecko markets'],['What’s the news, and did price react?','Front Page','Opens the article','CoinGecko news, SOL price'],['How’s my wallet doing?','Portfolio','Opens the app','CoinGecko wallet balances and PnL']]],
  ['New in this mock',[['Is this coin safe to touch?','Every coin','Opens the safety check','CoinGecko token info'],['Can I buy or sell right now?','Every coin','Opens three preset amounts','Jupiter swap, Seeker wallet signs'],['Tell me when it hits my price','Price alert','Opens the trade, filled in','CoinGecko live prices, watched by our server'],['What are the big wallets buying?','Big wallets','Opens the coin they bought','CoinGecko trades over $10K, wallet PnL'],['Did my trade go through?','Wallet','Shows the new coin','CoinGecko wallet balances']]],
- ['Ideas for later',[['What about the coins I follow?','Watchlist','Opens the coin','CoinGecko prices'],['Am I up on this one trade?','Single position','Opens sell','CoinGecko wallet PnL'],['What do I get for owning a Seeker?','Holder extras','Unlocks a widget style','Seeker Genesis Token']]]]
+ ['What was sending them to another app',[['What’s this coin my friend sent?','Tape’s search','Paste, and it opens','CoinGecko pool search'],['What’s the market cap?','Every coin','On the coin, with a 1-hour chart','CoinGecko tokens and charts'],['Is the community real?','Every coin','Opens X or Telegram','CoinGecko token info'],['Can I buy my own amount?','Every coin','Other, then type it','Jupiter swap'],['Am I up on this one?','Wallet','Shows profit on each coin','CoinGecko wallet PnL'],['Where do I get SOL?','Wallet','Copies your address','Your own wallet']]],
+ ['Ideas for later',[['What about the coins I follow?','Watchlist','Opens the coin','CoinGecko prices'],['Sell it while I sleep','Price alert','Sets an automatic sell','Jupiter orders, held in a vault'],['Show off a win','Any coin','Shares a picture','CoinGecko wallet PnL'],['What do I get for owning a Seeker?','Holder extras','Unlocks a widget style','Seeker Genesis Token']]]]
  .map(([g,r])=>`<tr><th class="grp" colspan="4" scope="rowgroup">${g}</th></tr>`+r.map(([a,b,c,d])=>`<tr><th scope="row">${a}</th><td data-l="Widget">${b}</td><td data-l="Tap">${c}</td><td data-l="Data">${d}</td></tr>`).join('')).join('');
 draw();
+const TF=[['Coin in a message',{screen:'chat',friend:true}],['Paste or search',{screen:'find'}],['Search results',{screen:'find',q:'pengu'}],['Nothing found',{screen:'find',q:'dogwifsocks'}],['New coin',{screen:'coin',coin:'MARO',from:'find'}],['1-hour chart',{screen:'coin',coin:'fart',range:'1H'}],['Own amount',{screen:'coin',coin:'fart',sheet:'trade',other:true,amt:.2}],['Too much',{screen:'coin',coin:'fart',sheet:'trade',other:true,amt:99}],['Add SOL',{screen:'coin',coin:'fart',sheet:'fund'}],['You’re up',{screen:'coin',coin:'penguin',from:'wallet'}],['Profit on each coin',{screen:'wallet'}]];
+$('tframes').innerHTML=TF.map(([t,o],i)=>{const old=S;S={...fresh(),...o};const[b,f]=mInk(),h=mView();S=old;return`<div><div class="mscr" inert style="background:${b};color:${f}">${h}</div><button class="cap" data-i="${i}">${t}</button></div>`}).join('');
+$('tframes').onclick=e=>{const b=e.target.closest('.cap');if(!b)return;clearTimeout(timer);resetPrices();S={...fresh(),...TF[b.dataset.i][1]};draw();$('mscr').scrollIntoView({block:'center'})};
+
+// ---- Onboarding mock: wallet first. It keeps its own state, so the trading mock is untouched. ----
+const oFresh=()=>({s:'wallet',wallet:'full',pin:true,sheet:null,msg:'',pick:0,add:'stack',on:false,coin:null,from:'home',home:'stack',story:'main'});
+let O=oFresh();
+const withS=(o,f)=>{const old=S;S={...fresh(),bag:{sol:4,usdc:80,penguin:120000,wif:600,bonk:3e6,pengu:6000},...o};const r=f();S=old;return r};
+const OW=[['Trending','The four hottest Solana memes right now.',trending],['Front Page','The top Solana story, and what SOL did after it.',()=>frontpage()],['Launch Board','Brand new coins, and how close each is to graduating.',()=>board(boardRows,55)],['Winners','The day’s three biggest gains.',()=>podium()],['Big Wallets','Coins that big wallets bought in the last hour.',()=>bigWidget()]];
+const myStack=()=>withS({},bagWidget);
+const addName=o=>o.add=='stack'?'Coin Stack':OW[o.pick][0],addArt=o=>o.add=='stack'?(o.wallet=='slow'?W(364,180,'Coin Stack widget: loading','#c9b2ff',rings(1)+B(18,48,27,'Loading coins…','fill="#1f0f4d"')):myStack()):OW[o.pick][2]();
+const rings=(small)=>[0,1,2,3,4].slice(0,small?3:5).map(i=>`<circle cx="${small?318-i*44:284-i*58}" cy="${small?118:68}" r="${small?42-i*3:58-i*4}" fill="#b598f7" stroke="#7d5bd0" stroke-width="3" stroke-dasharray="7 7"/>`).reverse().join('');
+const oRings=()=>`<svg viewBox="0 0 346 136" aria-hidden="true">${rings()}</svg>`;
+const oCoins=()=>withS({},()=>`<svg class="fill" viewBox="0 0 346 136" role="img" aria-label="Your top coins">${bagList().slice(0,5).map((a,i)=>`<g style="animation-delay:${i*70}ms">${coin(a.k,284-i*58,68,58-i*4,'#fff',4)}</g>`).reverse().join('')}</svg>`);
+const ob=(c,body,acts,foot='')=>{const[b,f]={launch:['#ffd400','#111'],wallet:['#c9b2ff','#1f0f4d'],paper:['#fbfaf6','#141414']}[c];return`<div class="ob" style="--bg:${b};--ink:${f}"><div class="body">${body}</div>${acts?`<div class="acts">${acts}</div>`:''}${foot}</div>`};
+const oT=(t,p='')=>`<h3 class="t" tabindex="-1">${t}</h3>${p&&`<p>${p}</p>`}`,txt=(a,t)=>`<button class="cta txt" data-a="${a}" data-v="">${t}</button>`,say=o=>o.msg?`<p class="say" role="status">${o.msg}</p>`:'';
+const steps=o=>`<p class="say" style="font-weight:600!important">Your launcher can’t add widgets from apps. Do it by hand:</p><ol><li>Long-press your home screen</li><li>Tap Widgets, then Tape</li><li>Drag ${addName(o)} into place</li></ol>`;
+const tapeIcon='<button class="launch" data-a="open" data-v=""><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#ffd400"/><path d="M10 12H38V22H29V36L26.500 32.500 24 36 21.500 32.500 19 36V22H10Z" fill="#141414"/><g fill="#ffd400"><circle cx="15" cy="17" r="2.200"/><circle cx="24" cy="17" r="2.200"/><circle cx="33" cy="17" r="2.200"/></g></svg>Tape</button>';
+const OS={
+ welcome:()=>ob('launch',`<div class="deck">${[frontpage(),bigWidget(),podium(),trending()].map((w,i)=>`<div style="--i:${i};margin-top:${i*44}px">${w}</div>`).join('')}</div><div class="end">${oT('Your home screen is the trading desk','See a coin on a widget. Check it. Buy or sell it.')}</div>`,cta('go','','Get started')),
+ wallet:o=>ob('wallet',`<div style="margin:auto 0">${oRings()}</div>${say(o)}<div class="end">${oT('Put your wallet here','Connecting only shares your address. Nothing moves without your approval.')}</div>`,cta('connect','',o.msg?'Try again':'Connect wallet')+txt('later','Not now')),
+ coins:o=>o.wallet=='empty'?ob('wallet',`<div style="margin:auto 0">${oRings()}</div><div class="end">${oT('No coins yet','Your wallet is connected. Add some SOL to start trading, or watch what everyone else is buying first.')}</div>`,cta('later','','Pick a widget')+cta('fund','','Add SOL','alt')+txt('skip','Skip')):
+  ob('wallet',`${o.wallet=='slow'?`<div style="margin:auto 0">${oRings()}</div>`:`<p style="font-weight:800">Sample wallet</p><p class="big" style="margin:6px 0 24px">${withS({},()=>usd(bagList().reduce((s,x)=>s+x.v,S.bag.usdc)))}</p><div style="margin:auto 0">${oCoins()}</div>`}${o.pin===null?steps(o):say(o)}<div class="end">${o.wallet=='slow'?oT('Wallet connected','Your coins will show up shortly. You can add the widget now and it fills in by itself.'):oT('Keep these on your home screen',o.pin===null?'':'The Coin Stack widget shows your total and your top coins.')}</div>`,o.pin===null?cta('skip','','Done'):cta('add','stack',o.msg?'Try again':'Add Coin Stack')+txt('skip','Skip')),
+ start:o=>ob('paper',`${oT('Start with a widget')}<p style="margin-top:8px;font-weight:600">No wallet needed. Swipe to see all five.</p><div class="car">${OW.map(w=>`<div>${w[2]()}</div>`).join('')}</div><div class="pgs">${OW.map((w,i)=>`<button data-a="pick" data-v="${i}" aria-label="${w[0]}" aria-current="${i==o.pick}"><i></i></button>`).join('')}</div>${o.pin===null?steps(o):`<div class="ocap"><b class="h">${OW[o.pick][0]}</b><p style="margin-top:4px">${OW[o.pick][1]}</p></div>`+say(o)}`,o.pin===null?cta('skip','','Done'):cta('add','pick',o.msg?'Try again':'Add to home screen')+txt('skip','Skip')),
+ added:o=>ob(o.add=='stack'?'wallet':'paper',`<div style="margin:auto 0;background:#27356f;border-radius:34px;padding:26px 14px">${addArt(o)}</div><div class="end">${oT('It’s on your home screen','Android picks the spot, so swipe across if you don’t see it. Tap any coin on it to open that coin here.')}</div>`,cta('gohome','','Take me there')+txt('skip','Look around Tape')),
+ home:o=>`<div class="pg" style="flex:1;align-content:start">${o.home=='board'?tapw(board(boardRows,55),364,276,boardRows.map(([k],i)=>[0,50+i*55,364,55,'Open '+k,'coin',k])):o.add=='stack'?tapw(addArt(o),364,180,[[0,0,364,180,'Open your wallet','bag']]):tapw(OW[o.pick][2](),364,276,o.pick==0?['pengu','wif','bonk','fart'].map((k,i)=>[i%2*182,40+(i>>1)*118,182,118,'Open '+C[k].sym,'coin',k]):[])}${tapeIcon}</div><div class="dock">${$('dock').innerHTML}</div>`,
+ tab:()=>ob('paper',withS({},findBody).replace('<input ','<input disabled ').replace('data-a="paste"','data-a="tabpaste"'),'',tabsBar),
+ bag:()=>withS({},SCREENS.wallet),
+ coin:o=>withS({coin:o.coin,connected:o.on,screen:'coin',range:o.range},SCREENS.coin)
+};
+const OSH={
+ fund:o=>withS({copied:o.copied},SHEETS.fund),
+ approve:()=>wal('Let Tape see your wallet?',row('It can','See your coins')+row('It can’t','Move anything without asking')+row('Cost','Free'),'reject','approve'),
+ android:o=>`<div class="sheet" role="dialog" aria-label="Android prompt"><p style="font-weight:800">Android asks</p><h3 class="h" style="margin-top:6px" tabindex="-1">Add ${addName(o)} to home screen?</h3><div style="width:72%;margin:16px auto 0">${addArt(o)}</div><div class="acts">${cta('cancel','','Cancel','alt')}${cta('place','','Add')}</div></div>`
+};
+const oView=o=>{const bg=o.s=='welcome'?['#ffd400','#111']:o.s=='home'?['#27356f','#fff']:o.s=='coin'?ink(o.coin):o.s=='start'||o.s=='tab'||(o.s=='added'&&o.add!='stack')?['#fbfaf6','#141414']:['#c9b2ff','#1f0f4d'];
+ return{bg,html:`<div class="bar"><span>11:05</span><span class="cam"></span><span>84%</span></div><div style="display:contents" ${o.sheet?'inert':''}>${OS[o.s](o)}</div>${o.sheet?`<div class="veil">${OSH[o.sheet](o)}</div>`:''}${o.toast?`<div class="toast" role="status">${o.toast}</div>`:''}`}};
+const CASES={
+ main:['First launch',{s:'welcome'}],
+ later:['Not now',{s:'wallet'},['Not now','Tap “Not now”. Nobody has to connect to get a widget.']],
+ empty:['Wallet is empty',{s:'wallet',wallet:'empty'},['An empty wallet','Tap Connect and approve. This is also what a judge with a test wallet sees.']],
+ reject:['They tap Reject',{s:'wallet',sheet:'approve'},['Second thoughts','Tap Reject.']],
+ noapp:['No wallet app',{s:'wallet',wallet:'none'},['Nothing to connect','This phone has no Solana wallet. Tap Connect.']],
+ slow:['Slow or offline',{s:'wallet',wallet:'slow'},['Bad signal','Tap Connect and approve. The coins can’t load yet.']],
+ cancel:['Widget cancelled',{s:'coins',sheet:'android',on:true},['Android’s own prompt','Tap Cancel.']],
+ nopin:['Launcher can’t add it',{s:'coins',pin:false,on:true},['A launcher that says no','Some launchers don’t let apps add widgets. Tap Add Coin Stack.']],
+ tap:['Came in from a widget',{s:'home',home:'board'},['Widget before intro','They added Launch Board from Android’s widget list and never opened Tape. Tap MARO.']]
+};
+let oStart=true;
+const oHint=()=>{const o=O,c=CASES[o.story];if(oStart&&c?.[2])return c[2];
+ if(o.sheet=='approve')return['Their wallet app opens','Phantom, Solflare or the Seeker wallet. Tape asks for the address and a free sign-in, nothing else.'];
+ if(o.sheet=='fund')return['A way in','An empty wallet can’t trade. This shows where to send SOL.'];
+ if(o.sheet=='android')return['Android’s own prompt','We can’t restyle this one. It only adds the widget if they say yes.'];
+ if(o.msg)return['Say what happened, then move on','Same screen, one clear line, and both ways forward still work.'];
+ if(o.pin===null)return['By hand, in three steps','Only shown when the launcher refuses.'];
+ return{welcome:['One screen of intro','Real widgets, one line, one button. No slides and no sign-up.'],wallet:['Wallet first','The dashed circles are waiting for their coins. “Not now” is always there.'],
+  coins:o.wallet=='empty'?['No pretend numbers','We say it’s empty and offer something worth looking at instead.']:o.wallet=='slow'?['Don’t make them wait','Connecting worked, so they can carry on. Coins fill in later.']:['The payoff','The circles fill with their own coins. This is why the wallet comes first.'],
+  start:['A widget without a wallet','Trending goes first. The other four are a swipe away.'],added:['It worked','Shown once Android has really added it.'],
+  home:o.home=='board'?['Back on the home screen','Open Tape from its icon to see the intro.']:['Done','Tap the widget. The app behind it is the one in the mock below.'],
+  tab:['The app as usual','The intro won’t show again. Connecting later still lives in the Wallet tab.'],bag:['Their wallet','Tap any coin.'],coin:o.home=='board'?['Straight to the coin','The intro never gets between a widget and its coin. It waits until they open Tape itself.']:['From widget to coin','From here it’s the trading mock below.']}[o.s]};
+let oShown='';
+function oDraw(){const el=$('oscr'),inside=el.contains(document.activeElement),v=oView(O),key=O.s+O.sheet+O.coin+O.msg+O.pin;
+ el.style.background=v.bg[0];el.style.color=v.bg[1];el.innerHTML=v.html;
+ const car=el.querySelector('.car');if(car){const go=i=>car.children[i].offsetLeft-car.offsetLeft-(car.clientWidth-car.children[i].clientWidth)/2;car.scrollLeft=go(O.pick);car.onscroll=()=>{const i=OW.reduce((b,_,j)=>Math.abs(go(j)-car.scrollLeft)<Math.abs(go(b)-car.scrollLeft)?j:b,0);if(i==O.pick)return;O.pick=i;el.querySelectorAll('.pgs button').forEach((d,j)=>d.setAttribute('aria-current',j==i));const cap=el.querySelector('.ocap');if(cap){cap.firstChild.textContent=OW[i][0];cap.lastChild.textContent=OW[i][1]}}}
+ if(inside)(key==oShown?el.querySelector('.pgs [aria-current=true]'):el.querySelector(O.sheet?'.sheet [tabindex]':'[tabindex],.tapw button'))?.focus({preventScroll:true});
+ oShown=key;for(const b of $('ostories').children)b.setAttribute('aria-pressed',b.dataset.v==O.story);
+ const[a,b]=oHint();$('ohint').innerHTML=`<b>${a}</b><p>${b}</p>`}
+const OA={fund:()=>{O.sheet='fund';O.copied=false},copysol:()=>{O.copied=true},close:()=>{O.sheet=null},range:v=>{O.range=v},link:v=>{O.toast='Opens '+v},tabpaste:()=>{O.toast='Try pasting in the mock below'},go:()=>{O.s='wallet'},open:()=>{O.s=O.home=='board'?'welcome':'tab';O.home='stack'},
+ connect:()=>{if(O.wallet=='none')O.msg='No Solana wallet on this phone. Install Phantom or Solflare, or carry on without one.';else{O.msg='';O.sheet='approve'}},
+ reject:()=>{O.sheet=null;O.msg='Not connected. You can try again any time.'},approve:()=>{O.sheet=null;O.msg='';O.on=true;O.s='coins'},
+ later:()=>{O.msg='';O.s='start'},add:v=>{O.add=v;O.msg='';if(O.pin)O.sheet='android';else O.pin=null},
+ cancel:()=>{O.sheet=null;O.msg='Not added. Try again, or skip for now.'},place:()=>{O.sheet=null;O.s='added'},gohome:()=>{O.s='home'},skip:()=>{O.s='tab';O.msg='';O.pin=true},
+ pick:v=>{O.pick=+v},bag:()=>{O.s='bag'},coin:v=>{O.from=O.s;O.coin=v;O.s='coin'},back:()=>{O.s=O.s=='coin'?O.from:'home'},
+ trade:()=>{O.toast='Try buying in the mock below'},alert:()=>{O.toast='Try alerts in the mock below'}};
+$('oscr').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||!OA[b.dataset.a])return;oStart=false;O.toast='';OA[b.dataset.a](b.dataset.v);oDraw()};
+$('oscr').onkeydown=e=>{if(e.key!='Escape')return;if(O.sheet)O.sheet=='approve'?OA.reject():O.sheet=='fund'?OA.close():OA.cancel();else if(O.s=='coin'||O.s=='bag')OA.back();else return;oStart=false;oDraw()};
+const oLoad=(o,story)=>{O={...oFresh(),...o,story};oStart=!!story;oDraw()};
+$('ostories').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-v="${k}">${c[0]}</button>`).join('');
+$('ostories').onclick=e=>{const b=e.target.closest('button');if(b)oLoad(CASES[b.dataset.v][1],b.dataset.v)};
+const frames=(id,list)=>{$(id).innerHTML=list.map(([t,o],i)=>{const v=oView({...oFresh(),...o});return`<div><div class="mscr" inert style="background:${v.bg[0]};color:${v.bg[1]}">${v.html}</div><button class="cap" data-i="${i}">${t}</button></div>`}).join('');
+ $(id).onclick=e=>{const b=e.target.closest('.cap');if(!b)return;oLoad(list[b.dataset.i][1],null);$('oscr').scrollIntoView({block:'center'})}};
+frames('omain',[['1. Welcome',{s:'welcome'}],['2. Connect',{s:'wallet'}],['3. Wallet app asks',{s:'wallet',sheet:'approve'}],['4. Your coins',{s:'coins',on:true}],['5. Android asks',{s:'coins',on:true,sheet:'android'}],['6. Added',{s:'added',on:true}],['7. Home screen',{s:'home',on:true}]]);
+frames('oside',[['Not now',{s:'start',add:'pick'}],['Wallet is empty',{s:'coins',wallet:'empty',on:true}],['Rejected',{s:'wallet',msg:'Not connected. You can try again any time.'}],['No wallet app',{s:'wallet',wallet:'none',msg:'No Solana wallet on this phone. Install Phantom or Solflare, or carry on without one.'}],['Slow or offline',{s:'coins',wallet:'slow',on:true}],['Widget cancelled',{s:'coins',on:true,msg:'Not added. Try again, or skip for now.'}],['Launcher can’t add it',{s:'coins',on:true,pin:null}],['Skipped',{s:'tab'}]]);
+oLoad(CASES.main[1],'main');
 }
 </script></body></html>

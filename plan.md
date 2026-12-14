@@ -14,6 +14,7 @@
 - Phase 4, my part done: README, version 1.0.0, git history scan clean, signed build rehearsed, APK has no keys. Release build tested on emulator.
 - Phase 6 done on the emulator, before Phase 5. **Open: check it on a phone.**
 - Phase 5 done on the emulator: widget + coin screen section. CALYPSO matched GeckoTerminal's trades, minus one bot. **Open: check it on a phone.**
+- Board confirmed for onboarding + daily trader screens. **Next, me: Phases 6b and 6c, not started.**
 - **Next, you: keystore + signed build (README, "Build a signed APK"), make repo public, release, video, submit.**
 
 ## Rules
@@ -39,7 +40,9 @@
 | Name                   | **Tape**. Package `com.jds23.tape`, links `tape://`. Package can't change after a store release |
 | Delivery               | Commit straight to `main`                                                                       |
 | Big buy                | ≥1% of coin's liquidity, min $500, last hour                                                    |
-| Alerts                 | Last phase, only if time allows                                                                 |
+| Alerts                 | Planned separately, after 6b + 6c                                                               |
+| Onboarding             | Wallet first, always skippable. Add SOL is optional                                             |
+| Auto-sell              | Not before the contest: coins would move to a vault held by another company                     |
 | Template demo screens  | Removed                                                                                         |
 | Swaps                  | Jupiter Swap v2, mainnet, through our Worker                                                    |
 | Cloudflare             | I deploy existing Worker; you log in and set secrets                                            |
@@ -155,7 +158,42 @@ A complete entry before any extras.
 
 **Done when:** widgets match the mock on emulator and phone, at smallest and largest size; app killed, every coin tap opens the right coin in its tile's colour; refreshing one widget never removes another's logos; airplane mode keeps saved data; no wallet, empty wallet, 1 coin and missing logo look right.
 
-## Phase 7: Price alerts (only if Phase 6 is done by 15 Dec 20:00 IST)
+## Phase 6b: Onboarding (confirmed on the board, not started)
+
+**Why:** first launch drops people on a long list of widgets. Nothing says what Tape is or why to connect.
+
+Screens + copy: "The first minute" in `design/widget-brainstorm.html`.
+
+- **Main path:** Welcome → Put your wallet here → wallet app → your coins → Android's add prompt → "It's on your home screen" → home screen.
+- **Not now** → "Start with a widget": Trending first, 4 others by swipe. No wallet needed.
+- **Empty wallet** → "No coins yet": Pick a widget, **Add SOL (optional)**, or Skip. No fake numbers.
+- **Other cases:** rejected, no wallet app, slow or offline, add prompt cancelled, launcher can't add widgets. Each has one clear line + a way forward.
+- New `src/app/welcome.tsx` + `src/features/onboarding/`. "Seen" flag in MMKV. Check sits in `src/app/(tabs)/(widgets)/index.tsx`, not the root layout, so `tape://coin/<mint>` links skip the intro.
+- Reuse `WalletUiConnectButton` (needs an "on connected" callback), `WalletUiTheme`, `pinPortfolioWidget`, `pinWidget`, `assets/widget-preview/`.
+- `pinWidget` returning true only means the prompt opened. Compare `getWidgetInfo` before and after, when the app is active again.
+- Load coins only once the app is in front again after signing; Android blocks its network before that.
+
+**Done when:** fresh install on emulator: main path, Not now, empty wallet, reject, cancel and offline all work; second launch shows no intro; cold start from a widget tap opens the coin. On a phone: Phantom or Solflare shows real coins.
+
+## Phase 6c: Daily trader (confirmed on the board, not started)
+
+**Why:** Tape shows what's moving, but a trader still leaves to open a coin a friend sent, see its market cap, or check "am I up?".
+
+Screens + copy: "No reason to open another app" + the story "A friend sent me a coin", same file. Build in this order; each part ships alone.
+
+1. **Coin screen:** market cap (`market_cap_usd`, else `fdv_usd`), holders, X / Telegram / website marked "Not checked". All in responses we already fetch. Open only `https` links. New 1H chart, coin screen only.
+2. **Own amount:** "Other" in the trade sheet. Buy in SOL (USDC for SOL itself), sell in %. Parse text straight to raw units. Existing balance, 0.01 SOL reserve and price impact checks stay.
+3. **Paste or search:** top of the Widgets tab, `src/features/search/`. Address → coin screen. Name, pump.fun or DexScreener link → find the coin. Solana only. Results show market cap, liquidity, short address, so copies stand out.
+4. **Add SOL (optional):** copies your address. Only on the empty wallet screen + when SOL is short. Never a required step.
+5. **Am I up?:** profit + average buy price on the coin, profit per coin in the wallet. `pnl` already returns it per coin; ask for 100 rows, not 1. No buy price (coin was sent, not bought) → show today's move, not $0.
+
+- **Worker:** allow `/onchain/search/pools`, and `minute` in the `ohlcv` route with 60s cache. Deploy.
+
+**Done when:** on emulator, a real address, pump.fun link, DexScreener link and junk text all behave; market cap matches GeckoTerminal; 1H chart works on a coin under 1 hour old; amounts 0, too much and 9 decimals are handled; profit checked on a public test wallet.
+
+## Phase 7: Price alerts (plan again after 6b + 6c)
+
+Earlier draft, to be reviewed on the board first.
 
 - **You:** free Firebase project for `com.jds23.tape`; `google-services.json` for the app; service account key as Worker secret.
 - **First, 30 min:** test push reaches your phone with app killed. Fails → stop, leave alerts out.
@@ -173,15 +211,16 @@ A complete entry before any extras.
 
 ## If late
 
-Cut in this order: alerts → widget look (6) → big wallets. In 1b, cut icon + Portfolio merge first. Never cut Phases 1–4.
+Cut in this order: alerts → am I up (6c.5) → Add SOL (6c.4) → onboarding (6b). Never cut Phases 1–4.
 
 ## Verify end to end
 
 1. Install APK from README link, no dev server.
-2. Connect + sign with Fake Wallet, zero SOL.
+2. Onboarding shows once. Connect + sign with Fake Wallet, zero SOL.
 3. Add widgets; kill app; tap coin → right coin screen.
 4. Phone: buy, approve, widget updates, sell all.
-5. Airplane mode: widgets keep saved data, trade shows clear error.
+5. Paste a coin address → right coin, market cap shown, buy your own amount.
+6. Airplane mode: widgets keep saved data, trade shows clear error.
 
 ## Known risks
 
@@ -192,6 +231,7 @@ Cut in this order: alerts → widget look (6) → big wallets. In 1b, cut icon +
 
 ## Unresolved questions
 
-None block Phases 1b–6.
+None block 6b or 6c.
 
-1. Firebase project, by 15 Dec evening, only if alerts go ahead.
+1. "See the intro again" in Settings, for the video + judges?
+2. Alerts: in the contest build or after? Needs your Firebase project.
