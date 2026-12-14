@@ -1,6 +1,5 @@
 import { type Address, getBase64EncodedWireTransaction, getBase64Encoder, getTransactionDecoder } from '@solana/kit'
 import type { useMobileWallet } from '@wallet-ui/react-native-kit'
-import { AppState } from 'react-native'
 
 import {
   executeOrder,
@@ -9,7 +8,12 @@ import {
   type JupiterOrder,
   parseRawAmount,
 } from '@/features/trade/data-access/jupiter'
-import { getErrorCode, isWalletConnectionCanceled, isWalletRequestDeclined } from '@/features/wallet/util/wallet-error'
+import {
+  isWalletConnectionCanceled,
+  isWalletNotFound,
+  isWalletRequestDeclined,
+} from '@/features/wallet/util/wallet-error'
+import { waitUntilActive } from '@/lib/wait-until-active'
 
 const EXPIRED_CODES = [-1, -1004, -1005, -2003]
 const REFUSED_CODES = [-2, -3, -1002, -1003, -2002, -2004]
@@ -70,21 +74,6 @@ export async function executeSwap({
   }
 }
 
-function waitUntilActive() {
-  return new Promise<void>((resolve) => {
-    if (AppState.currentState === 'active') {
-      resolve()
-      return
-    }
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        subscription.remove()
-        resolve()
-      }
-    })
-  })
-}
-
 function readResponse(response: ExecuteResponse): SwapResult {
   const { code, status } = response
   if (status === 'Success' && code === 0) {
@@ -116,7 +105,7 @@ function describeCode(code: number): SwapResult {
 }
 
 function describeSigningError(error: unknown) {
-  return getErrorCode(error) === 'ERROR_WALLET_NOT_FOUND'
+  return isWalletNotFound(error)
     ? 'No wallet app found. Install a Solana wallet and try again. Nothing was sent.'
     : 'Your wallet could not sign this. Nothing was sent.'
 }

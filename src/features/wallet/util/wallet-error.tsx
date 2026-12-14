@@ -1,7 +1,7 @@
 const AUTHORIZATION_FAILED_CODE = '-1'
 const NOT_SIGNED_CODE = '-3'
 
-export function getErrorCode(error: unknown) {
+function getErrorCode(error: unknown) {
   if (error !== null && typeof error === 'object' && 'code' in error) {
     return String(error.code)
   }
@@ -31,6 +31,10 @@ export function isWalletConnectionCanceled(error: unknown) {
     message.includes('CancellationException') ||
     message.includes('Local association cancelled by user')
   )
+}
+
+export function isWalletNotFound(error: unknown) {
+  return getErrorCode(error) === 'ERROR_WALLET_NOT_FOUND'
 }
 
 export function isWalletRequestDeclined(error: unknown) {

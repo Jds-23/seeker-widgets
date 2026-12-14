@@ -1,7 +1,9 @@
+import { AppState } from 'react-native'
 import type { WidgetInfo, WidgetTaskHandlerProps } from 'react-native-android-widget'
-import { requestPinWidget } from 'react-native-android-widget'
+import { getWidgetInfo, requestPinWidget } from 'react-native-android-widget'
 
 import { formatError } from '@/features/wallet/util/format-error'
+import { waitUntilActive } from '@/lib/wait-until-active'
 import { WIDGET_REFRESH_TIMEOUT_MS, withDeadline } from '@/lib/with-timeout'
 
 /** Saved data and when it was fetched (Unix ms). */
@@ -20,6 +22,9 @@ interface SnapshotRender<Data> {
 
 // Redraws within this time (a resize, say) reuse saved data instead of spending API credits.
 const FRESH_MS = 5 * 60 * 1000
+const PROMPT_OPEN_TIMEOUT_MS = 5000
+const WIDGET_BIND_TIMEOUT_MS = 2000
+const POLL_MS = 200
 
 /**
  * Task handler for a widget that shows one saved snapshot: draws it straight away, refreshes when it's old
@@ -64,4 +69,38 @@ export async function pinWidget(widgetName: string) {
   } catch {
     return false
   }
+}
+
+export async function addWidget(widgetName: string): Promise<'added' | 'cancelled' | 'unsupported'> {
+  const before = (await getWidgetInfo(widgetName)).map(({ widgetId }) => widgetId)
+  let hasLeft = false
+  const subscription = AppState.addEventListener('change', (state) => {
+    hasLeft ||= state !== 'active'
+  })
+  try {
+    if (!(await pinWidget(widgetName))) {
+      return 'unsupported'
+    }
+    await pollUntil(() => hasLeft, PROMPT_OPEN_TIMEOUT_MS)
+  } finally {
+    subscription.remove()
+  }
+
+  await waitUntilActive()
+  const isAdded = await pollUntil(
+    async () => (await getWidgetInfo(widgetName)).some(({ widgetId }) => !before.includes(widgetId)),
+    WIDGET_BIND_TIMEOUT_MS,
+  )
+  return isAdded ? 'added' : 'cancelled'
+}
+
+async function pollUntil(check: () => boolean | Promise<boolean>, timeoutMs: number) {
+  const deadline = Date.now() + timeoutMs
+  while (!(await check())) {
+    if (Date.now() >= deadline) {
+      return false
+    }
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS))
+  }
+  return true
 }

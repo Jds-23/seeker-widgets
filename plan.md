@@ -14,7 +14,8 @@
 - Phase 4, my part done: README, version 1.0.0, git history scan clean, signed build rehearsed, APK has no keys. Release build tested on emulator.
 - Phase 6 done on the emulator, before Phase 5. **Open: check it on a phone.**
 - Phase 5 done on the emulator: widget + coin screen section. CALYPSO matched GeckoTerminal's trades, minus one bot. **Open: check it on a phone.**
-- Board confirmed for onboarding + daily trader screens. **Next, me: Phases 6b and 6c, not started.**
+- Phase 6b done on the emulator. **Open: connect Phantom or Solflare on a phone and see real coins.**
+- Board confirmed for daily trader screens. **Next, me: Phase 6c, not started.**
 - **Next, you: keystore + signed build (README, "Build a signed APK"), make repo public, release, video, submit.**
 
 ## Rules
@@ -158,7 +159,7 @@ A complete entry before any extras.
 
 **Done when:** widgets match the mock on emulator and phone, at smallest and largest size; app killed, every coin tap opens the right coin in its tile's colour; refreshing one widget never removes another's logos; airplane mode keeps saved data; no wallet, empty wallet, 1 coin and missing logo look right.
 
-## Phase 6b: Onboarding (confirmed on the board, not started)
+## Phase 6b: Onboarding (done)
 
 **Why:** first launch drops people on a long list of widgets. Nothing says what Tape is or why to connect.
 
@@ -231,7 +232,7 @@ Cut in this order: alerts → am I up (6c.5) → Add SOL (6c.4) → onboarding (
 
 ## Unresolved questions
 
-None block 6b or 6c.
+None block 6c.
 
 1. "See the intro again" in Settings, for the video + judges?
 2. Alerts: in the contest build or after? Needs your Firebase project.
