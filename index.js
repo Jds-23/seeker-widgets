@@ -4,6 +4,7 @@ import 'expo-router/entry'
 
 import { registerWidgetConfigurationScreen, registerWidgetTaskHandler } from 'react-native-android-widget'
 
+import './src/features/alerts/data-access/alert-task'
 import { LAUNCH_BOARD_WIDGET_NAME } from './src/features/memes/widget/launch-board-widget'
 import { launchBoardTaskHandler } from './src/features/memes/widget/launch-board-task-handler'
 import { trendingTaskHandler } from './src/features/memes/widget/trending-task-handler'

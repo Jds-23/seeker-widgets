@@ -1,6 +1,6 @@
 import type { Address } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
@@ -12,9 +12,10 @@ import { TradeSheet } from '@/features/trade/trade-sheet'
 import { getSpendable, type TradeSide } from '@/features/trade/util/trade-plan'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
-export function TradeBar({ coin: { decimals, mint, symbol } }: { coin: Coin }) {
+export function TradeBar({ coin: { decimals, mint, symbol }, openSide }: { coin: Coin; openSide?: TradeSide }) {
   const { account } = useMobileWallet()
   const { cluster } = useAppCluster()
+  const [pendingSide, setPendingSide] = useState(openSide)
   const [trade, setTrade] = useState<{ address: Address; side: TradeSide } | null>(null)
 
   if (cluster.id !== 'solana:mainnet') {
@@ -29,7 +30,12 @@ export function TradeBar({ coin: { decimals, mint, symbol } }: { coin: Coin }) {
         <TradeButtons
           address={account.address}
           mint={mint}
-          onSelect={(side) => setTrade({ address: account.address, side })}
+          onSkipPending={() => setPendingSide(undefined)}
+          onSelect={(side) => {
+            setPendingSide(undefined)
+            setTrade({ address: account.address, side })
+          }}
+          pendingSide={pendingSide}
         />
       ) : (
         <WalletUiConnectButton>Connect to buy</WalletUiConnectButton>
@@ -49,14 +55,26 @@ export function TradeBar({ coin: { decimals, mint, symbol } }: { coin: Coin }) {
 function TradeButtons({
   address,
   mint,
+  onSkipPending,
   onSelect,
+  pendingSide,
 }: {
   address: Address
   mint: string
+  onSkipPending: () => void
   onSelect: (side: TradeSide) => void
+  pendingSide: TradeSide | undefined
 }) {
-  const { data: balance } = useBalance(address, mint)
+  const { data: balance, isFetching } = useBalance(address, mint)
   const canSell = balance !== undefined && getSpendable(mint, balance.amount) > 0n
+
+  useEffect(() => {
+    if (pendingSide === 'buy' || (pendingSide === 'sell' && canSell)) {
+      onSelect(pendingSide)
+    } else if (pendingSide && !isFetching) {
+      onSkipPending()
+    }
+  }, [canSell, isFetching, onSkipPending, onSelect, pendingSide])
 
   return (
     <View className="flex-row gap-2.5">
