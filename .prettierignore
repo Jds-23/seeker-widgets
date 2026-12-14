@@ -16,3 +16,4 @@ alerts/.cloudflare
 alerts/.wrangler
 site/.cloudflare
 site/.wrangler
+google-services.json
