@@ -1,3 +1,4 @@
+const DAY_MS = 24 * 60 * 60 * 1000
 const SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉'
 
 /** Token price. Long runs of zeros are shortened: 0.00000139 → $0.0₅139. */
@@ -36,7 +37,16 @@ export function formatCompactUsd(value: number) {
   return `$${value.toFixed(0)}`
 }
 
-/** Longer form of formatAge: "8 min", "2 hr", "3 days". */
+export function formatChange(value: number | null) {
+  if (value === null) {
+    return '—'
+  }
+  const size = Math.abs(value)
+  const digits = size >= 999.95 ? Math.round(size).toLocaleString('en-US') : size.toFixed(1)
+  return `${value <= -0.05 ? '−' : '+'}${digits}%`
+}
+
+/** "8 min", "2 hr", "3 days". */
 export function formatAgeLong(timestamp: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - timestamp) / 60_000))
   if (minutes < 60) {
@@ -46,11 +56,6 @@ export function formatAgeLong(timestamp: number, now: number) {
   return hours < 48 ? `${hours} hr` : `${Math.floor(hours / 24)} days`
 }
 
-export function formatAge(timestamp: number, now: number) {
-  const minutes = Math.max(0, Math.floor((now - timestamp) / 60_000))
-  if (minutes < 60) {
-    return `${minutes}m`
-  }
-  const hours = Math.floor(minutes / 60)
-  return hours < 48 ? `${hours}h` : `${Math.floor(hours / 24)}d`
+export function isYoungCoin(graduationPct: number | null, poolCreatedAt: number | null, now: number): boolean {
+  return (graduationPct !== null && graduationPct < 100) || (poolCreatedAt !== null && now - poolCreatedAt < DAY_MS)
 }

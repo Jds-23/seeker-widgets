@@ -2,6 +2,7 @@ import type { WidgetInfo, WidgetTaskHandlerProps } from 'react-native-android-wi
 import { requestPinWidget } from 'react-native-android-widget'
 
 import { formatError } from '@/features/wallet/util/format-error'
+import { WIDGET_REFRESH_TIMEOUT_MS, withDeadline } from '@/lib/with-timeout'
 
 /** Saved data and when it was fetched (Unix ms). */
 export interface Snapshot<Data> {
@@ -48,7 +49,7 @@ export function createSnapshotTaskHandler<Data>({
     renderWidget(render({ info, isRefreshing: true, now: Date.now(), snapshot }))
     let error: string | null = null
     try {
-      await refresh()
+      await withDeadline(WIDGET_REFRESH_TIMEOUT_MS, refresh())
     } catch (caught) {
       error = formatError(caught)
     }

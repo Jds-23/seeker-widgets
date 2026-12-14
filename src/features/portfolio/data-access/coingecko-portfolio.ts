@@ -1,6 +1,5 @@
 import { coingeckoGet } from '@/lib/coingecko'
 
-const TOP_HOLDINGS = 3
 const ALLOCATION_HOLDINGS = 8
 const BACKFILL_TOKENS = 5
 // Native SOL is listed under the system program address, which has no price history; wrapped SOL does.
@@ -18,11 +17,9 @@ export interface PortfolioSnapshot {
   address: string
   change24hPct: number | null
   change24hUsd: number
-  /** Largest holdings by value, for the allocation chart. Missing in snapshots cached before charts existed. */
-  holdings?: PortfolioHolding[]
+  coinCount?: number
+  holdings: PortfolioHolding[]
   realizedPnlUsd: number
-  /** Top 3 holdings, for the widget. */
-  top: PortfolioHolding[]
   totalUsd: number
   unrealizedPnlUsd: number
   updatedAt: number
@@ -58,6 +55,10 @@ interface BalancesResponse {
       total_value_usd: string | null
     }
   }
+}
+
+interface TokensResponse {
+  data: { attributes: { address: string; image_url: string | null } }[]
 }
 
 interface PnlResponse {
@@ -124,13 +125,22 @@ export async function fetchPortfolio(address: string): Promise<PortfolioSnapshot
     address,
     change24hPct: valueYesterday > 0 ? (change24hUsd / valueYesterday) * 100 : null,
     change24hUsd,
+    coinCount: holdings.length,
     holdings: holdings.slice(0, ALLOCATION_HOLDINGS),
     realizedPnlUsd: toNumber(pnl.data.attributes.total_realized_pnl_usd),
-    top: holdings.slice(0, TOP_HOLDINGS),
     totalUsd,
     unrealizedPnlUsd: toNumber(pnl.data.attributes.total_unrealized_pnl_usd),
     updatedAt: Date.now(),
   }
+}
+
+export async function fetchTokenLogos(mints: string[]): Promise<Record<string, string>> {
+  const response = await coingeckoGet<TokensResponse>(`/onchain/networks/solana/tokens/multi/${mints.join(',')}`)
+  return Object.fromEntries(
+    response.data.flatMap(({ attributes: { address, image_url: url } }) =>
+      url?.startsWith('https://') ? [[address, url]] : [],
+    ),
+  )
 }
 
 /** Close prices (USD) for a token, oldest first, as [time ms, close]. */
@@ -151,7 +161,7 @@ export async function fetchTokenCloses(tokenAddress: string, { aggregate, limit,
  * The estimate ignores buys, sells and transfers, so it is labelled as such in the UI.
  */
 export async function fetchBackfill(snapshot: PortfolioSnapshot, query: BackfillQuery): Promise<ValuePoint[]> {
-  const priced = (snapshot.holdings ?? snapshot.top).slice(0, BACKFILL_TOKENS)
+  const priced = snapshot.holdings.slice(0, BACKFILL_TOKENS)
   const results = await Promise.allSettled(priced.map((holding) => fetchTokenCloses(holding.tokenAddress, query)))
 
   const series = priced.flatMap((holding, index) => {

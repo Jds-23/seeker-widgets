@@ -2,8 +2,8 @@
 // Widget components must stay plain functions: react-native-android-widget renders them outside React, so
 // React Compiler's memoization hooks would throw "Invalid Hook Call".
 
-import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget'
-import type { HexColor, TextWidgetStyle } from 'react-native-android-widget'
+import { FlexWidget, SvgWidget } from 'react-native-android-widget'
+import type { HexColor } from 'react-native-android-widget'
 
 import type { NewsStory, SolanaNews } from '@/features/news/data-access/coingecko-news'
 import { formatDate, formatMove, formatStoryTime, shortenHeadline, verdict } from '@/features/news/util/format-news'
@@ -11,9 +11,9 @@ import { WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-por
 import { formatTime } from '@/features/portfolio/util/format-portfolio'
 import { coinUri } from '@/lib/app-scheme'
 import type { Snapshot } from '@/lib/snapshot-widget'
+import { COINGECKO_API_URI, Label } from '@/lib/widget-parts'
 
 export const FRONT_PAGE_WIDGET_NAME = 'FrontPage'
-const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 
 // Sizes below are in the design's units: a widget 364 wide (design/widget-brainstorm.html).
 // `scale` turns them into dp for the real widget.
@@ -451,47 +451,5 @@ function tapeChart(prices: SolanaNews['prices'], stories: NewsStory[], width: nu
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     `<path d="${linePath(points)}" fill="none" stroke="${TAPE_LINE}" stroke-width="2.5" stroke-linejoin="round"/>` +
     `${pins.join('')}</svg>`
-  )
-}
-
-function Label({
-  color,
-  font,
-  lineHeight,
-  maxLines = 1,
-  scale,
-  size,
-  style,
-  text,
-}: {
-  color: HexColor
-  /** File name in assets/fonts. */
-  font:
-    | 'Anybody-CondensedBlack'
-    | 'Anybody-ExtraCondensedBlack'
-    | 'Anybody-SemiCondensedBlack'
-    | 'Figtree-ExtraBold'
-    | 'Figtree-SemiBold'
-  lineHeight?: number
-  maxLines?: number
-  scale: number
-  size: number
-  style?: TextWidgetStyle
-  text: string
-}) {
-  return (
-    <TextWidget
-      allowFontScaling={false}
-      maxLines={maxLines}
-      style={{
-        color,
-        fontFamily: font,
-        fontSize: size * scale,
-        ...(lineHeight ? { lineHeight: lineHeight * scale } : {}),
-        ...style,
-      }}
-      text={text}
-      truncate="END"
-    />
   )
 }

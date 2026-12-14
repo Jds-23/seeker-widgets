@@ -18,6 +18,10 @@ export function formatPct(value: number | null) {
   return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
 }
 
+export function formatChangeToday(value: number) {
+  return `${value <= -0.05 ? '−' : '+'}${Math.abs(value).toFixed(1)}% today`
+}
+
 export function formatTime(timestamp: number) {
   const date = new Date(timestamp)
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`

@@ -5,7 +5,7 @@ export const FONTS = {
   displayCondensed: 'Anybody-SemiCondensedBlack',
 } as const
 
-export type ColorPair = { bg: string; ink: string }
+export type ColorPair = { bg: `#${string}`; ink: `#${string}` }
 
 export const COLORS = {
   ink: { bg: '#141414', ink: '#fbfaf6' },
@@ -47,6 +47,26 @@ export const COIN_COLORS: Record<string, ColorPair> = {
   WIF: { bg: '#e9c09a', ink: '#3a1c08' },
 }
 
-export function coinColors(symbol: string): ColorPair {
-  return COIN_COLORS[symbol.replace(/^\$/, '').toUpperCase()] ?? COLORS.launch
+export const COIN_PALETTE: ColorPair[] = [
+  { bg: '#ff7ac2', ink: '#3d0024' },
+  { bg: '#1f4fd8', ink: '#ffffff' },
+  { bg: '#00a878', ink: '#00241a' },
+  { bg: '#7b2ff2', ink: '#ffffff' },
+  { bg: '#ff8a5c', ink: '#3a1100' },
+  { bg: '#6fd6e8', ink: '#05303a' },
+  { bg: '#5c1a3d', ink: '#ffc2dd' },
+  { bg: '#b6f09c', ink: '#12380a' },
+  { bg: '#7a4221', ink: '#ffe3c2' },
+  { bg: '#0f5c63', ink: '#c8fff2' },
+  { bg: '#66731a', ink: '#fbffdc' },
+  { bg: '#b3126e', ink: '#ffffff' },
+]
+
+function hashMint(mint: string) {
+  return [...mint].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 1_000_003, 0)
+}
+
+export function coinColors(symbol: string, mint: string, isYoung: boolean): ColorPair {
+  const listed = COIN_COLORS[symbol.replace(/^\$/, '').toUpperCase()]
+  return listed ?? (isYoung ? COLORS.launch : COIN_PALETTE[hashMint(mint) % COIN_PALETTE.length])
 }

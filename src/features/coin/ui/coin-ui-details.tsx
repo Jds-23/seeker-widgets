@@ -6,13 +6,13 @@ import { Text } from '@/components/ui/text'
 import type { Coin } from '@/features/coin/data-access/coingecko-coin'
 import { useCoinChart, useCoinSafety } from '@/features/coin/data-access/use-coin'
 import { CoinUiChart } from '@/features/coin/ui/coin-ui-chart'
-import { formatAgeLong, formatCompactUsd, formatPrice } from '@/features/memes/util/format-meme'
+import { formatAgeLong, formatCompactUsd, formatPrice, isYoungCoin } from '@/features/memes/util/format-meme'
 import { type ValuePoint, WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { useCachedSnapshot } from '@/features/portfolio/data-access/portfolio-store'
 import { TokenLogo } from '@/features/portfolio/ui/portfolio-holding-row'
 import { formatPct, formatQuantity, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { COINGECKO_API_URI } from '@/lib/widget-parts'
 
-const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 const HOUR_MS = 60 * 60 * 1000
 
 function chartChange24h(points: ValuePoint[] = []) {
@@ -30,9 +30,8 @@ export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now
   const change24hPct = coin.change24hPct ?? chartChange24h(dayPoints)
   const holding = useHolding(mint)
   const isSol = mint === WRAPPED_SOL_MINT
-  const isLaunching = graduationPct !== null && graduationPct < 100
   const isNew = poolCreatedAt !== null && now - poolCreatedAt < 24 * HOUR_MS
-  const isYoung = isLaunching || isNew
+  const isYoung = isYoungCoin(graduationPct, poolCreatedAt, now)
   const price = priceUsd === null ? '—' : formatPrice(priceUsd)
 
   return (
@@ -97,7 +96,7 @@ function useHolding(mint: string) {
   if (!account || snapshot?.address !== account.address) {
     return null
   }
-  const matches = (snapshot.holdings ?? snapshot.top).filter((holding) => holding.tokenAddress === mint)
+  const matches = snapshot.holdings.filter((holding) => holding.tokenAddress === mint)
   return matches.length === 0
     ? null
     : {

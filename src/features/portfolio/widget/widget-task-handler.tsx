@@ -1,43 +1,76 @@
-import type { WidgetTaskHandlerProps } from 'react-native-android-widget'
+import type { WidgetInfo, WidgetTaskHandlerProps } from 'react-native-android-widget'
 import { requestPinWidget, requestWidgetUpdate } from 'react-native-android-widget'
 
-import { fetchPortfolio } from '@/features/portfolio/data-access/coingecko-portfolio'
+import { fetchPortfolio, fetchTokenLogos } from '@/features/portfolio/data-access/coingecko-portfolio'
 import {
   getCachedSnapshot,
   getWatchedAddress,
   setCachedSnapshot,
 } from '@/features/portfolio/data-access/portfolio-store'
 import { formatError } from '@/features/wallet/util/format-error'
+import { getLogos, refreshLogos } from '@/lib/logos'
+import { WIDGET_REFRESH_TIMEOUT_MS, withDeadline } from '@/lib/with-timeout'
 
-import { PORTFOLIO_WIDGET_NAME, PortfolioWidget, type PortfolioWidgetProps } from './portfolio-widget'
+import { MAX_COINS, PORTFOLIO_WIDGET_NAME, PortfolioWidget, type PortfolioWidgetProps } from './portfolio-widget'
 
-export type RenderState = Omit<PortfolioWidgetProps, 'theme'>
-type Render = (state: RenderState) => void
+const LOGOS_TIMEOUT_MS = 5000
 
-export function themed(state: RenderState) {
-  return {
-    dark: <PortfolioWidget {...state} theme="dark" />,
-    light: <PortfolioWidget {...state} theme="light" />,
+type RenderState = Omit<PortfolioWidgetProps, 'height' | 'logos' | 'width'>
+
+export function renderPortfolio({ height, width }: Pick<WidgetInfo, 'height' | 'width'>, state: RenderState) {
+  return <PortfolioWidget {...state} height={height} logos={getLogos()} width={width} />
+}
+
+function cachedState(error?: string | null): RenderState {
+  return { address: getWatchedAddress(), error, snapshot: getCachedSnapshot() }
+}
+
+async function refreshPortfolioLogos(): Promise<boolean> {
+  const snapshot = getCachedSnapshot()
+  if (!snapshot) {
+    return false
+  }
+  try {
+    const mints = [...new Set(snapshot.holdings.slice(0, MAX_COINS).map((holding) => holding.tokenAddress))]
+    const before = getLogos()
+    const urls = mints.every((mint) => before[mint]) ? {} : await fetchTokenLogos(mints)
+    if (getWatchedAddress() !== snapshot.address) {
+      return false
+    }
+    await refreshLogos(
+      'portfolio',
+      mints.map((mint) => ({ id: mint, imageUrl: urls[mint] ?? null })),
+    )
+    const after = getLogos()
+    return mints.some((mint) => after[mint] && !before[mint])
+  } catch {
+    return false
   }
 }
 
 // Shows the cached snapshot right away, then fetches fresh data and re-renders.
-async function refreshPortfolio(render: Render) {
+async function refreshPortfolio(render: (state: RenderState) => void) {
   const address = getWatchedAddress()
-  const cached = getCachedSnapshot()
-
   if (!address) {
-    render({ address: null, snapshot: null })
+    render(cachedState())
     return
   }
 
-  render({ address, isRefreshing: true, snapshot: cached })
+  render({ ...cachedState(), isRefreshing: true })
+  let error: string | null = null
   try {
-    const snapshot = await fetchPortfolio(address)
-    setCachedSnapshot(snapshot)
-    render({ address, snapshot })
-  } catch (error) {
-    render({ address, error: formatError(error), snapshot: cached })
+    const snapshot = await withDeadline(WIDGET_REFRESH_TIMEOUT_MS, fetchPortfolio(address))
+    if (getWatchedAddress() === address) {
+      setCachedSnapshot(snapshot)
+    }
+  } catch (caught) {
+    if (getWatchedAddress() === address) {
+      error = formatError(caught)
+    }
+  }
+  render(cachedState(error))
+  if (!error && (await withDeadline(LOGOS_TIMEOUT_MS, refreshPortfolioLogos()).catch(() => false))) {
+    render(cachedState())
   }
 }
 
@@ -55,23 +88,16 @@ export async function widgetTaskHandler({
     case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE':
     case 'WIDGET_RESIZED':
-      await refreshPortfolio((state) => renderWidget(themed(state)))
+      await refreshPortfolio((state) => renderWidget(renderPortfolio(widgetInfo, state)))
       break
     case 'WIDGET_CLICK':
       if (clickAction === 'REFRESH') {
-        await refreshPortfolio((state) => renderWidget(themed(state)))
+        await refreshPortfolio((state) => renderWidget(renderPortfolio(widgetInfo, state)))
       }
       break
     default:
       break
   }
-}
-
-// Called from the app after the watched address changes.
-export async function updatePortfolioWidgets() {
-  await refreshPortfolio((state) => {
-    void requestWidgetUpdate({ renderWidget: () => themed(state), widgetName: PORTFOLIO_WIDGET_NAME })
-  })
 }
 
 /**
@@ -88,6 +114,13 @@ export async function pinPortfolioWidget() {
 
 /** Pushes the cached snapshot (and an optional error) to widgets without fetching again. */
 export async function renderCachedPortfolioWidgets(error?: string | null) {
-  const state: RenderState = { address: getWatchedAddress(), error, snapshot: getCachedSnapshot() }
-  await requestWidgetUpdate({ renderWidget: () => themed(state), widgetName: PORTFOLIO_WIDGET_NAME })
+  const render = () =>
+    requestWidgetUpdate({
+      renderWidget: (info) => renderPortfolio(info, cachedState(error)),
+      widgetName: PORTFOLIO_WIDGET_NAME,
+    })
+  await render()
+  if (!error && (await refreshPortfolioLogos())) {
+    await render()
+  }
 }

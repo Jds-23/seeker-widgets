@@ -12,6 +12,7 @@
 - Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
 - Phase 3 built. Real 0.001 SOL buy + 100% sell done on mainnet from the emulator. **Open: one swap with Phantom or Solflare on a phone.**
 - Phase 4, my part done: README, version 1.0.0, git history scan clean, signed build rehearsed, APK has no keys. Release build tested on emulator.
+- Phase 6 done on the emulator, before Phase 5. **Open: check it on a phone.**
 - **Next, you: keystore + signed build (README, "Build a signed APK"), make repo public, release, video, submit.**
 
 ## Rules
@@ -136,7 +137,7 @@ A complete entry before any extras.
 
 **Done when:** one coin's numbers match its trades on GeckoTerminal.
 
-## Phase 6: Widget look (15 Dec, evening)
+## Phase 6: Widget look (done)
 
 **Why:** Front Page + Launch Board match the board. Solana Portfolio + Meme Stack were built before it: system fonts, grey rows, no logos. After this: 5 widgets, all from `design/widget-brainstorm.html`.
 

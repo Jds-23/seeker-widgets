@@ -2,186 +2,292 @@
 // Widget components must stay plain functions: react-native-android-widget renders them outside React, so
 // React Compiler's memoization hooks would throw "Invalid Hook Call".
 
-import { FlexWidget, TextWidget } from 'react-native-android-widget'
-import type { ColorProp } from 'react-native-android-widget'
+import { FlexWidget, OverlapWidget, SvgWidget } from 'react-native-android-widget'
 
-import type { PortfolioSnapshot } from '@/features/portfolio/data-access/coingecko-portfolio'
-import { formatPct, formatSignedUsd, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
-import { ellipsify } from '@/features/wallet/util/ellipsify'
+import type { PortfolioHolding, PortfolioSnapshot } from '@/features/portfolio/data-access/coingecko-portfolio'
+import { formatChangeToday, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
 import { APP_SCHEME, coinUri } from '@/lib/app-scheme'
+import { COLORS } from '@/lib/look'
+import { COINGECKO_API_URI, Label, WidgetLogo } from '@/lib/widget-parts'
 
 export const PORTFOLIO_WIDGET_NAME = 'Portfolio'
 export const PORTFOLIO_SCREEN_URI = `${APP_SCHEME}://portfolio`
-const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 
-type Theme = 'light' | 'dark'
+const DESIGN_WIDTH = 364
+const DESIGN_MIN_HEIGHT = 160
+const MAX_COUNTED_COINS = 50
+const REFRESH_WIDTH = 52
+const TOTAL_SIZE = 42
+const COIN_CENTERS_Y = [46, 52, 54, 52, 46]
+const COINS_HEIGHT = 99
+const EMPTY_HEIGHT = 88
+const EMPTY_WIDTH = 172
+export const MAX_COINS = COIN_CENTERS_Y.length
 
-const palette: Record<Theme, { bg: ColorProp; fg: ColorProp; muted: ColorProp; card: ColorProp }> = {
-  dark: { bg: '#111827', card: '#1F2937', fg: '#F9FAFB', muted: '#9CA3AF' },
-  light: { bg: '#FFFFFF', card: '#F3F4F6', fg: '#111827', muted: '#6B7280' },
-}
-const GREEN: ColorProp = '#16A34A'
-const RED: ColorProp = '#DC2626'
-const ACCENT: ColorProp = '#9945FF'
+const { bg: BACKGROUND, ink: INK } = COLORS.wallet
+const SHADOW = '#7d5bd0'
 
-function signColor(value: number | null, theme: Theme): ColorProp {
-  if (value === null || value === 0) {
-    return palette[theme].muted
-  }
-  return value > 0 ? GREEN : RED
-}
+const ARROW = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M12 23V3M3 12l9-9 9 9" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+const EMPTY_COINS = `<svg xmlns="http://www.w3.org/2000/svg" width="${EMPTY_WIDTH}" height="${EMPTY_HEIGHT}" viewBox="0 0 ${EMPTY_WIDTH} ${EMPTY_HEIGHT}"><g fill="#b598f7" stroke="${SHADOW}" stroke-width="3" stroke-dasharray="7 7"><circle cx="126" cy="44" r="42"/><circle cx="82" cy="44" r="39"/><circle cx="38" cy="44" r="36"/></g></svg>`
 
 export interface PortfolioWidgetProps {
   address: string | null
   error?: string | null
+  height: number
   isRefreshing?: boolean
+  logos: Record<string, string | null>
   snapshot: PortfolioSnapshot | null
-  theme: Theme
+  width: number
 }
 
-export function PortfolioWidget({ address, error, isRefreshing, snapshot, theme }: PortfolioWidgetProps) {
-  const colors = palette[theme]
+export function PortfolioWidget({
+  address,
+  error,
+  height,
+  isRefreshing,
+  logos,
+  snapshot,
+  width,
+}: PortfolioWidgetProps) {
+  const scale = Math.min(width / DESIGN_WIDTH, height / DESIGN_MIN_HEIGHT)
+  const designHeight = height / scale
+  const textWidth = width / scale - REFRESH_WIDTH - 22
+  const coinScale = Math.min(1.2, (designHeight - 20) / 160)
+  const coins = snapshot?.holdings.slice(0, MAX_COINS) ?? []
 
   return (
-    <FlexWidget
+    <OverlapWidget
       clickAction="OPEN_URI"
       clickActionData={{ uri: PORTFOLIO_SCREEN_URI }}
       style={{
-        backgroundColor: colors.bg,
-        borderRadius: 20,
-        flexDirection: 'column',
+        backgroundColor: BACKGROUND,
+        borderRadius: 28 * scale,
         height: 'match_parent',
-        padding: 14,
+        overflow: 'hidden',
         width: 'match_parent',
       }}
     >
-      <FlexWidget
-        style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}
-      >
-        <TextWidget
-          style={{ color: ACCENT, fontSize: 13, fontWeight: '700' }}
-          text={address ? `◎ Portfolio · ${ellipsify(address, 4)}` : '◎ Portfolio'}
+      {snapshot ? (
+        <Total scale={scale} text={formatUsd(snapshot.totalUsd)} width={textWidth} />
+      ) : address ? (
+        <Label
+          color={INK}
+          font="Anybody-Black"
+          maxLines={2}
+          scale={scale}
+          size={17}
+          style={{ marginLeft: 18 * scale, marginTop: 11 * scale, width: textWidth * scale }}
+          text={error ?? 'Loading wallet…'}
         />
-        {address ? (
-          <TextWidget
-            clickAction="REFRESH"
-            style={{ color: colors.muted, fontSize: 16, paddingHorizontal: 6 }}
-            text={isRefreshing ? '…' : '⟳'}
-          />
-        ) : null}
-      </FlexWidget>
-
-      {!address ? (
-        <FlexWidget style={{ flex: 1, justifyContent: 'center', width: 'match_parent' }}>
-          <TextWidget style={{ color: colors.fg, fontSize: 15 }} text="Tap to choose a wallet to track" />
-        </FlexWidget>
-      ) : !snapshot ? (
-        <FlexWidget style={{ flex: 1, justifyContent: 'center', width: 'match_parent' }}>
-          <TextWidget
-            maxLines={2}
-            style={{ color: error ? RED : colors.muted, fontSize: 14 }}
-            text={error ?? 'Loading portfolio…'}
-          />
-        </FlexWidget>
       ) : (
-        <PortfolioWidgetBody error={error} snapshot={snapshot} theme={theme} />
+        <Label
+          color={INK}
+          font="Anybody-Black"
+          scale={scale}
+          size={27}
+          style={{ marginLeft: 18 * scale, marginTop: 20 * scale }}
+          text="Put your wallet here"
+        />
       )}
-    </FlexWidget>
+      {snapshot && snapshot.change24hPct !== null ? (
+        <Label
+          color={INK}
+          font="Figtree-ExtraBold"
+          scale={scale}
+          size={15}
+          style={{ marginLeft: 20 * scale, marginTop: 61 * scale }}
+          text={formatChangeToday(snapshot.change24hPct)}
+        />
+      ) : null}
+      {address ? null : (
+        <Label
+          color={INK}
+          font="Figtree-ExtraBold"
+          scale={scale}
+          size={15}
+          style={{ marginLeft: 20 * scale, marginTop: (designHeight - 34) * scale }}
+          text="Tap to connect"
+        />
+      )}
+      {snapshot ? (
+        <Label
+          color={INK}
+          font="Figtree-SemiBold"
+          scale={scale}
+          size={13}
+          style={{ marginLeft: 20 * scale, marginTop: (designHeight - 38) * scale }}
+          text={countText(snapshot.coinCount ?? snapshot.holdings.length)}
+        />
+      ) : null}
+      {snapshot ? (
+        <FlexWidget
+          accessibilityLabel="Data provided by CoinGecko"
+          clickAction="OPEN_URI"
+          clickActionData={{ uri: COINGECKO_API_URI }}
+          style={{
+            flexDirection: 'column',
+            height: 32 * scale,
+            justifyContent: 'flex-end',
+            marginTop: (designHeight - 32) * scale,
+            paddingBottom: 7 * scale,
+            paddingLeft: 20 * scale,
+            paddingRight: 10 * scale,
+          }}
+        >
+          <Label
+            color={INK}
+            font="Figtree-SemiBold"
+            scale={scale}
+            size={10}
+            text={`${statusText(snapshot, isRefreshing, error)} · Data provided by CoinGecko`}
+          />
+        </FlexWidget>
+      ) : null}
+      {address ? (
+        <FlexWidget
+          accessibilityLabel="Refresh"
+          clickAction="REFRESH"
+          style={{
+            alignItems: 'center',
+            height: 46 * scale,
+            justifyContent: 'center',
+            marginLeft: width - REFRESH_WIDTH * scale,
+            width: REFRESH_WIDTH * scale,
+          }}
+        >
+          <SvgWidget style={{ height: 26 * scale, width: 24 * scale }} svg={ARROW} />
+        </FlexWidget>
+      ) : null}
+      {coins.length > 0 ? (
+        <OverlapWidget
+          style={{
+            height: COINS_HEIGHT * coinScale * scale,
+            marginTop: coinsTop(designHeight, COINS_HEIGHT * coinScale) * scale,
+            width: 'match_parent',
+          }}
+        >
+          {coins
+            .map((holding, index) => (
+              <Coin
+                holding={holding}
+                index={index}
+                key={index}
+                logo={logos[holding.tokenAddress] ?? null}
+                scale={coinScale * scale}
+                width={width}
+              />
+            ))
+            .reverse()}
+        </OverlapWidget>
+      ) : (
+        <SvgWidget
+          style={{
+            height: EMPTY_HEIGHT * coinScale * scale,
+            marginLeft: width - EMPTY_WIDTH * coinScale * scale,
+            marginTop: coinsTop(designHeight, EMPTY_HEIGHT * coinScale) * scale,
+            width: EMPTY_WIDTH * coinScale * scale,
+          }}
+          svg={EMPTY_COINS}
+        />
+      )}
+    </OverlapWidget>
   )
 }
 
-function PortfolioWidgetBody({
-  error,
-  snapshot,
-  theme,
-}: {
-  error?: string | null
-  snapshot: PortfolioSnapshot
-  theme: Theme
-}) {
-  const colors = palette[theme]
+function coinsTop(designHeight: number, coinsHeight: number) {
+  const centered = (designHeight + 60 - coinsHeight) / 2
+  return Math.min(centered, designHeight - 22 - coinsHeight)
+}
+
+function countText(count: number) {
+  if (count === 0) {
+    return 'No coins yet'
+  }
+  if (count >= MAX_COUNTED_COINS) {
+    return `${MAX_COUNTED_COINS}+ coins`
+  }
+  return count === 1 ? '1 coin' : `${count} coins`
+}
+
+function statusText(snapshot: PortfolioSnapshot, isRefreshing?: boolean, error?: string | null) {
+  if (isRefreshing) {
+    return 'Refreshing…'
+  }
+  const time = formatTime(snapshot.updatedAt)
+  return error ? `Refresh failed, ${time}` : time
+}
+
+function Total({ scale, text, width }: { scale: number; text: string; width: number }) {
+  const size = Math.min(TOTAL_SIZE, width / (text.length * 0.66))
 
   return (
-    <FlexWidget style={{ flex: 1, flexDirection: 'column', width: 'match_parent' }}>
-      <FlexWidget style={{ alignItems: 'flex-end', flexDirection: 'row', flexGap: 8, marginTop: 4 }}>
-        <TextWidget style={{ color: colors.fg, fontSize: 26, fontWeight: '700' }} text={formatUsd(snapshot.totalUsd)} />
-        <TextWidget
-          style={{ color: signColor(snapshot.change24hUsd, theme), fontSize: 13, fontWeight: '600', marginBottom: 4 }}
-          text={`${formatPct(snapshot.change24hPct)} 24h`}
-        />
-      </FlexWidget>
+    <Label
+      color={INK}
+      font="Anybody-Black"
+      scale={scale}
+      size={size}
+      style={{ marginLeft: 18 * scale, marginTop: (54 - size * 1.03) * scale }}
+      text={text}
+    />
+  )
+}
 
-      <FlexWidget style={{ flexDirection: 'row', flexGap: 12, marginTop: 2 }}>
-        <TextWidget
-          style={{ color: signColor(snapshot.realizedPnlUsd, theme), fontSize: 12 }}
-          text={`Realized ${formatSignedUsd(snapshot.realizedPnlUsd)}`}
-        />
-        <TextWidget
-          style={{ color: signColor(snapshot.unrealizedPnlUsd, theme), fontSize: 12 }}
-          text={`Unrealized ${formatSignedUsd(snapshot.unrealizedPnlUsd)}`}
-        />
-      </FlexWidget>
+function Coin({
+  holding,
+  index,
+  logo,
+  scale,
+  width,
+}: {
+  holding: PortfolioHolding
+  index: number
+  logo: string | null
+  scale: number
+  width: number
+}) {
+  const radius = 44 - 3 * index
 
+  return (
+    <OverlapWidget
+      accessibilityLabel={`${holding.symbol}, ${formatUsd(holding.valueUsd)}`}
+      clickAction="OPEN_URI"
+      clickActionData={{ uri: coinUri(holding.tokenAddress) }}
+      style={{
+        height: (radius * 2 + 8) * scale,
+        marginLeft: width - (36 + index * 42 + radius) * scale,
+        marginTop: (COIN_CENTERS_Y[index] - radius - 2) * scale,
+        width: (radius * 2 + 5) * scale,
+      }}
+    >
       <FlexWidget
         style={{
-          backgroundColor: colors.card,
-          borderRadius: 12,
-          flex: 1,
-          flexDirection: 'column',
-          justifyContent: 'space-evenly',
-          marginTop: 8,
-          paddingHorizontal: 10,
-          width: 'match_parent',
+          backgroundColor: SHADOW,
+          borderRadius: radius * scale,
+          height: radius * 2 * scale,
+          marginLeft: 5 * scale,
+          marginTop: 8 * scale,
+          width: radius * 2 * scale,
+        }}
+      />
+      <FlexWidget
+        style={{
+          alignItems: 'center',
+          backgroundColor: '#ffffff',
+          borderRadius: (radius + 2) * scale,
+          height: (radius * 2 + 4) * scale,
+          justifyContent: 'center',
+          width: (radius * 2 + 4) * scale,
         }}
       >
-        {snapshot.top.length === 0 ? (
-          <TextWidget style={{ color: colors.muted, fontSize: 12 }} text="No priced holdings" />
-        ) : (
-          snapshot.top.map((holding) => (
-            <FlexWidget
-              accessibilityLabel={`${holding.symbol}, ${formatUsd(holding.valueUsd)}, ${formatPct(holding.change24hPct)} in 24 hours`}
-              clickAction="OPEN_URI"
-              clickActionData={{ uri: coinUri(holding.tokenAddress) }}
-              key={holding.tokenAddress}
-              style={{
-                alignItems: 'center',
-                flex: 1,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                width: 'match_parent',
-              }}
-            >
-              <TextWidget
-                maxLines={1}
-                style={{ color: colors.fg, fontSize: 12, fontWeight: '600' }}
-                text={holding.symbol}
-              />
-              <TextWidget style={{ color: colors.fg, fontSize: 12 }} text={`${formatUsd(holding.valueUsd)}  `} />
-              <TextWidget
-                style={{ color: signColor(holding.change24hPct, theme), fontSize: 12 }}
-                text={formatPct(holding.change24hPct)}
-              />
-            </FlexWidget>
-          ))
-        )}
-      </FlexWidget>
-
-      <FlexWidget style={{ flexDirection: 'row', flexGap: 6, marginTop: 6, width: 'match_parent' }}>
-        <FlexWidget style={{ flex: 1 }}>
-          <TextWidget
-            maxLines={1}
-            style={{ color: error ? RED : colors.muted, fontSize: 10 }}
-            text={`${error ? 'Failed · from' : 'Updated'} ${formatTime(snapshot.updatedAt)}`}
-            truncate="END"
-          />
-        </FlexWidget>
-        <TextWidget
-          clickAction="OPEN_URI"
-          clickActionData={{ uri: COINGECKO_API_URI }}
-          style={{ color: colors.muted, fontSize: 10 }}
-          text="Data provided by CoinGecko"
+        <WidgetLogo
+          colors={{ bg: INK, ink: BACKGROUND }}
+          logo={logo}
+          radius={radius - 2}
+          scale={scale}
+          size={radius * 2 - 4}
+          symbol={holding.symbol}
         />
       </FlexWidget>
-    </FlexWidget>
+    </OverlapWidget>
   )
 }

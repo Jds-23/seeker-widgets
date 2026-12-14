@@ -94,7 +94,7 @@ export function WalletFeaturePortfolio({ address }: { address: string }) {
           </Button>
           {isEmpty ? null : (
             <Text className="text-sm">
-              Your Portfolio widget isn’t following this wallet. Switch it to see the value chart here too.
+              Your Coin Stack widget isn’t following this wallet. Switch it to see the value chart here too.
             </Text>
           )}
         </View>
@@ -120,7 +120,7 @@ export function WalletFeaturePortfolio({ address }: { address: string }) {
 }
 
 function WalletHoldings({ snapshot }: { snapshot: PortfolioSnapshot }) {
-  const holdings = snapshot.holdings ?? snapshot.top
+  const { holdings } = snapshot
   const { data: logos } = useTokenLogos(holdings.map((holding) => holding.tokenAddress))
   const otherUsd = snapshot.totalUsd - holdings.reduce((sum, holding) => sum + holding.valueUsd, 0)
   const hasOther = otherUsd >= 0.01 && otherUsd > snapshot.totalUsd * 0.005

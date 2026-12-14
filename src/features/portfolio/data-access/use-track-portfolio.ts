@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
 
-import { renderCachedMemeWidgets } from '@/features/memes/widget/meme-widget-task-handler'
 import { formatError } from '@/features/wallet/util/format-error'
 import { renderCachedPortfolioWidgets } from '@/features/portfolio/widget/widget-task-handler'
 
@@ -25,7 +24,6 @@ export function useTrackPortfolio() {
     onMutate: (address) => setWatchedAddress(address),
     onSuccess: () => {
       void renderCachedPortfolioWidgets()
-      void renderCachedMemeWidgets()
     },
     retry: 2,
     retryDelay: 1500,

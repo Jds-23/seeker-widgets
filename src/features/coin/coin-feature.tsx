@@ -6,6 +6,7 @@ import { useCoin, useCoinMint } from '@/features/coin/data-access/use-coin'
 import { CoinUiDetails } from '@/features/coin/ui/coin-ui-details'
 import { CoinUiPage } from '@/features/coin/ui/coin-ui-page'
 import { CoinUiTheme } from '@/features/coin/ui/coin-ui-theme'
+import { isYoungCoin } from '@/features/memes/util/format-meme'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { TradeBar } from '@/features/trade/trade-bar'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
@@ -35,7 +36,11 @@ function CoinLoader({ mint }: { mint: string }) {
   const { data: coin, dataUpdatedAt, error, refetch } = useCoin(mint)
 
   if (coin) {
-    const colors = coinColors(coin.symbol)
+    const colors = coinColors(
+      coin.symbol,
+      coin.mint,
+      isYoungCoin(coin.graduationPct, coin.poolCreatedAt, dataUpdatedAt),
+    )
     return (
       <CoinUiTheme colors={colors}>
         <CoinUiPage footer={<TradeBar coin={coin} />}>

@@ -62,12 +62,12 @@
           "widgets": [
             {
               "name": "Portfolio",
-              "label": "Solana Portfolio",
+              "label": "Coin Stack",
               "minWidth": "250dp",
-              "minHeight": "180dp",
+              "minHeight": "110dp",
               "targetCellWidth": 4,
-              "targetCellHeight": 3,
-              "description": "Wallet value, 24h move, PnL and top holdings",
+              "targetCellHeight": 2,
+              "description": "What your wallet is worth, and its top coins",
               "previewImage": "./assets/widget-preview/portfolio.png",
               "updatePeriodMillis": 1800000,
               "resizeMode": "horizontal|vertical",
@@ -98,14 +98,26 @@
               "resizeMode": "horizontal|vertical"
             },
             {
-              "name": "MemeStack",
-              "label": "Meme Stack",
+              "name": "Trending",
+              "label": "Trending",
               "minWidth": "250dp",
-              "minHeight": "180dp",
+              "minHeight": "110dp",
               "targetCellWidth": 4,
-              "targetCellHeight": 4,
-              "description": "Trending memes, new launches, movers and your portfolio in one widget",
-              "previewImage": "./assets/widget-preview/meme-stack.png",
+              "targetCellHeight": 3,
+              "description": "The four hottest Solana memes and their 24h move",
+              "previewImage": "./assets/widget-preview/trending.png",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "Winners",
+              "label": "Winners",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "description": "The day's three biggest Solana meme gains",
+              "previewImage": "./assets/widget-preview/winners.png",
               "updatePeriodMillis": 1800000,
               "resizeMode": "horizontal|vertical"
             }

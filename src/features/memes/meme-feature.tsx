@@ -10,7 +10,8 @@ import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { pinWidget } from '@/lib/snapshot-widget'
 
 import { LAUNCH_BOARD_WIDGET_NAME } from './widget/launch-board-widget'
-import { MEME_WIDGET_NAME } from './widget/meme-widget'
+import { TRENDING_WIDGET_NAME } from './widget/trending-widget'
+import { WINNERS_WIDGET_NAME } from './widget/winners-widget'
 
 export function MemeFeature() {
   return (
@@ -32,12 +33,28 @@ export function MemeFeature() {
         title="Launch Board"
       />
       <WidgetSection
-        aspectRatio={600 / 573}
-        description="What a wallet is worth, today’s move and its top coins."
+        aspectRatio={600 / 572}
+        description="The four hottest Solana memes right now."
+        pin={() => pinWidget(TRENDING_WIDGET_NAME)}
+        preview={require('@/assets/widget-preview/trending.png')}
+        previewLabel="Trending widget with four coins and how far each moved in 24 hours"
+        title="Trending"
+      />
+      <WidgetSection
+        aspectRatio={600 / 572}
+        description="The day’s three biggest gains."
+        pin={() => pinWidget(WINNERS_WIDGET_NAME)}
+        preview={require('@/assets/widget-preview/winners.png')}
+        previewLabel="Winners widget with the day’s top three coins on a podium"
+        title="Winners"
+      />
+      <WidgetSection
+        aspectRatio={600 / 373}
+        description="What a wallet is worth, and its top coins."
         pin={pinPortfolioWidget}
         preview={require('@/assets/widget-preview/portfolio.png')}
-        previewLabel="Portfolio widget with a wallet’s value, profit and top coins"
-        title="Solana Portfolio"
+        previewLabel="Coin Stack widget with a wallet’s value and the logos of its top coins"
+        title="Coin Stack"
       >
         <Link asChild href="/portfolio">
           <Button variant="outline">
@@ -45,18 +62,10 @@ export function MemeFeature() {
           </Button>
         </Link>
       </WidgetSection>
-      <WidgetSection
-        aspectRatio={600 / 770}
-        description="Trending coins, new launches, big movers and your wallet."
-        pin={() => pinWidget(MEME_WIDGET_NAME)}
-        preview={require('@/assets/widget-preview/meme-stack.png')}
-        previewLabel="Meme Stack widget with a list of trending coins and their prices"
-        title="Meme Stack"
-      />
       <View className="gap-2">
         <Text variant="muted">
           Trending only shows launchpad coins with a GeckoTerminal trust score of 75+, $25K+ liquidity, $50K+ daily
-          volume and no known mint or freeze authority. That doesn’t make a coin safe. New launches aren’t
+          volume and no known mint or freeze authority. That doesn’t make a coin safe. New launches and Winners aren’t
           safety-checked.
         </Text>
         <Text variant="muted">Data provided by CoinGecko.</Text>

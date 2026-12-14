@@ -2,8 +2,9 @@ import '@/global.css'
 
 import { isAddress } from '@solana/kit'
 import * as Clipboard from 'expo-clipboard'
+import { StatusBar } from 'expo-status-bar'
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { ScrollView, useWindowDimensions, View } from 'react-native'
 import { WidgetPreview, type WidgetConfigurationScreenProps } from 'react-native-android-widget'
 
 import { Button } from '@/components/ui/button'
@@ -17,22 +18,23 @@ import {
   setCachedSnapshot,
   setWatchedAddress,
 } from '@/features/portfolio/data-access/portfolio-store'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { WalletUiTheme } from '@/features/wallet/ui/wallet-ui-theme'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatError } from '@/features/wallet/util/format-error'
 
-import { PortfolioWidget } from './portfolio-widget'
-import { themed } from './widget-task-handler'
+import { renderCachedPortfolioWidgets, renderPortfolio } from './widget-task-handler'
 
-const PREVIEW_WIDTH = 320
-const PREVIEW_HEIGHT = 200
+const PREVIEW_MAX_WIDTH = 364
+const PREVIEW_RATIO = 180 / 364
+const SCREEN_PADDING = 20
 
 /**
  * Shown by Android when the widget is dropped on the home screen from the launcher's widget list.
  * Runs in its own activity, outside the app's providers, so the wallet adapter isn't available here.
  */
-export function PortfolioWidgetConfigScreen({ renderWidget, setResult }: WidgetConfigurationScreenProps) {
-  const { backgroundColor, theme } = useTheme()
+export function PortfolioWidgetConfigScreen({ renderWidget, setResult, widgetInfo }: WidgetConfigurationScreenProps) {
+  const { width: screenWidth } = useWindowDimensions()
+  const previewWidth = Math.floor(Math.min(PREVIEW_MAX_WIDTH, screenWidth - SCREEN_PADDING * 2))
   const watched = getWatchedAddress()
   const lastConnected = getLastConnectedAddress()
   const [address, setAddress] = useState(() => watched ?? lastConnected ?? '')
@@ -43,6 +45,12 @@ export function PortfolioWidgetConfigScreen({ renderWidget, setResult }: WidgetC
   const isValid = isAddress(trimmed)
   const previewSnapshot = snapshot?.address === trimmed ? snapshot : null
 
+  function finish(current: PortfolioSnapshot) {
+    renderWidget(renderPortfolio(widgetInfo, { address: current.address, snapshot: current }))
+    setResult('ok')
+    void renderCachedPortfolioWidgets()
+  }
+
   async function confirm(target: string) {
     setIsLoading(true)
     setError(null)
@@ -51,8 +59,7 @@ export function PortfolioWidgetConfigScreen({ renderWidget, setResult }: WidgetC
       const fresh = await fetchPortfolio(target)
       setCachedSnapshot(fresh)
       setSnapshot(fresh)
-      renderWidget(themed({ address: target, snapshot: fresh }))
-      setResult('ok')
+      finish(fresh)
     } catch (caught) {
       setError(formatError(caught))
       setIsLoading(false)
@@ -63,86 +70,87 @@ export function PortfolioWidgetConfigScreen({ renderWidget, setResult }: WidgetC
     // Already tracked and cached: finish straight away. The widget refreshes on its own schedule.
     const cached = getCachedSnapshot()
     if (target === watched && cached) {
-      renderWidget(themed({ address: target, snapshot: cached }))
-      setResult('ok')
+      finish(cached)
       return
     }
     void confirm(target)
   }
 
   return (
-    <ScrollView
-      contentContainerClassName="gap-4 p-5 pt-12"
-      keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor, flex: 1 }}
-    >
-      <Text className="text-2xl font-bold text-neutral-900 dark:text-white">Solana Portfolio</Text>
-      <Text className="text-neutral-500 dark:text-neutral-400">Choose the wallet this widget tracks.</Text>
-
-      <View className="items-center">
-        <WidgetPreview
-          height={PREVIEW_HEIGHT}
-          renderWidget={() => (
-            <PortfolioWidget
-              address={trimmed || null}
-              error={error}
-              isRefreshing={isLoading}
-              snapshot={previewSnapshot}
-              theme={theme}
-            />
-          )}
-          width={PREVIEW_WIDTH}
-        />
-      </View>
-
-      {watched ? (
-        <Button disabled={isLoading} onPress={() => pickAddress(watched)}>
-          <Text>Keep tracking {ellipsify(watched, 4)}</Text>
-        </Button>
-      ) : null}
-      {lastConnected && lastConnected !== watched ? (
-        <Button
-          disabled={isLoading}
-          onPress={() => pickAddress(lastConnected)}
-          variant={watched ? 'outline' : 'default'}
-        >
-          <Text>Use connected wallet {ellipsify(lastConnected, 4)}</Text>
-        </Button>
-      ) : null}
-
-      <View className="gap-2">
-        <Text className="text-sm font-semibold text-neutral-900 dark:text-white">
-          {watched || lastConnected ? 'Or another address' : 'Wallet address'}
+    <WalletUiTheme>
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerClassName="gap-4 p-5 pt-12"
+        keyboardShouldPersistTaps="handled"
+      >
+        <StatusBar style="dark" />
+        <Text className="font-display text-[40px] leading-[44px]" role="heading">
+          Coin Stack
         </Text>
-        <Input
-          autoCapitalize="none"
-          autoCorrect={false}
-          onChangeText={setAddress}
-          placeholder="Solana address"
-          value={address}
-        />
-        {trimmed.length > 0 && !isValid ? (
-          <Text className="text-sm text-red-600">Not a valid Solana address</Text>
-        ) : null}
-        <View className="flex-row gap-2">
-          <Button
-            className="flex-1"
-            onPress={() => void Clipboard.getStringAsync().then((text) => setAddress(text.trim()))}
-            variant="outline"
-          >
-            <Text>Paste</Text>
-          </Button>
-          <Button className="flex-1" disabled={!isValid || isLoading} onPress={() => void confirm(trimmed)}>
-            <Text>{isLoading ? 'Loading…' : 'Add widget'}</Text>
-          </Button>
+        <Text>Choose the wallet this widget tracks.</Text>
+
+        <View className="items-center">
+          <WidgetPreview
+            height={Math.round(previewWidth * PREVIEW_RATIO)}
+            renderWidget={(size) =>
+              renderPortfolio(size, {
+                address: trimmed || null,
+                error,
+                isRefreshing: isLoading,
+                snapshot: previewSnapshot,
+              })
+            }
+            width={previewWidth}
+          />
         </View>
-      </View>
 
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+        {watched ? (
+          <Button disabled={isLoading} onPress={() => pickAddress(watched)}>
+            <Text>Keep tracking {ellipsify(watched, 4)}</Text>
+          </Button>
+        ) : null}
+        {lastConnected && lastConnected !== watched ? (
+          <Button
+            disabled={isLoading}
+            onPress={() => pickAddress(lastConnected)}
+            variant={watched ? 'outline' : 'default'}
+          >
+            <Text>Use connected wallet {ellipsify(lastConnected, 4)}</Text>
+          </Button>
+        ) : null}
 
-      <Button onPress={() => setResult('cancel')} variant="ghost">
-        <Text>Cancel</Text>
-      </Button>
-    </ScrollView>
+        <View className="gap-2">
+          <Text className="font-strong">{watched || lastConnected ? 'Or another address' : 'Wallet address'}</Text>
+          <Input
+            autoCapitalize="none"
+            autoCorrect={false}
+            onChangeText={setAddress}
+            placeholder="Solana address"
+            value={address}
+          />
+          {trimmed.length > 0 && !isValid ? (
+            <Text className="text-sm text-destructive">Not a valid Solana address</Text>
+          ) : null}
+          <View className="flex-row gap-2">
+            <Button
+              className="flex-1"
+              onPress={() => void Clipboard.getStringAsync().then((text) => setAddress(text.trim()))}
+              variant="outline"
+            >
+              <Text>Paste</Text>
+            </Button>
+            <Button className="flex-1" disabled={!isValid || isLoading} onPress={() => void confirm(trimmed)}>
+              <Text>{isLoading ? 'Loading…' : 'Add widget'}</Text>
+            </Button>
+          </View>
+        </View>
+
+        {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
+
+        <Button onPress={() => setResult('cancel')} variant="ghost">
+          <Text>Cancel</Text>
+        </Button>
+      </ScrollView>
+    </WalletUiTheme>
   )
 }

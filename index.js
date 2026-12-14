@@ -6,8 +6,10 @@ import { registerWidgetConfigurationScreen, registerWidgetTaskHandler } from 're
 
 import { LAUNCH_BOARD_WIDGET_NAME } from './src/features/memes/widget/launch-board-widget'
 import { launchBoardTaskHandler } from './src/features/memes/widget/launch-board-task-handler'
-import { MEME_WIDGET_NAME } from './src/features/memes/widget/meme-widget'
-import { memeWidgetTaskHandler } from './src/features/memes/widget/meme-widget-task-handler'
+import { trendingTaskHandler } from './src/features/memes/widget/trending-task-handler'
+import { TRENDING_WIDGET_NAME } from './src/features/memes/widget/trending-widget'
+import { winnersTaskHandler } from './src/features/memes/widget/winners-task-handler'
+import { WINNERS_WIDGET_NAME } from './src/features/memes/widget/winners-widget'
 import { frontPageTaskHandler } from './src/features/news/widget/front-page-task-handler'
 import { FRONT_PAGE_WIDGET_NAME } from './src/features/news/widget/front-page-widget'
 import { PortfolioWidgetConfigScreen } from './src/features/portfolio/widget/portfolio-widget-config-screen'
@@ -19,8 +21,10 @@ registerWidgetTaskHandler((props) => {
       return frontPageTaskHandler(props)
     case LAUNCH_BOARD_WIDGET_NAME:
       return launchBoardTaskHandler(props)
-    case MEME_WIDGET_NAME:
-      return memeWidgetTaskHandler(props)
+    case TRENDING_WIDGET_NAME:
+      return trendingTaskHandler(props)
+    case WINNERS_WIDGET_NAME:
+      return winnersTaskHandler(props)
     default:
       return widgetTaskHandler(props)
   }

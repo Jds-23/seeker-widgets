@@ -14,8 +14,9 @@ x86_64)
 
 - **Front Page widget:** the top Solana story, and what SOL did after it.
 - **Launch Board widget:** brand new coins, and how close each is to graduating.
-- **Solana Portfolio widget:** what a wallet is worth, its 24h move, profit and top coins.
-- **Meme Stack widget:** trending coins, new launches, biggest movers and your wallet.
+- **Trending widget:** the four hottest Solana memes and their 24h move.
+- **Winners widget:** the day's three biggest gains, on a podium.
+- **Coin Stack widget:** what a wallet is worth, its 24h move and its top five coins.
 - **Coin screen:** price, chart, liquidity, and whether anyone can still mint or freeze the coin. A missing check reads
   "Not checked", never "safe".
 - **Buy and sell:** live quote with minimum received, price impact and fee. Your wallet app signs every trade.
@@ -24,7 +25,7 @@ x86_64)
 
 1. Install the APK. Android may ask you to allow installs from your browser.
 2. Open Tape and add a widget from the **Widgets** tab.
-3. Connect a wallet in the **Wallet** tab. Signing in costs no SOL, and that wallet fills the Portfolio widget.
+3. Connect a wallet in the **Wallet** tab. Signing in costs no SOL, and that wallet fills the Coin Stack widget.
 4. Tap any coin on a widget to open it.
 
 Trades use real SOL on Solana mainnet. New coins are very risky, and nothing in Tape is financial advice.
@@ -38,8 +39,8 @@ API key never ships in the app.
 | ------------------------------------------------------------- | ------------------------------------------------------ |
 | `/news`                                                       | Headlines on Front Page                                |
 | `/coins/solana/market_chart`                                  | SOL price around each story, and the SOL chart         |
-| `/coins/markets`                                              | Biggest movers among Solana meme coins                 |
-| `/coins/{id}`                                                 | Finding a mover's mint address                         |
+| `/coins/markets`                                              | Winners: biggest gains among Solana meme coins         |
+| `/coins/{id}`                                                 | Finding a winner's mint address                        |
 | `/onchain/pools/megafilter`                                   | Trending coins and new launches                        |
 | `/onchain/networks/solana/tokens/multi/{addresses}`           | Price, liquidity, logo and graduation progress         |
 | `/onchain/networks/solana/tokens/{address}/info`              | Mint and freeze authority, top 10 holders, trust score |

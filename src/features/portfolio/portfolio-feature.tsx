@@ -134,8 +134,8 @@ function PortfolioWalletPicker({
       <CardContent className="gap-3">
         <CardTitle>Wallet to track</CardTitle>
         <CardDescription>
-          Any Solana mainnet address. You get its value chart here, and the Portfolio widget on your home screen follows
-          it.
+          Any Solana mainnet address. You get its value chart here, and the Coin Stack widget on your home screen
+          follows it.
         </CardDescription>
         {account && account.address !== trimmed ? (
           <Button disabled={isPending} onPress={() => onSubmit(account.address)}>
