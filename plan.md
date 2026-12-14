@@ -10,7 +10,7 @@
 
 - Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b, Phase 2.
 - Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
-- Phase 3 built and tested on emulator. **Open: real buy + sell on your phone.**
+- Phase 3 built. Real 0.001 SOL buy + 100% sell done on mainnet from the emulator. **Open: one swap with Phantom or Solflare on a phone.**
 - **Next: Phase 4, safe submission.**
 
 ## Rules
