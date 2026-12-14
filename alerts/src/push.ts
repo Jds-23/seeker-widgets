@@ -16,10 +16,10 @@ export async function sendPush(
 ): Promise<PushResult> {
   const message = {
     token,
-    android: { priority: 'HIGH', ttl: '3600s' },
+    android: { priority: 'HIGH', ttl: '86400s' },
     data: {
       title: `${symbol} hit ${formatPrice(target)}`,
-      message: `It’s now ${formatPrice(price)}. Your price alert just went off.`,
+      message: `It reached ${formatPrice(price)}. Tap to see the price now.`,
       channelId: 'price-alerts',
       categoryId: side === 'sell' ? 'price_alert_sell' : 'price_alert_buy',
       tag: `alert-${mint}`,
