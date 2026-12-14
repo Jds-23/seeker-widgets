@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
-import { CoinRow } from '@/features/coin/ui/coin-ui-details'
+import { CoinRow } from '@/features/coin/ui/coin-ui-row'
 import type { JupiterOrder } from '@/features/trade/data-access/jupiter'
 import { formatAmount, formatFees, formatPriceImpact, getPriceLoss } from '@/features/trade/util/format-trade'
 import type { TradeAsset } from '@/features/trade/util/trade-plan'

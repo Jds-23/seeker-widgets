@@ -29,7 +29,10 @@ function readJson<T>(key: string): T | null {
   }
 }
 
-function readRows<Row>(key: string, getId: (row: Row) => string): Snapshot<(Row & { logo: string | null })[]> | null {
+export function readRows<Row>(
+  key: string,
+  getId: (row: Row) => string,
+): Snapshot<(Row & { logo: string | null })[]> | null {
   const cached = readJson<Snapshot<Row[]>>(key)
   if (!cached) {
     return null
@@ -38,7 +41,7 @@ function readRows<Row>(key: string, getId: (row: Row) => string): Snapshot<(Row 
   return { ...cached, data: cached.data.map((row) => ({ ...row, logo: logos[getId(row)] ?? null })) }
 }
 
-function writeRows<Row>(key: string, data: Row[]) {
+export function writeRows<Row>(key: string, data: Row[]) {
   storage.set(key, JSON.stringify({ data, updatedAt: Date.now() }))
 }
 

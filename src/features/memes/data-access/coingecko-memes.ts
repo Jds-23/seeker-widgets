@@ -9,6 +9,7 @@ const TRENDING_ROWS = 4
 const WINNER_ROWS = 3
 const BOARD_GRADUATED_ROWS = 8
 const BOARD_IN_PROGRESS_ROWS = 4
+const WATCHED_COINS = 10
 const WINNER_MIN_VOLUME_USD = 50_000
 
 export interface TrendingRow {
@@ -35,6 +36,14 @@ export interface WinnerRow {
   symbol: string
 }
 
+export interface WatchedCoin {
+  imageUrl: string | null
+  isYoung: boolean
+  liquidityUsd: number
+  mint: string
+  symbol: string
+}
+
 export interface TokenSafety {
   /** True when someone can still mint more supply or freeze holders' accounts. */
   hasAuthority: boolean
@@ -58,6 +67,7 @@ interface TokensResponse {
     attributes: {
       address: string
       launchpad_details: { completed: boolean; graduation_percentage: number | null } | null
+      total_reserve_in_usd: string | null
     }
   }[]
 }
@@ -116,19 +126,20 @@ async function fetchPools(filter: string): Promise<Pool[]> {
   })
 }
 
-async function fetchLaunchpadDetails(pools: Pool[]) {
+async function fetchTokens(pools: Pool[]) {
   if (pools.length === 0) {
-    return new Map<string, LaunchpadDetails>()
+    return new Map<string, TokenAttributes>()
   }
   const response = await coingeckoGet<TokensResponse>(
     `/onchain/networks/solana/tokens/multi/${pools.map((pool) => pool.mint).join(',')}`,
   )
-  return new Map(response.data.map(({ attributes }) => [attributes.address, attributes.launchpad_details]))
+  return new Map(response.data.map(({ attributes }) => [attributes.address, attributes]))
 }
 
-type LaunchpadDetails = TokensResponse['data'][number]['attributes']['launchpad_details']
+type TokenAttributes = TokensResponse['data'][number]['attributes']
 
-function graduationPctOf(details: LaunchpadDetails | undefined) {
+function graduationPctOf(token: TokenAttributes | undefined) {
+  const details = token?.launchpad_details
   return details?.completed ? 100 : (details?.graduation_percentage ?? null)
 }
 
@@ -154,23 +165,29 @@ async function fetchSafety(mint: string): Promise<TokenSafety | null> {
  * Trending tokens that started on a launchpad, have a trust score of 75+, real liquidity and volume,
  * and no mint or freeze authority. Launchpad origin is what separates memes from SOL, RAY, WETH and so on.
  */
-export async function fetchTrending(): Promise<TrendingRow[]> {
+async function fetchTrendingCandidates() {
   const pools = await fetchPools(
     'checks=good_gt_score&reserve_in_usd_min=25000&h24_volume_usd_min=50000&sort=h24_trending',
   )
-  const launchpad = await fetchLaunchpadDetails(pools)
-  const candidates = pools.filter((pool) => launchpad.get(pool.mint)).slice(0, TRENDING_CANDIDATES)
+  const tokens = await fetchTokens(pools)
+  const candidates = pools.filter((pool) => tokens.get(pool.mint)?.launchpad_details).slice(0, TRENDING_CANDIDATES)
   const safety = await Promise.all(candidates.map((pool) => fetchSafety(pool.mint)))
 
-  const picked = candidates.filter((_, index) => !safety[index]?.hasAuthority).slice(0, TRENDING_ROWS)
+  return candidates
+    .filter((_, index) => !safety[index]?.hasAuthority)
+    .map((pool) => ({ pool, token: tokens.get(pool.mint) }))
+}
+
+export async function fetchTrending(): Promise<TrendingRow[]> {
+  const picked = (await fetchTrendingCandidates()).slice(0, TRENDING_ROWS)
   await refreshLogos(
     'trending',
-    picked.map((pool) => ({ id: pool.mint, imageUrl: pool.imageUrl })),
+    picked.map(({ pool }) => ({ id: pool.mint, imageUrl: pool.imageUrl })),
   )
 
-  return picked.map((pool) => ({
+  return picked.map(({ pool, token }) => ({
     change24hPct: pool.change24hPct,
-    isYoung: isYoungCoin(graduationPctOf(launchpad.get(pool.mint)), pool.createdAt, Date.now()),
+    isYoung: isYoungCoin(graduationPctOf(token), pool.createdAt, Date.now()),
     mint: pool.mint,
     symbol: pool.symbol,
   }))
@@ -183,24 +200,29 @@ function fetchLaunchPools() {
 }
 
 /** Launchpad tokens for the Launch Board: just graduated, plus the ones closest to graduating. */
-export async function fetchLaunchBoard(): Promise<Omit<BoardRow, 'logo'>[]> {
+async function fetchBoardCandidates() {
   const [pools, curvePools] = await fetchLaunchPools()
   const curveMints = new Set(curvePools.map((pool) => pool.mint))
   // The multi-token endpoint takes 30 addresses.
   const candidates = [...curvePools.slice(0, 10), ...pools.filter((pool) => !curveMints.has(pool.mint))].slice(0, 30)
-  const launchpad = await fetchLaunchpadDetails(candidates)
+  const tokens = await fetchTokens(candidates)
 
   const progress = candidates.flatMap((pool) => {
-    const graduationPct = graduationPctOf(launchpad.get(pool.mint))
-    return graduationPct === null ? [] : [{ graduationPct, pool }]
+    const token = tokens.get(pool.mint)
+    const graduationPct = graduationPctOf(token)
+    return graduationPct === null ? [] : [{ graduationPct, pool, token }]
   })
-  const picked = [
+  return [
     ...progress.filter((entry) => entry.graduationPct >= 100).slice(0, BOARD_GRADUATED_ROWS),
     ...progress
       .filter((entry) => entry.graduationPct < 100)
       .sort((a, b) => b.graduationPct - a.graduationPct)
       .slice(0, BOARD_IN_PROGRESS_ROWS),
   ]
+}
+
+export async function fetchLaunchBoard(): Promise<Omit<BoardRow, 'logo'>[]> {
+  const picked = await fetchBoardCandidates()
   await refreshLogos(
     'board',
     picked.map(({ pool }) => ({ id: pool.mint, imageUrl: pool.imageUrl })),
@@ -210,6 +232,32 @@ export async function fetchLaunchBoard(): Promise<Omit<BoardRow, 'logo'>[]> {
     createdAt: pool.createdAt,
     graduationPct,
     liquidityUsd: pool.liquidityUsd,
+    mint: pool.mint,
+    symbol: pool.symbol,
+  }))
+}
+
+export async function fetchWatchedCoins(): Promise<WatchedCoin[]> {
+  const candidates = await Promise.all([fetchTrendingCandidates(), fetchBoardCandidates()])
+  const [trending, launches] = candidates.map((entries) =>
+    entries.flatMap(({ pool, token }) => {
+      const liquidityUsd = Number(token?.total_reserve_in_usd ?? 0)
+      return liquidityUsd > 0 ? [{ liquidityUsd, pool, token }] : []
+    }),
+  )
+  const half = WATCHED_COINS / 2
+  const ordered = [
+    ...trending.slice(0, half),
+    ...launches.slice(0, half),
+    ...trending.slice(half),
+    ...launches.slice(half),
+  ]
+  const unique = [...new Map(ordered.map((entry) => [entry.pool.mint, entry])).values()]
+
+  return unique.slice(0, WATCHED_COINS).map(({ liquidityUsd, pool, token }) => ({
+    imageUrl: pool.imageUrl,
+    isYoung: isYoungCoin(graduationPctOf(token), pool.createdAt, Date.now()),
+    liquidityUsd,
     mint: pool.mint,
     symbol: pool.symbol,
   }))

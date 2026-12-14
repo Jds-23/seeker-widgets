@@ -16,9 +16,12 @@ x86_64)
 - **Launch Board widget:** brand new coins, and how close each is to graduating.
 - **Trending widget:** the four hottest Solana memes and their 24h move.
 - **Winners widget:** the day's three biggest gains, on a podium.
+- **Big Wallets widget:** coins that big wallets bought in the last hour. Bigger bubble, bigger buy; nearer the top, more
+  recent.
 - **Coin Stack widget:** what a wallet is worth, its 24h move and its top five coins.
 - **Coin screen:** price, chart, liquidity, and whether anyone can still mint or freeze the coin. A missing check reads
-  "Not checked", never "safe".
+  "Not checked", never "safe". It also
+  shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
 - **Buy and sell:** live quote with minimum received, price impact and fee. Your wallet app signs every trade.
 
 ## Try it
@@ -35,18 +38,19 @@ Trades use real SOL on Solana mainnet. New coins are very risky, and nothing in 
 All market data comes from the CoinGecko API. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the
 API key never ships in the app.
 
-| Endpoint                                                      | Used for                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------ |
-| `/news`                                                       | Headlines on Front Page                                |
-| `/coins/solana/market_chart`                                  | SOL price around each story, and the SOL chart         |
-| `/coins/markets`                                              | Winners: biggest gains among Solana meme coins         |
-| `/coins/{id}`                                                 | Finding a winner's mint address                        |
-| `/onchain/pools/megafilter`                                   | Trending coins and new launches                        |
-| `/onchain/networks/solana/tokens/multi/{addresses}`           | Price, liquidity, logo and graduation progress         |
-| `/onchain/networks/solana/tokens/{address}/info`              | Mint and freeze authority, top 10 holders, trust score |
-| `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | Coin and portfolio charts                              |
-| `/onchain/wallets/{address}/balances`                         | Wallet value and holdings                              |
-| `/onchain/wallets/{address}/pnl`                              | Wallet profit and loss                                 |
+| Endpoint                                                      | Used for                                                    |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| `/news`                                                       | Headlines on Front Page                                     |
+| `/coins/solana/market_chart`                                  | SOL price around each story, and the SOL chart              |
+| `/coins/markets`                                              | Winners: biggest gains among Solana meme coins              |
+| `/coins/{id}`                                                 | Finding a winner's mint address                             |
+| `/onchain/pools/megafilter`                                   | Trending coins and new launches                             |
+| `/onchain/networks/solana/tokens/multi/{addresses}`           | Price, liquidity, logo and graduation progress              |
+| `/onchain/networks/solana/tokens/{address}/info`              | Mint and freeze authority, top 10 holders, trust score      |
+| `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | Coin and portfolio charts                                   |
+| `/onchain/networks/solana/tokens/{address}/trades`            | Big buys and sells in the last hour                         |
+| `/onchain/wallets/{address}/balances`                         | Wallet value and holdings                                   |
+| `/onchain/wallets/{address}/pnl`                              | Wallet profit and loss, a top buyer's profit, spotting bots |
 
 The Worker allows only the paths the app needs, caches answers briefly, and limits requests per IP.
 

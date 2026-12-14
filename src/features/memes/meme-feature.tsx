@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/text'
 import { FRONT_PAGE_WIDGET_NAME } from '@/features/news/widget/front-page-widget'
 import { pinPortfolioWidget } from '@/features/portfolio/widget/widget-task-handler'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { BIG_WALLETS_WIDGET_NAME } from '@/features/whales/widget/big-wallets-widget'
 import { pinWidget } from '@/lib/snapshot-widget'
 
 import { LAUNCH_BOARD_WIDGET_NAME } from './widget/launch-board-widget'
@@ -49,6 +50,14 @@ export function MemeFeature() {
         title="Winners"
       />
       <WidgetSection
+        aspectRatio={600 / 572}
+        description="Coins that big wallets bought in the last hour."
+        pin={() => pinWidget(BIG_WALLETS_WIDGET_NAME)}
+        preview={require('@/assets/widget-preview/big-wallets.png')}
+        previewLabel="Big Wallets widget with three coins sized by how much big wallets bought"
+        title="Big Wallets"
+      />
+      <WidgetSection
         aspectRatio={600 / 373}
         description="What a wallet is worth, and its top coins."
         pin={pinPortfolioWidget}
@@ -67,6 +76,9 @@ export function MemeFeature() {
           Trending only shows launchpad coins with a GeckoTerminal trust score of 75+, $25K+ liquidity, $50K+ daily
           volume and no known mint or freeze authority. That doesn’t make a coin safe. New launches and Winners aren’t
           safety-checked.
+        </Text>
+        <Text variant="muted">
+          A big buy is at least $500 and 1% of the coin’s liquidity. Known bots are left out where detected.
         </Text>
         <Text variant="muted">Data provided by CoinGecko.</Text>
       </View>

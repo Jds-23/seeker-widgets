@@ -14,9 +14,13 @@ import { frontPageTaskHandler } from './src/features/news/widget/front-page-task
 import { FRONT_PAGE_WIDGET_NAME } from './src/features/news/widget/front-page-widget'
 import { PortfolioWidgetConfigScreen } from './src/features/portfolio/widget/portfolio-widget-config-screen'
 import { widgetTaskHandler } from './src/features/portfolio/widget/widget-task-handler'
+import { bigWalletsTaskHandler } from './src/features/whales/widget/big-wallets-task-handler'
+import { BIG_WALLETS_WIDGET_NAME } from './src/features/whales/widget/big-wallets-widget'
 
 registerWidgetTaskHandler((props) => {
   switch (props.widgetInfo.widgetName) {
+    case BIG_WALLETS_WIDGET_NAME:
+      return bigWalletsTaskHandler(props)
     case FRONT_PAGE_WIDGET_NAME:
       return frontPageTaskHandler(props)
     case LAUNCH_BOARD_WIDGET_NAME:

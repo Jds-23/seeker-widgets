@@ -6,11 +6,13 @@ import { Text } from '@/components/ui/text'
 import type { Coin } from '@/features/coin/data-access/coingecko-coin'
 import { useCoinChart, useCoinSafety } from '@/features/coin/data-access/use-coin'
 import { CoinUiChart } from '@/features/coin/ui/coin-ui-chart'
+import { CoinRow } from '@/features/coin/ui/coin-ui-row'
 import { formatAgeLong, formatCompactUsd, formatPrice, isYoungCoin } from '@/features/memes/util/format-meme'
 import { type ValuePoint, WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { useCachedSnapshot } from '@/features/portfolio/data-access/portfolio-store'
 import { TokenLogo } from '@/features/portfolio/ui/portfolio-holding-row'
 import { formatPct, formatQuantity, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { WhaleUiBigTrades } from '@/features/whales/ui/whale-ui-big-trades'
 import { COINGECKO_API_URI } from '@/lib/widget-parts'
 
 const HOUR_MS = 60 * 60 * 1000
@@ -60,6 +62,8 @@ export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now
       <CoinUiChart ink={ink} isNew={isNew} mint={mint} />
 
       {graduationPct !== null && isYoung ? <CoinGraduation graduationPct={graduationPct} /> : null}
+
+      {isSol || liquidityUsd === null ? null : <WhaleUiBigTrades liquidityUsd={liquidityUsd} mint={mint} />}
 
       <View>
         {holding ? (
@@ -143,15 +147,6 @@ function CoinSafetyCheck({ mint }: { mint: string }) {
         />
         <CoinRow label="Trust score" value={data?.score == null ? unknown : `${Math.round(data.score)} of 100`} />
       </View>
-    </View>
-  )
-}
-
-export function CoinRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View accessible className="flex-row justify-between gap-3 border-t border-border py-2.5">
-      <Text className="shrink text-[15px]">{label}</Text>
-      <Text className="shrink text-right font-strong text-[15px]">{value}</Text>
     </View>
   )
 }

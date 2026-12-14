@@ -13,6 +13,7 @@
 - Phase 3 built. Real 0.001 SOL buy + 100% sell done on mainnet from the emulator. **Open: one swap with Phantom or Solflare on a phone.**
 - Phase 4, my part done: README, version 1.0.0, git history scan clean, signed build rehearsed, APK has no keys. Release build tested on emulator.
 - Phase 6 done on the emulator, before Phase 5. **Open: check it on a phone.**
+- Phase 5 done on the emulator: widget + coin screen section. CALYPSO matched GeckoTerminal's trades, minus one bot. **Open: check it on a phone.**
 - **Next, you: keystore + signed build (README, "Build a signed APK"), make repo public, release, video, submit.**
 
 ## Rules
@@ -127,7 +128,7 @@ A complete entry before any extras.
 
 **Done when:** APK from the README link installs clean; connect + sign work.
 
-## Phase 5: Big wallets (15 Dec, afternoon)
+## Phase 5: Big wallets (done)
 
 - Worker (done, live): `tokens/{mint}/trades`, wallet `pnl`. Max 300 trades per page, so limit to the last hour. Filter bots/exchanges: one wallet showed $3B profit.
 - `src/features/whales/`: up to 10 coins from trending + launches; trades over threshold, last hour; buys and sells per coin; PnL for top buyer only.
