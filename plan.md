@@ -276,6 +276,16 @@ Alerts go first. Then shrink the landing page to headline, video and download bu
 5. Paste a coin address → right coin, market cap shown, buy your own amount.
 6. Airplane mode: widgets keep saved data, trade shows clear error.
 
+## Known bugs
+
+- **Blank widgets after an app update (open, found 15 Dec).** Some Tape widgets stay empty after the app is reinstalled over itself. Tapping the empty space still opens Tape.
+  - Seen on the emulator in 2 of 8 reinstalls of the `main` build, and 3 of 7 with price alerts. So alerts didn't cause it; too few runs to say if they make it more common.
+  - In bad runs, fewer widget redraw jobs finish than widgets placed (3 of 11 in the worst one). No crash in the log. Cause not found.
+  - First place to look: `HeadlessJsTaskWorker` in `react-native-android-widget`, when many widgets redraw while the app is still starting. A guess, not proven.
+  - Should fix itself at the next 30 min update. Not checked.
+  - To repeat: `adb install -r` the same APK, wait 25s, then look in `adb shell dumpsys appwidget` for Tape widgets without `views=`.
+  - Fix goes in its own branch + PR.
+
 ## Known risks
 
 - Jupiter quoted all 4 ungraduated coins tested; if one has no route → "Not tradable yet".
