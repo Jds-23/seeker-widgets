@@ -12,6 +12,7 @@ const SOL_CHART_DAYS: Record<ChartRange, number> = { '1D': 1, '7D': 7, '30D': 30
 
 export interface Coin {
   change24hPct: number | null
+  decimals: number | null
   graduationPct: number | null
   liquidityUsd: number | null
   logoUrl: string | null
@@ -33,6 +34,7 @@ interface TokenResponse {
   data: {
     attributes: {
       address: string
+      decimals: number | null
       image_url: string | null
       launchpad_details?: { completed: boolean; graduation_percentage: number | null } | null
       price_usd: string | null
@@ -96,6 +98,7 @@ export async function fetchCoin(mint: string): Promise<Coin | null> {
 
   return {
     change24hPct: toNullableNumber(pool?.price_change_percentage?.h24),
+    decimals: attributes.decimals ?? null,
     graduationPct: launchpad?.completed ? 100 : toNullableNumber(launchpad?.graduation_percentage),
     liquidityUsd: toNullableNumber(attributes.total_reserve_in_usd),
     logoUrl: attributes.image_url?.startsWith('https://') ? attributes.image_url : null,

@@ -7,7 +7,9 @@ import type { HexColor, TextWidgetStyle } from 'react-native-android-widget'
 
 import type { NewsStory, SolanaNews } from '@/features/news/data-access/coingecko-news'
 import { formatDate, formatMove, formatStoryTime, shortenHeadline, verdict } from '@/features/news/util/format-news'
+import { WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { formatTime } from '@/features/portfolio/util/format-portfolio'
+import { coinUri } from '@/lib/app-scheme'
 import type { Snapshot } from '@/lib/snapshot-widget'
 
 export const FRONT_PAGE_WIDGET_NAME = 'FrontPage'
@@ -18,6 +20,7 @@ const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 const DESIGN_WIDTH = 364
 /** Shorter than this, the newspaper doesn't fit and the ticker tape is shown instead. */
 const MIN_PAPER_HEIGHT = 236
+const MIN_TRADE_PILL_HEIGHT = 276
 
 const RED = '#D90D22'
 const GREEN = '#08824A'
@@ -176,7 +179,6 @@ function Paper({
         clickAction="OPEN_URI"
         clickActionData={{ uri: story.url }}
         style={{
-          flex: 1,
           flexDirection: 'column',
           paddingHorizontal: 16 * scale,
           paddingTop: 5 * scale,
@@ -203,39 +205,59 @@ function Paper({
           text={`${story.source} · ${formatStoryTime(story.postedAt, now)}`}
         />
         <FlexWidget style={{ backgroundColor: INK, height: 2 * scale, marginTop: 5 * scale, width: 'match_parent' }} />
+      </FlexWidget>
 
-        <FlexWidget style={{ flex: 1, flexDirection: 'row', width: 'match_parent' }}>
-          <FlexWidget style={{ flex: 1, flexDirection: 'column', height: 'match_parent', justifyContent: 'center' }}>
-            <Label
-              color={color}
-              font="Anybody-CondensedBlack"
-              lineHeight={32}
-              scale={scale}
-              size={31}
-              text={formatMove(story.sincePct)}
-            />
-            <Label color={INK} font="Figtree-SemiBold" scale={scale} size={13} text="since the story" />
+      <FlexWidget
+        accessibilityLabel="Trade SOL"
+        clickAction="OPEN_URI"
+        clickActionData={{ uri: coinUri(WRAPPED_SOL_MINT) }}
+        style={{ flex: 1, flexDirection: 'row', paddingHorizontal: 16 * scale, width: 'match_parent' }}
+      >
+        <FlexWidget style={{ flex: 1, flexDirection: 'column', height: 'match_parent', justifyContent: 'center' }}>
+          <Label
+            color={color}
+            font="Anybody-CondensedBlack"
+            lineHeight={32}
+            scale={scale}
+            size={31}
+            text={formatMove(story.sincePct)}
+          />
+          <Label color={INK} font="Figtree-SemiBold" scale={scale} size={13} text="since the story" />
+          <Label
+            color={INK}
+            font="Figtree-ExtraBold"
+            scale={scale}
+            size={15}
+            style={{ marginTop: 5 * scale }}
+            text={story.hourPct === null ? 'Just in' : verdict(story.sincePct)}
+          />
+          {height >= MIN_TRADE_PILL_HEIGHT ? (
+            <FlexWidget
+              style={{
+                alignItems: 'center',
+                backgroundColor: INK,
+                borderRadius: 14 * scale,
+                height: 28 * scale,
+                justifyContent: 'center',
+                marginTop: 6 * scale,
+                paddingHorizontal: 11 * scale,
+              }}
+            >
+              <Label color={PAPER} font="Figtree-ExtraBold" scale={scale} size={13} text="Trade SOL ›" />
+            </FlexWidget>
+          ) : null}
+        </FlexWidget>
+        <FlexWidget style={{ flexDirection: 'column', paddingTop: 8 * scale, width: chartWidth * scale }}>
+          <SvgWidget style={{ height: chartHeight * scale, width: chartWidth * scale }} svg={chart.svg} />
+          <FlexWidget style={{ paddingLeft: labelLeft * scale, width: 'match_parent' }}>
             <Label
               color={INK}
               font="Figtree-ExtraBold"
               scale={scale}
-              size={15}
-              style={{ marginTop: 5 * scale }}
-              text={story.hourPct === null ? 'Just in' : verdict(story.sincePct)}
+              size={11}
+              style={{ textAlign: 'center', width: labelWidth * scale }}
+              text="Story breaks"
             />
-          </FlexWidget>
-          <FlexWidget style={{ flexDirection: 'column', paddingTop: 8 * scale, width: chartWidth * scale }}>
-            <SvgWidget style={{ height: chartHeight * scale, width: chartWidth * scale }} svg={chart.svg} />
-            <FlexWidget style={{ paddingLeft: labelLeft * scale, width: 'match_parent' }}>
-              <Label
-                color={INK}
-                font="Figtree-ExtraBold"
-                scale={scale}
-                size={11}
-                style={{ textAlign: 'center', width: labelWidth * scale }}
-                text="Story breaks"
-              />
-            </FlexWidget>
           </FlexWidget>
         </FlexWidget>
       </FlexWidget>

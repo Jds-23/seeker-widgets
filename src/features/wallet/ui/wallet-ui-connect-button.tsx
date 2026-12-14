@@ -10,41 +10,7 @@ import { useTrackPortfolio } from '@/features/portfolio/data-access/use-track-po
 import { useWalletSignIn } from '@/features/wallet/data-access/use-wallet-sign-in'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
 import { formatError } from '@/features/wallet/util/format-error'
-
-const AUTHORIZATION_FAILED_CODE = '-1'
-const NOT_SIGNED_CODE = '-3'
-
-function getErrorCode(error: unknown) {
-  if (error !== null && typeof error === 'object' && 'code' in error) {
-    return String(error.code)
-  }
-
-  return ''
-}
-
-function getErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    return error.message
-  }
-
-  if (error !== null && typeof error === 'object' && 'message' in error) {
-    return String(error.message)
-  }
-
-  return typeof error === 'string' ? error : ''
-}
-
-function isWalletConnectionCanceled(error: unknown) {
-  const code = getErrorCode(error)
-  const message = getErrorMessage(error)
-
-  return (
-    code === 'ERROR_ASSOCIATION_CANCELLED' ||
-    code === 'Session not established: Local association cancelled by user' ||
-    message.includes('CancellationException') ||
-    message.includes('Local association cancelled by user')
-  )
-}
+import { isWalletConnectionCanceled, isWalletRequestDeclined } from '@/features/wallet/util/wallet-error'
 
 function describeConnectError(error: unknown) {
   if (isWalletConnectionCanceled(error)) {
@@ -54,7 +20,7 @@ function describeConnectError(error: unknown) {
     }
   }
 
-  if ([AUTHORIZATION_FAILED_CODE, NOT_SIGNED_CODE].includes(getErrorCode(error))) {
+  if (isWalletRequestDeclined(error)) {
     return {
       description: 'Your wallet did not approve the sign-in, so it is not connected. Signing in is free. Try again.',
       title: 'Sign-in not approved',

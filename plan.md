@@ -10,7 +10,8 @@
 
 - Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b, Phase 2.
 - Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
-- **Next: Phase 3, buy and sell.**
+- Phase 3 built and tested on emulator. **Open: real buy + sell on your phone.**
+- **Next: Phase 4, safe submission.**
 
 ## Rules
 

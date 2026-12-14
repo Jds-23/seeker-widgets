@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router'
-import type { PropsWithChildren } from 'react'
+import type { PropsWithChildren, ReactNode } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 
-export function CoinUiPage({ children }: PropsWithChildren) {
+export function CoinUiPage({ children, footer }: PropsWithChildren<{ footer?: ReactNode }>) {
   const { bottom, top } = useSafeAreaInsets()
   const router = useRouter()
 
@@ -20,9 +20,17 @@ export function CoinUiPage({ children }: PropsWithChildren) {
       >
         <Text>← Back</Text>
       </Button>
-      <ScrollView contentContainerClassName="gap-5 px-5" contentContainerStyle={{ paddingBottom: bottom + 20 }}>
+      <ScrollView
+        contentContainerClassName="gap-5 px-5"
+        contentContainerStyle={{ paddingBottom: footer ? 20 : bottom + 20 }}
+      >
         {children}
       </ScrollView>
+      {footer ? (
+        <View className="px-5 pt-3" style={{ paddingBottom: bottom + 12 }}>
+          {footer}
+        </View>
+      ) : null}
     </View>
   )
 }

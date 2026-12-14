@@ -148,7 +148,7 @@ function CoinSafetyCheck({ mint }: { mint: string }) {
   )
 }
 
-function CoinRow({ label, value }: { label: string; value: string }) {
+export function CoinRow({ label, value }: { label: string; value: string }) {
   return (
     <View accessible className="flex-row justify-between gap-3 border-t border-border py-2.5">
       <Text className="shrink text-[15px]">{label}</Text>

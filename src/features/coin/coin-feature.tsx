@@ -7,6 +7,7 @@ import { CoinUiDetails } from '@/features/coin/ui/coin-ui-details'
 import { CoinUiPage } from '@/features/coin/ui/coin-ui-page'
 import { CoinUiTheme } from '@/features/coin/ui/coin-ui-theme'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { TradeBar } from '@/features/trade/trade-bar'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
 import { formatError } from '@/features/wallet/util/format-error'
 import { coinColors } from '@/lib/look'
@@ -37,7 +38,7 @@ function CoinLoader({ mint }: { mint: string }) {
     const colors = coinColors(coin.symbol)
     return (
       <CoinUiTheme colors={colors}>
-        <CoinUiPage>
+        <CoinUiPage footer={<TradeBar coin={coin} />}>
           <CoinUiDetails coin={coin} ink={colors.ink} now={dataUpdatedAt} />
         </CoinUiPage>
       </CoinUiTheme>

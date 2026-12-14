@@ -12,6 +12,7 @@ export const COLORS = {
   launch: { bg: '#ffd400', ink: '#111111' },
   news: { bg: '#d90d22', ink: '#ffffff' },
   paper: { bg: '#fbfaf6', ink: '#141414' },
+  sheet: { bg: '#ffffff', ink: '#141416' },
   wallet: { bg: '#c9b2ff', ink: '#1f0f4d' },
 } as const satisfies Record<string, ColorPair>
 
@@ -20,8 +21,11 @@ export const MUTED_COLORS = { dark: '#a8a69f', light: '#5f5d57', wallet: '#43337
 export const LINE_COLORS = {
   dark: 'rgba(251, 250, 246, 0.2)',
   light: 'rgba(20, 20, 20, 0.2)',
+  sheet: 'rgba(20, 20, 22, 0.25)',
   wallet: 'rgba(31, 15, 77, 0.25)',
 } as const
+
+export const SHEET_CHIP_COLOR = '#ececf0'
 
 export const CHANGE_COLORS = {
   dark: { down: '#ff6467', up: '#00bc7d' },
