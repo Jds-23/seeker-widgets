@@ -11,7 +11,7 @@
 - Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b, Phase 2.
 - Worker routes for Phases 2, 3, 5 written, deployed, live-tested.
 - Phase 3 built. Real 0.001 SOL buy + 100% sell done on mainnet from the emulator. **Open: one swap with Phantom or Solflare on a phone.**
-- Phase 4, my part done: README, version 1.0.0, git history scan clean, signed build rehearsed, APK has no keys. Release build tested on emulator.
+- Phase 4, my part done: README (header image, same structure as Tell's), version 1.0.0, git history scan clean, signed build rehearsed, APK has no keys. Release build tested on emulator.
 - Phase 6 done on the emulator, before Phase 5. **Open: check it on a phone.**
 - Phase 5 done on the emulator: widget + coin screen section. CALYPSO matched GeckoTerminal's trades, minus one bot. **Open: check it on a phone.**
 - Phase 6b done on the emulator. **Open: connect Phantom or Solflare on a phone and see real coins.**
@@ -252,9 +252,9 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - Say plainly: real SOL, new coins are very risky, not financial advice, not yet tested on a Seeker.
 - Download button → `releases/latest/download/tape.apk`. It works only once the repo is public and the release exists.
 - Link preview picture + title for X and Telegram. No tracking, no cookies.
-- Hosted on Cloudflare as Worker `tape-site`, same account as the proxy. Deploy: `bun run deploy` in `site/`.
+- Hosted on Cloudflare as Worker `tape-site`, same account as the proxy. Deploy: `bun run deploy` in `site/`. “Always Use HTTPS” is on.
 - Video: static assets ignore Range requests (tested live), so a file in `site/` may not play on iPhones. Link a poster to the uploaded video, or host the file elsewhere.
-- README links to it.
+- README links to it (done). Add the video link to the README once it's uploaded.
 
 **Done when:** on a phone, logged out, `gettape.fun` loads, the video plays, and the APK downloads and installs.
 
