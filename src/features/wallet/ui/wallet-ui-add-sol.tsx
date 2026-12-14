@@ -8,7 +8,7 @@ import { CoinRow } from '@/features/coin/ui/coin-ui-row'
 import { TradeUiModal } from '@/features/trade/ui/trade-ui-modal'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
-export function OnboardingUiAddSol({ address, onClose }: { address: string; onClose: () => void }) {
+export function WalletUiAddSol({ address, onClose }: { address: string; onClose: () => void }) {
   const [isCopied, setIsCopied] = useState(false)
 
   async function handleCopy() {

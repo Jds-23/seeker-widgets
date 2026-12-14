@@ -3,8 +3,8 @@ import { View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { WalletUiAddSol } from '@/features/wallet/ui/wallet-ui-add-sol'
 
-import { OnboardingUiAddSol } from './onboarding-ui-add-sol'
 import { OnboardingUiEmptyCircles, useCirclesScale } from './onboarding-ui-circles'
 import { OnboardingUiPage, OnboardingUiTitle } from './onboarding-ui-page'
 
@@ -45,7 +45,7 @@ export function OnboardingUiNoCoins({
           No coins yet
         </OnboardingUiTitle>
       </View>
-      {isAddingSol ? <OnboardingUiAddSol address={address} onClose={() => setIsAddingSol(false)} /> : null}
+      {isAddingSol ? <WalletUiAddSol address={address} onClose={() => setIsAddingSol(false)} /> : null}
     </OnboardingUiPage>
   )
 }

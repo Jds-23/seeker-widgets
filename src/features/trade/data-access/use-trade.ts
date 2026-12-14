@@ -57,10 +57,10 @@ export function orderOptions(request: OrderRequest) {
   })
 }
 
-export function useOrder(request: OrderRequest, { isIdle }: { isIdle: boolean }) {
+export function useOrder(request: OrderRequest, { isIdle, isReady }: { isIdle: boolean; isReady: boolean }) {
   return useQuery({
     ...orderOptions(request),
-    enabled: request.amount > 0n,
+    enabled: isReady && request.amount > 0n,
     refetchInterval: ({ state }) => (isIdle && !state.error ? QUOTE_MAX_AGE_MS : false),
   })
 }

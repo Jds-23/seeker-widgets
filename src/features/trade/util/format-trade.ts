@@ -5,13 +5,25 @@ import type { TradeAsset } from './trade-plan'
 
 const GAS_ERROR_ROUTERS = ['dflow', 'metis', 'okx']
 
-export function formatAmount(raw: bigint, { decimals, symbol }: Omit<TradeAsset, 'mint'>) {
+function splitAmount(raw: bigint, decimals: number) {
   const digits = raw.toString().padStart(decimals + 1, '0')
-  const whole = digits.slice(0, digits.length - decimals)
-  const fraction = digits.slice(digits.length - decimals)
-  const kept = whole === '0' ? fraction.search(/[1-9]/) + 4 : Math.max(0, 6 - whole.length)
-  const shown = fraction.slice(0, kept).replace(/0+$/, '')
+  return { fraction: digits.slice(digits.length - decimals), whole: digits.slice(0, digits.length - decimals) }
+}
+
+function joinAmount(whole: string, fraction: string, symbol: string) {
+  const shown = fraction.replace(/0+$/, '')
   return `${whole.replace(/\B(?=(\d{3})+$)/g, ',')}${shown && `.${shown}`} ${symbol}`
+}
+
+export function formatExactAmount(raw: bigint, { decimals, symbol }: Omit<TradeAsset, 'mint'>) {
+  const { fraction, whole } = splitAmount(raw, decimals)
+  return joinAmount(whole, fraction, symbol)
+}
+
+export function formatAmount(raw: bigint, { decimals, symbol }: Omit<TradeAsset, 'mint'>) {
+  const { fraction, whole } = splitAmount(raw, decimals)
+  const kept = whole === '0' ? fraction.search(/[1-9]/) + 4 : Math.max(0, 6 - whole.length)
+  return joinAmount(whole, fraction.slice(0, kept), symbol)
 }
 
 export function getPriceLoss({ priceImpact }: JupiterOrder) {
@@ -58,11 +70,19 @@ export function describeOrderError(error: Error) {
   return 'Jupiter is not answering right now. Try again in a minute.'
 }
 
-export function describeUnsignableOrder({ errorCode, router }: JupiterOrder, pay: TradeAsset) {
-  if (errorCode === 1) {
+function isShortForFees({ errorCode, router }: JupiterOrder) {
+  return errorCode === 2 && GAS_ERROR_ROUTERS.includes(router ?? '')
+}
+
+export function isShortOfSol(order: JupiterOrder, pay: TradeAsset) {
+  return !order.transaction && (isShortForFees(order) || (order.errorCode === 1 && pay.mint === WRAPPED_SOL_MINT))
+}
+
+export function describeUnsignableOrder(order: JupiterOrder, pay: TradeAsset) {
+  if (order.errorCode === 1) {
     return describeShortage(pay)
   }
-  if (errorCode === 2 && GAS_ERROR_ROUTERS.includes(router ?? '')) {
+  if (isShortForFees(order)) {
     return 'Not enough SOL for the network fee.'
   }
   return 'Jupiter cannot prepare this trade right now. Try another amount, or try again in a minute.'

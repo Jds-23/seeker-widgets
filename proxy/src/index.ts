@@ -23,11 +23,13 @@ const MAX_BODY_BYTES = 8 * 1024
 const ROUTES: { path: RegExp; ttl: number }[] = [
   { path: new RegExp(`^/onchain/wallets/${ADDRESS}/(balances|pnl)$`), ttl: 30 },
   { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/ohlcv/(day|hour)$`), ttl: 300 },
+  { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/ohlcv/minute$`), ttl: 60 },
   { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/info$`), ttl: 600 },
   { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/trades$`), ttl: 60 },
   // The endpoint takes up to 30 addresses.
   { path: new RegExp(`^/onchain/networks/solana/tokens/multi/${ADDRESS}(,${ADDRESS}){0,29}$`), ttl: 60 },
   { path: /^\/onchain\/pools\/megafilter$/, ttl: 60 },
+  { path: /^\/onchain\/search\/pools$/, ttl: 60 },
   { path: /^\/coins\/markets$/, ttl: 60 },
   { path: /^\/coins\/solana\/market_chart$/, ttl: 120 },
   { path: /^\/coins\/[a-z0-9._-]+$/, ttl: 3600 },

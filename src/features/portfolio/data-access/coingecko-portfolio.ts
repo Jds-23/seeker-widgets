@@ -1,11 +1,17 @@
 import { coingeckoGet } from '@/lib/coingecko'
 
-const ALLOCATION_HOLDINGS = 8
+const MAX_HOLDINGS = 50
+const MIN_BOUGHT_SHARE = 0.95
 const BACKFILL_TOKENS = 5
 // Native SOL is listed under the system program address, which has no price history; wrapped SOL does.
 export const WRAPPED_SOL_MINT = 'So11111111111111111111111111111111111111112'
+const STABLECOIN_MINTS = [
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+]
 
 export interface PortfolioHolding {
+  averageBuyUsd?: number | null
   balance: number
   change24hPct: number | null
   symbol: string
@@ -36,7 +42,7 @@ export interface BackfillQuery {
   /** Candles per bar: 1 for day; 1, 4 or 12 for hour. */
   aggregate: number
   limit: number
-  resolution: 'day' | 'hour'
+  resolution: 'day' | 'hour' | 'minute'
 }
 
 interface BalancesResponse {
@@ -61,9 +67,17 @@ interface TokensResponse {
   data: { attributes: { address: string; image_url: string | null } }[]
 }
 
+interface TokenStats {
+  address: string
+  average_buy_price_usd?: string | null
+  total_buy_token_amount?: string | null
+  total_sell_token_amount?: string | null
+}
+
 interface PnlResponse {
   data: {
     attributes: {
+      token_stats?: TokenStats[] | null
       total_realized_pnl_usd: string | number | null
       total_unrealized_pnl_usd: string | number | null
     }
@@ -91,11 +105,22 @@ function parseBalance(balance: BalancesResponse['data']['attributes']['balances'
   return toNumber(balance.balance_raw) / 10 ** (balance.decimals ?? 0)
 }
 
+function findAverageBuy(stats: TokenStats[], holdings: PortfolioHolding[], mint: string) {
+  const token = stats.find(({ address }) => address === mint)
+  const average = toNumber(token?.average_buy_price_usd)
+  if (!token || average <= 0 || STABLECOIN_MINTS.includes(mint)) {
+    return null
+  }
+  const held = holdings.reduce((sum, holding) => sum + (holding.tokenAddress === mint ? holding.balance : 0), 0)
+  const netBought = toNumber(token.total_buy_token_amount) - toNumber(token.total_sell_token_amount)
+  return netBought >= held * MIN_BOUGHT_SHARE ? average : null
+}
+
 export async function fetchPortfolio(address: string): Promise<PortfolioSnapshot> {
   const encoded = encodeURIComponent(address)
   const [balances, pnl] = await Promise.all([
     coingeckoGet<BalancesResponse>(`/onchain/wallets/${encoded}/balances?networks=solana`),
-    coingeckoGet<PnlResponse>(`/onchain/wallets/${encoded}/pnl?networks=solana&per_page=1`),
+    coingeckoGet<PnlResponse>(`/onchain/wallets/${encoded}/pnl?networks=solana&per_page=100&sort=total_buy_usd_desc`),
   ])
 
   const holdings: PortfolioHolding[] = balances.data.attributes.balances
@@ -109,6 +134,7 @@ export async function fetchPortfolio(address: string): Promise<PortfolioSnapshot
     .filter((holding) => holding.valueUsd > 0)
     .sort((a, b) => b.valueUsd - a.valueUsd)
 
+  const tokenStats = pnl.data.attributes.token_stats ?? []
   const totalUsd = toNumber(balances.data.attributes.total_value_usd)
 
   // Value 24h ago = value / (1 + pct/100), so the USD move is value * pct / (100 + pct).
@@ -126,7 +152,10 @@ export async function fetchPortfolio(address: string): Promise<PortfolioSnapshot
     change24hPct: valueYesterday > 0 ? (change24hUsd / valueYesterday) * 100 : null,
     change24hUsd,
     coinCount: holdings.length,
-    holdings: holdings.slice(0, ALLOCATION_HOLDINGS),
+    holdings: holdings.slice(0, MAX_HOLDINGS).map((holding) => ({
+      ...holding,
+      averageBuyUsd: findAverageBuy(tokenStats, holdings, holding.tokenAddress),
+    })),
     realizedPnlUsd: toNumber(pnl.data.attributes.total_realized_pnl_usd),
     totalUsd,
     unrealizedPnlUsd: toNumber(pnl.data.attributes.total_unrealized_pnl_usd),

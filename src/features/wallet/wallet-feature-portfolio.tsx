@@ -10,10 +10,13 @@ import { useWalletPortfolio } from '@/features/portfolio/data-access/use-wallet-
 import { PortfolioHoldingRow, PortfolioOtherRow } from '@/features/portfolio/ui/portfolio-holding-row'
 import { PortfolioValueChart } from '@/features/portfolio/ui/portfolio-value-chart'
 import { formatPct, formatSignedUsd, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { getProfit } from '@/features/portfolio/util/get-profit'
 import { isEmptyPortfolio } from '@/features/portfolio/util/is-empty-portfolio'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
 import { formatError } from '@/features/wallet/util/format-error'
 import { CHANGE_COLORS, COLORS, MUTED_COLORS } from '@/lib/look'
+
+const SHOWN_HOLDINGS = 8
 
 const chartColors = { ...CHANGE_COLORS.wallet, muted: MUTED_COLORS.wallet }
 
@@ -120,7 +123,8 @@ export function WalletFeaturePortfolio({ address }: { address: string }) {
 }
 
 function WalletHoldings({ snapshot }: { snapshot: PortfolioSnapshot }) {
-  const { holdings } = snapshot
+  const holdings = snapshot.holdings.slice(0, SHOWN_HOLDINGS)
+  const hasProfit = holdings.some((holding) => getProfit(holding) !== null)
   const { data: logos } = useTokenLogos(holdings.map((holding) => holding.tokenAddress))
   const otherUsd = snapshot.totalUsd - holdings.reduce((sum, holding) => sum + holding.valueUsd, 0)
   const hasOther = otherUsd >= 0.01 && otherUsd > snapshot.totalUsd * 0.005
@@ -139,6 +143,11 @@ function WalletHoldings({ snapshot }: { snapshot: PortfolioSnapshot }) {
         />
       ))}
       {hasOther ? <PortfolioOtherRow valueUsd={otherUsd} /> : null}
+      {hasProfit ? (
+        <Text className="pt-3 text-sm text-muted-foreground">
+          Up and Down compare with what you paid. Coins you didn’t buy show today’s move.
+        </Text>
+      ) : null}
     </View>
   )
 }

@@ -15,7 +15,7 @@
 - Phase 6 done on the emulator, before Phase 5. **Open: check it on a phone.**
 - Phase 5 done on the emulator: widget + coin screen section. CALYPSO matched GeckoTerminal's trades, minus one bot. **Open: check it on a phone.**
 - Phase 6b done on the emulator. **Open: connect Phantom or Solflare on a phone and see real coins.**
-- Board confirmed for daily trader screens. **Next, me: Phase 6c, not started.**
+- Phase 6c done on the emulator, Worker deployed. **Open on a phone: buy your own amount, then check “You’re up” on that coin.**
 - **Next, you: keystore + signed build (README, "Build a signed APK"), make repo public, release, video, submit.**
 
 ## Rules
@@ -176,7 +176,7 @@ Screens + copy: "The first minute" in `design/widget-brainstorm.html`.
 
 **Done when:** fresh install on emulator: main path, Not now, empty wallet, reject, cancel and offline all work; second launch shows no intro; cold start from a widget tap opens the coin. On a phone: Phantom or Solflare shows real coins.
 
-## Phase 6c: Daily trader (confirmed on the board, not started)
+## Phase 6c: Daily trader (done)
 
 **Why:** Tape shows what's moving, but a trader still leaves to open a coin a friend sent, see its market cap, or check "am I up?".
 
@@ -186,7 +186,7 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 2. **Own amount:** "Other" in the trade sheet. Buy in SOL (USDC for SOL itself), sell in %. Parse text straight to raw units. Existing balance, 0.01 SOL reserve and price impact checks stay.
 3. **Paste or search:** top of the Widgets tab, `src/features/search/`. Address → coin screen. Name, pump.fun or DexScreener link → find the coin. Solana only. Results show market cap, liquidity, short address, so copies stand out.
 4. **Add SOL (optional):** copies your address. Only on the empty wallet screen + when SOL is short. Never a required step.
-5. **Am I up?:** profit + average buy price on the coin, profit per coin in the wallet. `pnl` already returns it per coin; ask for 100 rows, not 1. No buy price (coin was sent, not bought) → show today's move, not $0.
+5. **Am I up?:** profit + average buy price on the coin, profit per coin in the wallet. `pnl` already returns it per coin; ask for 100 rows, not 1. No buy price, or bought less than 95% of what is held → show today's move, not $0.
 
 - **Worker:** allow `/onchain/search/pools`, and `minute` in the `ohlcv` route with 60s cache. Deploy.
 
@@ -232,7 +232,7 @@ Cut in this order: alerts → am I up (6c.5) → Add SOL (6c.4) → onboarding (
 
 ## Unresolved questions
 
-None block 6c.
+None block the release.
 
 1. "See the intro again" in Settings, for the video + judges?
 2. Alerts: in the contest build or after? Needs your Firebase project.

@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import type { ChartRange } from '@/features/portfolio/data-access/portfolio-store'
-
-import { fetchCoin, fetchCoinChart, fetchCoinSafety, resolveMint } from './coingecko-coin'
+import { type CoinChartRange, fetchCoin, fetchCoinChart, fetchCoinSafety, resolveMint } from './coingecko-coin'
 
 const MINUTE_MS = 60 * 1000
 
@@ -33,11 +31,16 @@ export function useCoinSafety(mint: string) {
   })
 }
 
-export function useCoinChart(mint: string, range: ChartRange) {
+export function useCoinChart(
+  mint: string,
+  range: CoinChartRange,
+  { enabled = true, isNew }: { enabled?: boolean; isNew: boolean },
+) {
   return useQuery({
-    queryFn: () => fetchCoinChart(mint, range),
-    queryKey: ['coin-chart', mint, range],
+    enabled,
+    queryFn: () => fetchCoinChart(mint, range, isNew),
+    queryKey: ['coin-chart', mint, range, isNew],
     retry: 1,
-    staleTime: 5 * MINUTE_MS,
+    staleTime: range === '1H' ? MINUTE_MS : 5 * MINUTE_MS,
   })
 }

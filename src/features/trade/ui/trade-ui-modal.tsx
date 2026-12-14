@@ -1,5 +1,5 @@
-import type { PropsWithChildren } from 'react'
-import { Modal, ScrollView, View } from 'react-native'
+import type { PropsWithChildren, ReactNode } from 'react'
+import { KeyboardAvoidingView, Modal, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScopedVariables } from 'uniwind'
 
@@ -28,10 +28,11 @@ const sheetVariables = {
 export function TradeUiModal({
   canClose,
   children,
+  footer,
   onClose,
   title,
   visible,
-}: PropsWithChildren<{ canClose: boolean; onClose: () => void; title: string; visible: boolean }>) {
+}: PropsWithChildren<{ canClose: boolean; footer?: ReactNode; onClose: () => void; title: string; visible: boolean }>) {
   const { bottom } = useSafeAreaInsets()
 
   return (
@@ -48,7 +49,11 @@ export function TradeUiModal({
       visible={visible}
     >
       <ScopedVariables variables={sheetVariables}>
-        <View className="flex-1 justify-end bg-[#000000aa]">
+        <KeyboardAvoidingView
+          behavior="padding"
+          className="flex-1 justify-end bg-[#000000aa]"
+          keyboardVerticalOffset={-bottom}
+        >
           <View
             accessibilityViewIsModal
             className="overflow-hidden rounded-t-[30px] bg-background"
@@ -56,7 +61,8 @@ export function TradeUiModal({
           >
             <ScrollView
               contentContainerClassName="gap-3.5 px-5 pt-5"
-              contentContainerStyle={{ paddingBottom: bottom + 20 }}
+              contentContainerStyle={{ paddingBottom: footer ? 14 : bottom + 20 }}
+              keyboardShouldPersistTaps="handled"
               style={{ flexGrow: 0 }}
             >
               <View className="min-h-11 flex-row items-center justify-between gap-3">
@@ -73,8 +79,13 @@ export function TradeUiModal({
               </View>
               {children}
             </ScrollView>
+            {footer ? (
+              <View className="gap-3.5 px-5" style={{ paddingBottom: bottom + 20 }}>
+                {footer}
+              </View>
+            ) : null}
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </ScopedVariables>
     </Modal>
   )

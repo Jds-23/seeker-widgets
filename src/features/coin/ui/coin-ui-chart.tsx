@@ -6,20 +6,36 @@ import { CartesianChart, Line, useChartPressState } from 'victory-native'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { Text } from '@/components/ui/text'
+import type { CoinChartRange } from '@/features/coin/data-access/coingecko-coin'
 import { useCoinChart } from '@/features/coin/data-access/use-coin'
 import { formatPrice } from '@/features/memes/util/format-meme'
-import { CHART_RANGES, type ChartRange } from '@/features/portfolio/data-access/portfolio-store'
 import { formatPointTime } from '@/features/portfolio/ui/portfolio-value-chart'
 import { formatPct } from '@/features/portfolio/util/format-portfolio'
 import { cn } from '@/lib/utils'
 
 const CHART_HEIGHT = 140
-const RANGES = Object.keys(CHART_RANGES) as ChartRange[]
-const RANGE_LABELS: Record<ChartRange, string> = { '1D': 'Last 24 hours', '7D': 'Last 7 days', '30D': 'Last 30 days' }
+const HOUR_MS = 60 * 60 * 1000
+const RANGES: CoinChartRange[] = ['1H', '1D', '7D', '30D']
+const RANGE_LABELS: Record<CoinChartRange, string> = {
+  '1H': 'Last hour',
+  '1D': 'Last 24 hours',
+  '7D': 'Last 7 days',
+  '30D': 'Last 30 days',
+}
 
-export function CoinUiChart({ ink, isNew, mint }: { ink: string; isNew: boolean; mint: string }) {
-  const [range, setRange] = useState<ChartRange>('1D')
-  const { data: points = [], error, isLoading } = useCoinChart(mint, range)
+function rangesForAge(ageMs: number | null): CoinChartRange[] {
+  if (ageMs === null || ageMs >= 24 * HOUR_MS) {
+    return RANGES
+  }
+  return ageMs < HOUR_MS ? ['1H'] : ['1H', '1D']
+}
+
+export function CoinUiChart({ ageMs, ink, mint }: { ageMs: number | null; ink: string; mint: string }) {
+  const [selected, setSelected] = useState<CoinChartRange>('1D')
+  const ranges = rangesForAge(ageMs)
+  const range = ranges.includes(selected) ? selected : ranges[ranges.length - 1]
+  const isNew = ranges !== RANGES
+  const { data: points = [], error, isLoading } = useCoinChart(mint, range, { isNew })
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const { state } = useChartPressState({ x: 0, y: { v: 0 } })
 
@@ -36,6 +52,15 @@ export function CoinUiChart({ ink, isNew, mint }: { ink: string; isNew: boolean;
   const last = points.at(-1)
   const active = activeIndex === null ? undefined : points[activeIndex]
   const changePct = first && last && first.v > 0 ? (last.v / first.v - 1) * 100 : null
+
+  const isMinutesOld = ranges.length === 1
+  const label = isMinutesOld
+    ? 'Since launch, minute by minute'
+    : range === '1D'
+      ? isNew
+        ? 'Since launch'
+        : RANGE_LABELS[range]
+      : `${RANGE_LABELS[range]} · ${formatPct(changePct)}`
 
   return (
     <View className="gap-2">
@@ -81,19 +106,13 @@ export function CoinUiChart({ ink, isNew, mint }: { ink: string; isNew: boolean;
 
       {points.length >= 2 ? (
         <Text className="text-sm">
-          {active
-            ? `${formatPrice(active.v)} · ${formatPointTime(active.t, range)}`
-            : isNew
-              ? 'Since launch'
-              : range === '1D'
-                ? RANGE_LABELS[range]
-                : `${RANGE_LABELS[range]} · ${formatPct(changePct)}`}
+          {active ? `${formatPrice(active.v)} · ${formatPointTime(active.t, range === '1H' ? '1D' : range)}` : label}
         </Text>
       ) : null}
 
-      {isNew ? null : (
+      {isMinutesOld ? null : (
         <View className="flex-row gap-1">
-          {RANGES.map((item) => (
+          {ranges.map((item) => (
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ selected: item === range }}
@@ -102,7 +121,7 @@ export function CoinUiChart({ ink, isNew, mint }: { ink: string; isNew: boolean;
                 item === range && 'bg-secondary',
               )}
               key={item}
-              onPress={() => setRange(item)}
+              onPress={() => setSelected(item)}
             >
               <Text className="font-strong text-sm">{item}</Text>
             </Pressable>

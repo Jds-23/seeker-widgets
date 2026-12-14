@@ -1,6 +1,7 @@
 import { isAddress } from '@solana/kit'
 
 import {
+  type BackfillQuery,
   fetchTokenCloses,
   type ValuePoint,
   WRAPPED_SOL_MINT,
@@ -8,6 +9,11 @@ import {
 import { CHART_RANGES, type ChartRange } from '@/features/portfolio/data-access/portfolio-store'
 import { coingeckoGet } from '@/lib/coingecko'
 
+export type CoinChartRange = '1H' | ChartRange
+
+const HANDLE_PATTERN = /^[A-Za-z0-9_]{1,32}$/
+const HOUR_CHART: BackfillQuery = { aggregate: 1, limit: 61, resolution: 'minute' }
+const NEW_COIN_DAY_CHART: BackfillQuery = { aggregate: 5, limit: 289, resolution: 'minute' }
 const SOL_CHART_DAYS: Record<ChartRange, number> = { '1D': 1, '7D': 7, '30D': 30 }
 
 export interface Coin {
@@ -16,6 +22,7 @@ export interface Coin {
   graduationPct: number | null
   liquidityUsd: number | null
   logoUrl: string | null
+  marketCapUsd: number | null
   mint: string
   poolCreatedAt: number | null
   priceUsd: number | null
@@ -23,9 +30,16 @@ export interface Coin {
   volume24hUsd: number | null
 }
 
+export interface CoinLink {
+  label: 'Telegram' | 'Website' | 'X'
+  url: string
+}
+
 export interface CoinSafety {
   canFreeze: boolean | null
   canMint: boolean | null
+  holderCount: number | null
+  links: CoinLink[]
   score: number | null
   top10Pct: number | null
 }
@@ -35,8 +49,10 @@ interface TokenResponse {
     attributes: {
       address: string
       decimals: number | null
+      fdv_usd?: string | null
       image_url: string | null
       launchpad_details?: { completed: boolean; graduation_percentage: number | null } | null
+      market_cap_usd?: string | null
       price_usd: string | null
       symbol: string
       total_reserve_in_usd: string | null
@@ -54,8 +70,11 @@ interface InfoResponse {
     attributes: {
       freeze_authority: string | null
       gt_score: number | null
-      holders: { distribution_percentage: { top_10: string | null } | null } | null
+      holders: { count?: number | null; distribution_percentage: { top_10: string | null } | null } | null
       mint_authority: string | null
+      telegram_handle?: string | null
+      twitter_handle?: string | null
+      websites?: (string | null)[] | null
     }
   }
 }
@@ -72,6 +91,19 @@ function hasAuthority(value: string | null | undefined) {
   return value !== 'no'
 }
 
+function toWebsiteUrl(value: string | null) {
+  try {
+    const { href, password, protocol, username } = new URL(value ?? '')
+    return protocol === 'https:' && !username && !password ? href : null
+  } catch {
+    return null
+  }
+}
+
+function toHandleUrl(host: string, handle: string | null | undefined) {
+  return handle && HANDLE_PATTERN.test(handle) ? `https://${host}/${handle}` : null
+}
+
 export async function resolveMint(mintOrId: string): Promise<string | null> {
   if (isAddress(mintOrId)) {
     return mintOrId
@@ -83,6 +115,16 @@ export async function resolveMint(mintOrId: string): Promise<string | null> {
     `/coins/${encodeURIComponent(mintOrId)}`,
   )
   return platforms?.solana || null
+}
+
+export function getMarketCapUsd(
+  mint: string,
+  token: { fdv_usd?: string | null; market_cap_usd?: string | null } | undefined,
+) {
+  if (mint === WRAPPED_SOL_MINT) {
+    return null
+  }
+  return toNullableNumber(token?.market_cap_usd) || toNullableNumber(token?.fdv_usd) || null
 }
 
 export async function fetchCoin(mint: string): Promise<Coin | null> {
@@ -102,6 +144,7 @@ export async function fetchCoin(mint: string): Promise<Coin | null> {
     graduationPct: launchpad?.completed ? 100 : toNullableNumber(launchpad?.graduation_percentage),
     liquidityUsd: toNullableNumber(attributes.total_reserve_in_usd),
     logoUrl: attributes.image_url?.startsWith('https://') ? attributes.image_url : null,
+    marketCapUsd: getMarketCapUsd(mint, attributes),
     mint,
     poolCreatedAt: pool?.pool_created_at ? Date.parse(pool.pool_created_at) : null,
     priceUsd: toNullableNumber(attributes.price_usd),
@@ -112,22 +155,31 @@ export async function fetchCoin(mint: string): Promise<Coin | null> {
 
 export async function fetchCoinSafety(mint: string): Promise<CoinSafety> {
   const { data } = await coingeckoGet<InfoResponse>(`/onchain/networks/solana/tokens/${mint}/info`)
-  const { freeze_authority, gt_score, holders, mint_authority } = data.attributes
+  const { freeze_authority, gt_score, holders, mint_authority, telegram_handle, twitter_handle, websites } =
+    data.attributes
+  const links: { label: CoinLink['label']; url: string | null | undefined }[] = [
+    { label: 'X', url: toHandleUrl('x.com', twitter_handle) },
+    { label: 'Telegram', url: toHandleUrl('t.me', telegram_handle) },
+    { label: 'Website', url: websites?.map(toWebsiteUrl).find((url) => url !== null) },
+  ]
   return {
     canFreeze: hasAuthority(freeze_authority),
     canMint: hasAuthority(mint_authority),
+    holderCount: toNullableNumber(holders?.count),
+    links: links.flatMap(({ label, url }) => (url ? [{ label, url }] : [])),
     score: toNullableNumber(gt_score),
     top10Pct: toNullableNumber(holders?.distribution_percentage?.top_10),
   }
 }
 
-export async function fetchCoinChart(mint: string, range: ChartRange): Promise<ValuePoint[]> {
-  if (mint === WRAPPED_SOL_MINT) {
+export async function fetchCoinChart(mint: string, range: CoinChartRange, isNew: boolean): Promise<ValuePoint[]> {
+  if (mint === WRAPPED_SOL_MINT && range !== '1H') {
     const { prices } = await coingeckoGet<{ prices: [number, number][] }>(
       `/coins/solana/market_chart?vs_currency=usd&days=${SOL_CHART_DAYS[range]}`,
     )
     return prices.map(([t, v]) => ({ t, v }))
   }
-  const closes = await fetchTokenCloses(mint, CHART_RANGES[range])
+  const query = range === '1H' ? HOUR_CHART : isNew && range === '1D' ? NEW_COIN_DAY_CHART : CHART_RANGES[range]
+  const closes = await fetchTokenCloses(mint, query)
   return closes.map(([t, v]) => ({ t, v }))
 }

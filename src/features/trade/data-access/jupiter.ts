@@ -91,7 +91,10 @@ export async function fetchOrder({ amount, inputMint, outputMint, taker }: Order
   const isUsable =
     parseRawAmount(order.inAmount) !== null &&
     parseRawAmount(order.outAmount) !== null &&
-    (!order.transaction || (order.requestId && parseRawAmount(order.otherAmountThreshold) !== null))
+    (!order.transaction ||
+      (order.requestId &&
+        parseRawAmount(order.inAmount) === amount &&
+        parseRawAmount(order.otherAmountThreshold) !== null))
   if (!isUsable) {
     throw new JupiterError(502)
   }

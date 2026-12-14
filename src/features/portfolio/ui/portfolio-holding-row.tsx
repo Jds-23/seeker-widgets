@@ -4,12 +4,27 @@ import { Image, Pressable, View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
 import type { PortfolioHolding } from '@/features/portfolio/data-access/coingecko-portfolio'
-import { formatPct, formatQuantity, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { formatChangeToday, formatQuantity, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { getProfit } from '@/features/portfolio/util/get-profit'
 import { CHANGE_COLORS } from '@/lib/look'
 import { cn } from '@/lib/utils'
 
+function getMove(holding: PortfolioHolding) {
+  const profit = getProfit(holding)
+  if (profit) {
+    return { direction: profit.direction, text: profit.text.replace(/^./, (letter) => letter.toUpperCase()) }
+  }
+  const { change24hPct } = holding
+  if (change24hPct === null) {
+    return { direction: 'even', text: '—' } as const
+  }
+  const direction = Math.abs(change24hPct) < 0.05 ? 'even' : change24hPct > 0 ? 'up' : 'down'
+  return { direction, text: formatChangeToday(change24hPct) } as const
+}
+
 export function PortfolioHoldingRow({ holding, logoUrl }: { holding: PortfolioHolding; logoUrl?: string }) {
-  const { balance, change24hPct, symbol, tokenAddress, valueUsd } = holding
+  const { balance, symbol, tokenAddress, valueUsd } = holding
+  const { direction, text } = getMove(holding)
 
   return (
     <Link asChild href={{ params: { mint: tokenAddress }, pathname: '/coin/[mint]' }}>
@@ -30,9 +45,9 @@ export function PortfolioHoldingRow({ holding, logoUrl }: { holding: PortfolioHo
           <Text className="font-strong">{formatUsd(valueUsd)}</Text>
           <Text
             className="text-[13px]"
-            style={change24hPct ? { color: CHANGE_COLORS.wallet[change24hPct > 0 ? 'up' : 'down'] } : undefined}
+            style={direction === 'even' ? undefined : { color: CHANGE_COLORS.wallet[direction] }}
           >
-            {formatPct(change24hPct)}
+            {text}
           </Text>
         </View>
       </Pressable>

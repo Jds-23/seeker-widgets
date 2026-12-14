@@ -19,6 +19,8 @@ x86_64)
 - **Big Wallets widget:** coins that big wallets bought in the last hour. Bigger bubble, bigger buy; nearer the top, more
   recent.
 - **Coin Stack widget:** what a wallet is worth, its 24h move and its top five coins.
+- **Paste or search:** a coin's address, a pump.fun or DexScreener link, or a name opens the coin.
+- **Am I up?:** profit and average buy price on coins you bought, in the wallet and on the coin.
 - **Coin screen:** price, chart, liquidity, and whether anyone can still mint or freeze the coin. A missing check reads
   "Not checked", never "safe". It also
   shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
@@ -27,8 +29,8 @@ x86_64)
 ## Try it
 
 1. Install the APK. Android may ask you to allow installs from your browser.
-2. Open Tape and add a widget from the **Widgets** tab.
-3. Connect a wallet in the **Wallet** tab. Signing in costs no SOL, and that wallet fills the Coin Stack widget.
+2. Open Tape. The intro connects a wallet and adds your first widget. You can skip both.
+3. Connect later in the **Wallet** tab. Signing in costs no SOL, and that wallet fills the Coin Stack widget.
 4. Tap any coin on a widget to open it.
 
 Trades use real SOL on Solana mainnet. New coins are very risky, and nothing in Tape is financial advice.
@@ -38,19 +40,20 @@ Trades use real SOL on Solana mainnet. New coins are very risky, and nothing in 
 All market data comes from the CoinGecko API. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the
 API key never ships in the app.
 
-| Endpoint                                                      | Used for                                                    |
-| ------------------------------------------------------------- | ----------------------------------------------------------- |
-| `/news`                                                       | Headlines on Front Page                                     |
-| `/coins/solana/market_chart`                                  | SOL price around each story, and the SOL chart              |
-| `/coins/markets`                                              | Winners: biggest gains among Solana meme coins              |
-| `/coins/{id}`                                                 | Finding a winner's mint address                             |
-| `/onchain/pools/megafilter`                                   | Trending coins and new launches                             |
-| `/onchain/networks/solana/tokens/multi/{addresses}`           | Price, liquidity, logo and graduation progress              |
-| `/onchain/networks/solana/tokens/{address}/info`              | Mint and freeze authority, top 10 holders, trust score      |
-| `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | Coin and portfolio charts                                   |
-| `/onchain/networks/solana/tokens/{address}/trades`            | Big buys and sells in the last hour                         |
-| `/onchain/wallets/{address}/balances`                         | Wallet value and holdings                                   |
-| `/onchain/wallets/{address}/pnl`                              | Wallet profit and loss, a top buyer's profit, spotting bots |
+| Endpoint                                                      | Used for                                                        |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| `/news`                                                       | Headlines on Front Page                                         |
+| `/coins/solana/market_chart`                                  | SOL price around each story, and the SOL chart                  |
+| `/coins/markets`                                              | Winners: biggest gains among Solana meme coins                  |
+| `/coins/{id}`                                                 | Finding a winner's mint address                                 |
+| `/onchain/pools/megafilter`                                   | Trending coins and new launches                                 |
+| `/onchain/networks/solana/tokens/multi/{addresses}`           | Price, liquidity, logo and graduation progress                  |
+| `/onchain/networks/solana/tokens/{address}/info`              | Mint and freeze authority, top 10 holders, trust score          |
+| `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | Coin and portfolio charts                                       |
+| `/onchain/networks/solana/tokens/{address}/trades`            | Big buys and sells in the last hour                             |
+| `/onchain/wallets/{address}/balances`                         | Wallet value and holdings                                       |
+| `/onchain/wallets/{address}/pnl`                              | Profit per coin and wallet, a top buyer's profit, spotting bots |
+| `/onchain/search/pools`                                       | Finding a coin by name, link or pool address                    |
 
 The Worker allows only the paths the app needs, caches answers briefly, and limits requests per IP.
 

@@ -3,10 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useIsFocused, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, View } from 'react-native'
+import { ActivityIndicator, Keyboard, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-portfolio'
 import { getWatchedAddress } from '@/features/portfolio/data-access/portfolio-store'
 import { JupiterError, type JupiterOrder } from '@/features/trade/data-access/jupiter'
 import {
@@ -18,28 +19,43 @@ import {
   useOrder,
   useRefreshAfterSwap,
 } from '@/features/trade/data-access/use-trade'
+import { TradeUiAmountField } from '@/features/trade/ui/trade-ui-amount-field'
 import { TradeUiModal } from '@/features/trade/ui/trade-ui-modal'
-import { TradeUiChoices, TradeUiQuote } from '@/features/trade/ui/trade-ui-quote'
+import { TradeUiChoices, TradeUiPriceWarning, TradeUiQuote } from '@/features/trade/ui/trade-ui-quote'
 import { executeSwap } from '@/features/trade/util/execute-swap'
 import {
   describeOrderError,
   describeShortage,
   describeUnsignableOrder,
   formatAmount,
+  formatExactAmount,
+  isShortOfSol,
 } from '@/features/trade/util/format-trade'
+import { parseTypedAmount } from '@/features/trade/util/parse-amount'
 import { getSpendable, getTradePlan, type TradeAsset, type TradeSide } from '@/features/trade/util/trade-plan'
+import { useDebouncedValue } from '@/features/trade/util/use-debounced-value'
+import { WalletUiAddSol } from '@/features/wallet/ui/wallet-ui-add-sol'
 import { COLORS } from '@/lib/look'
 import { showToast } from '@/lib/toast'
 
 type Stage =
-  | { name: 'checking' }
+  | { name: 'checking'; order: JupiterOrder }
   | { name: 'done'; summary: string; title: string }
   | { message?: string; name: 'form' }
   | { name: 'sending'; order: JupiterOrder }
   | { name: 'signing'; order: JupiterOrder }
   | { name: 'unclear' }
 
+const TYPING_DELAY_MS = 400
 const UNCLEAR_TITLE = 'Check your wallet activity'
+
+function getPresetAmount(value: bigint, side: TradeSide, spendable: bigint | null) {
+  return side === 'buy' ? value : spendable === null ? null : (spendable * value) / 100n
+}
+
+function isTooOld(updatedAt: number) {
+  return Date.now() - updatedAt > QUOTE_MAX_AGE_MS
+}
 
 export function TradeSheet({
   address,
@@ -58,7 +74,11 @@ export function TradeSheet({
   const router = useRouter()
   const refreshAfterSwap = useRefreshAfterSwap(address)
   const [choice, setChoice] = useState(1)
+  const [isAddingSol, setIsAddingSol] = useState(false)
+  const [shouldFocus, setShouldFocus] = useState(true)
   const [stage, setStage] = useState<Stage>({ name: 'form' })
+  const [text, setText] = useState('')
+  const settledText = useDebouncedValue(text, TYPING_DELAY_MS)
   const isBusy = useRef(false)
   const isMounted = useRef(false)
 
@@ -73,14 +93,18 @@ export function TradeSheet({
   const balance = useBalance(address, payAsset.mint)
   const pay = { ...payAsset, decimals: balance.data?.decimals ?? payAsset.decimals }
   const spendable = balance.data ? getSpendable(pay.mint, balance.data.amount) : null
-  const { value } = choices[choice]
-  const amount = side === 'buy' ? value : spendable === null ? null : (spendable * value) / 100n
+  const isOther = choice === choices.length
+  const typed = isOther ? parseTypedAmount(text, { decimals: payAsset.decimals, side, spendable }) : null
+  const amount = typed ? typed.amount : getPresetAmount(choices[choice].value, side, spendable)
+  const isShort = amount !== null && spendable !== null && (amount === 0n || amount > spendable)
 
   const request = { amount: amount ?? 0n, inputMint: pay.mint, outputMint: get.mint, taker: address }
-  const orderQuery = useOrder(request, { isIdle: isFocused && stage.name === 'form' })
-  const order = orderQuery.isError ? null : (orderQuery.data ?? null)
+  const orderQuery = useOrder(request, {
+    isIdle: isFocused && stage.name === 'form' && !isAddingSol,
+    isReady: !isOther || (text === settledText && spendable !== null && !isShort),
+  })
+  const order = stage.name === 'checking' ? stage.order : orderQuery.isError ? null : (orderQuery.data ?? null)
 
-  const isShort = amount !== null && spendable !== null && (amount === 0n || amount > spendable)
   const canReview =
     stage.name === 'form' &&
     amount !== null &&
@@ -91,22 +115,31 @@ export function TradeSheet({
 
   const problem = balance.isError
     ? 'Could not load your balance. Check your internet and try again.'
-    : isShort
-      ? describeShortage(pay)
-      : orderQuery.isError
-        ? describeOrderError(orderQuery.error)
-        : order && !order.transaction
-          ? describeUnsignableOrder(order, pay)
-          : null
+    : typed?.problem
+      ? typed.problem
+      : isShort
+        ? describeShortage(pay)
+        : orderQuery.isError
+          ? describeOrderError(orderQuery.error)
+          : order && !order.transaction
+            ? describeUnsignableOrder(order, pay)
+            : null
+  const isSolShort =
+    (side === 'buy' && isShort && pay.mint === WRAPPED_SOL_MINT) || (order !== null && isShortOfSol(order, pay))
   const isUntradable = orderQuery.error instanceof JupiterError && orderQuery.error.status === 400
   const canRetry = balance.isError || (orderQuery.isError && !isUntradable && !isShort)
   const status =
-    problem ?? (stage.name === 'checking' || balance.isFetching || !order ? 'Getting the latest price…' : null)
+    problem ??
+    (typed?.isEmpty
+      ? 'Type an amount.'
+      : stage.name === 'checking' || balance.isFetching || !order
+        ? 'Getting the latest price…'
+        : null)
 
   async function runTrade(shown: JupiterOrder): Promise<Stage | null> {
     let next = shown
-    if (Date.now() - orderQuery.dataUpdatedAt > QUOTE_MAX_AGE_MS) {
-      setStage({ name: 'checking' })
+    if (isTooOld(orderQuery.dataUpdatedAt)) {
+      setStage({ name: 'checking', order: shown })
       try {
         next = await queryClient.fetchQuery({ ...orderOptions(request), staleTime: 0 })
       } catch {
@@ -160,6 +193,8 @@ export function TradeSheet({
       return
     }
     isBusy.current = true
+    Keyboard.dismiss()
+    setShouldFocus(false)
     const next = await runTrade(order)
     isBusy.current = false
     if (!next) {
@@ -177,8 +212,34 @@ export function TradeSheet({
   }
 
   function handleChoice(index: number) {
+    if (isBusy.current) {
+      return
+    }
     setChoice(index)
+    setShouldFocus(true)
     setStage({ name: 'form' })
+  }
+
+  function handleText(value: string) {
+    if (isBusy.current) {
+      return
+    }
+    setText(value)
+    setStage({ name: 'form' })
+  }
+
+  function handleAddSol() {
+    Keyboard.dismiss()
+    setShouldFocus(false)
+    setIsAddingSol(true)
+  }
+
+  function handleSolAdded() {
+    setIsAddingSol(false)
+    void balance.refetch()
+    if (order) {
+      void orderQuery.refetch()
+    }
   }
 
   function handleRetry() {
@@ -204,36 +265,65 @@ export function TradeSheet({
     signing: 'Approve it in your wallet',
     unclear: UNCLEAR_TITLE,
   }
+  const isForm = stage.name === 'form' || stage.name === 'checking'
   const isLocked = stage.name === 'signing' || stage.name === 'sending'
+
+  if (isAddingSol) {
+    return <WalletUiAddSol address={address} onClose={handleSolAdded} />
+  }
 
   return (
     <TradeUiModal
       canClose={!isLocked}
+      footer={
+        isForm ? (
+          <>
+            {order ? <TradeUiPriceWarning order={order} /> : null}
+            <View accessibilityLiveRegion="polite" className="gap-1">
+              {stage.name === 'form' && stage.message ? <Text className="font-strong">{stage.message}</Text> : null}
+              {status ? <Text className={problem ? 'font-strong' : undefined}>{status}</Text> : null}
+            </View>
+            {canRetry ? (
+              <Button disabled={balance.isFetching || orderQuery.isFetching} onPress={handleRetry} variant="outline">
+                <Text>Try again</Text>
+              </Button>
+            ) : null}
+            <View className="flex-row gap-2.5">
+              {isSolShort && stage.name === 'form' ? (
+                <Button className="flex-1 px-2" onPress={handleAddSol} variant="outline">
+                  <Text>Add SOL</Text>
+                </Button>
+              ) : null}
+              <Button className="flex-1 px-2" disabled={!canReview} onPress={() => void handleReview()}>
+                <Text>Review in wallet</Text>
+              </Button>
+            </View>
+          </>
+        ) : null
+      }
       onClose={onClose}
       title={titles[stage.name]}
       visible={isFocused || stage.name !== 'form'}
     >
-      {stage.name === 'form' || stage.name === 'checking' ? (
+      {isForm ? (
         <>
           <TradeUiChoices
-            choices={choices}
+            choices={[...choices, { label: 'Other' }]}
             disabled={stage.name === 'checking'}
             onSelect={handleChoice}
             selected={choice}
           />
-          <TradeUiQuote amount={amount} balance={balance.data?.amount ?? null} get={get} order={order} pay={pay} />
-          <View accessibilityLiveRegion="polite" className="gap-1">
-            {stage.name === 'form' && stage.message ? <Text className="font-strong">{stage.message}</Text> : null}
-            {status ? <Text className={problem ? 'font-strong' : undefined}>{status}</Text> : null}
-          </View>
-          {canRetry ? (
-            <Button disabled={balance.isFetching || orderQuery.isFetching} onPress={handleRetry} variant="outline">
-              <Text>Try again</Text>
-            </Button>
+          {isOther ? (
+            <TradeUiAmountField
+              autoFocus={shouldFocus}
+              disabled={stage.name === 'checking'}
+              onChange={handleText}
+              side={side}
+              symbol={pay.symbol}
+              value={text}
+            />
           ) : null}
-          <Button disabled={!canReview} onPress={() => void handleReview()}>
-            <Text>Review in wallet</Text>
-          </Button>
+          <TradeUiQuote amount={amount} balance={balance.data?.amount ?? null} get={get} order={order} pay={pay} />
         </>
       ) : null}
 
@@ -242,7 +332,7 @@ export function TradeSheet({
           <Text accessibilityLiveRegion="polite">
             {stage.name === 'sending'
               ? 'Waiting for Solana to confirm.'
-              : `You pay ${formatAmount(BigInt(stage.order.inAmount), pay)} and get at least ${formatAmount(BigInt(stage.order.otherAmountThreshold), get)}.`}
+              : `You pay ${formatExactAmount(BigInt(stage.order.inAmount), pay)} and get at least ${formatAmount(BigInt(stage.order.otherAmountThreshold), get)}.`}
           </Text>
           <ActivityIndicator className="py-4" color={COLORS.sheet.ink} />
         </>

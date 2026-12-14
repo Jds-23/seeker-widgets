@@ -6,12 +6,13 @@ import { Text } from '@/components/ui/text'
 import type { Coin } from '@/features/coin/data-access/coingecko-coin'
 import { useCoinChart, useCoinSafety } from '@/features/coin/data-access/use-coin'
 import { CoinUiChart } from '@/features/coin/ui/coin-ui-chart'
+import { CoinUiHolding } from '@/features/coin/ui/coin-ui-holding'
+import { CoinUiLinks } from '@/features/coin/ui/coin-ui-links'
 import { CoinRow } from '@/features/coin/ui/coin-ui-row'
 import { formatAgeLong, formatCompactUsd, formatPrice, isYoungCoin } from '@/features/memes/util/format-meme'
 import { type ValuePoint, WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-portfolio'
-import { useCachedSnapshot } from '@/features/portfolio/data-access/portfolio-store'
 import { TokenLogo } from '@/features/portfolio/ui/portfolio-holding-row'
-import { formatPct, formatQuantity, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { formatPct } from '@/features/portfolio/util/format-portfolio'
 import { WhaleUiBigTrades } from '@/features/whales/ui/whale-ui-big-trades'
 import { COINGECKO_API_URI } from '@/lib/widget-parts'
 
@@ -27,13 +28,16 @@ function chartChange24h(points: ValuePoint[] = []) {
 }
 
 export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now: number }) {
-  const { graduationPct, liquidityUsd, logoUrl, mint, poolCreatedAt, priceUsd, symbol, volume24hUsd } = coin
-  const { data: dayPoints } = useCoinChart(mint, '1D')
-  const change24hPct = coin.change24hPct ?? chartChange24h(dayPoints)
-  const holding = useHolding(mint)
+  const { graduationPct, liquidityUsd, logoUrl, marketCapUsd, mint, poolCreatedAt, priceUsd, symbol, volume24hUsd } =
+    coin
+  const { account } = useMobileWallet()
   const isSol = mint === WRAPPED_SOL_MINT
-  const isNew = poolCreatedAt !== null && now - poolCreatedAt < 24 * HOUR_MS
   const isYoung = isYoungCoin(graduationPct, poolCreatedAt, now)
+  const { data: dayPoints } = useCoinChart(mint, '1D', {
+    enabled: !isYoung && coin.change24hPct === null,
+    isNew: false,
+  })
+  const change24hPct = coin.change24hPct ?? chartChange24h(dayPoints)
   const price = priceUsd === null ? '—' : formatPrice(priceUsd)
 
   return (
@@ -49,6 +53,9 @@ export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now
             {isYoung ? symbol : formatPct(change24hPct)}
           </Text>
           <Text className="font-strong">{isYoung ? price : `${symbol} ${price}`}</Text>
+          {marketCapUsd === null ? null : (
+            <Text className="font-strong">{formatCompactUsd(marketCapUsd)} market cap</Text>
+          )}
         </View>
         <TokenLogo
           className="size-23 border-4"
@@ -59,19 +66,21 @@ export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now
         />
       </View>
 
-      <CoinUiChart ink={ink} isNew={isNew} mint={mint} />
+      <CoinUiChart ageMs={isSol || poolCreatedAt === null ? null : now - poolCreatedAt} ink={ink} mint={mint} />
 
       {graduationPct !== null && isYoung ? <CoinGraduation graduationPct={graduationPct} /> : null}
 
+      {account ? <CoinUiHolding address={account.address} mint={mint} /> : null}
+
       {isSol || liquidityUsd === null ? null : <WhaleUiBigTrades liquidityUsd={liquidityUsd} mint={mint} />}
 
+      {isSol ? null : <CoinUiLinks mint={mint} />}
+
       <View>
-        {holding ? (
-          <CoinRow label="You hold" value={`${formatQuantity(holding.balance)} · ${formatUsd(holding.valueUsd)}`} />
-        ) : null}
         {poolCreatedAt === null ? null : (
           <CoinRow label={isYoung ? 'Age' : 'Main pool age'} value={formatAgeLong(poolCreatedAt, now)} />
         )}
+        {isSol ? null : <CoinHolders mint={mint} />}
         <CoinRow label="24h volume" value={volume24hUsd === null ? 'Unknown' : formatCompactUsd(volume24hUsd)} />
         {isSol ? null : (
           <CoinRow label="Liquidity" value={liquidityUsd === null ? 'Unknown' : formatCompactUsd(liquidityUsd)} />
@@ -94,19 +103,13 @@ export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now
   )
 }
 
-function useHolding(mint: string) {
-  const { account } = useMobileWallet()
-  const snapshot = useCachedSnapshot()
-  if (!account || snapshot?.address !== account.address) {
-    return null
-  }
-  const matches = snapshot.holdings.filter((holding) => holding.tokenAddress === mint)
-  return matches.length === 0
-    ? null
-    : {
-        balance: matches.reduce((sum, { balance }) => sum + balance, 0),
-        valueUsd: matches.reduce((sum, { valueUsd }) => sum + valueUsd, 0),
-      }
+function CoinHolders({ mint }: { mint: string }) {
+  const { data, isLoading } = useCoinSafety(mint)
+  const unknown = isLoading ? 'Checking…' : 'Unknown'
+
+  return (
+    <CoinRow label="Holders" value={data?.holderCount == null ? unknown : data.holderCount.toLocaleString('en-US')} />
+  )
 }
 
 function CoinGraduation({ graduationPct }: { graduationPct: number }) {
