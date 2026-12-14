@@ -6,6 +6,8 @@ wallet. Tap a coin to check it, then buy or sell it with your own wallet.
 **[Download the Android APK](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk)** (arm64 and
 x86_64)
 
+Website: [gettape.fun](https://gettape.fun)
+
 | Front Page widget                                                                                | Launch Board widget                                                                         | Coin screen                                                                   |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | ![Front Page widget with a Solana headline and SOL price chart](docs/screenshots/front-page.png) | ![Launch Board widget with new coins and their progress](docs/screenshots/launch-board.png) | ![Coin screen with price, chart and safety checks](docs/screenshots/coin.png) |

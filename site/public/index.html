@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tape: a trading desk on your Seeker home screen</title>
+    <meta
+      name="description"
+      content="Android home screen widgets for Solana news, new coins, trending memes and your wallet. Tap a coin to check it, then buy or sell it with your own wallet."
+    />
+    <link rel="canonical" href="https://gettape.fun/" />
+    <meta name="theme-color" content="#ffd400" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/img/favicon.png" />
+    <link rel="apple-touch-icon" href="/img/icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tape" />
+    <meta property="og:url" content="https://gettape.fun/" />
+    <meta property="og:title" content="Tape: a trading desk on your Seeker home screen" />
+    <meta
+      property="og:description"
+      content="Android home screen widgets for Solana news, new coins, trending memes and your wallet."
+    />
+    <meta property="og:image" content="https://gettape.fun/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tape. A trading desk on your Seeker home screen." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tape: a trading desk on your Seeker home screen" />
+    <meta
+      name="twitter:description"
+      content="Android home screen widgets for Solana news, new coins, trending memes and your wallet."
+    />
+    <meta name="twitter:image" content="https://gettape.fun/img/og.png" />
+    <meta name="twitter:image:alt" content="Tape. A trading desk on your Seeker home screen." />
+    <link rel="preload" href="/fonts/Anybody-Black.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Figtree-SemiBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="band launch top">
+      <div class="wrap">
+        <p class="brand">
+          <svg class="mark" viewBox="-84 -70 168 146" fill="currentColor" aria-hidden="true">
+            <path
+              d="M-84 -70H84V-8H32V76L16 54L0 76L-16 54L-32 76V-8H-84ZM-67 -39A13 13 0 1 0 -41 -39A13 13 0 1 0 -67 -39ZM-13 -39A13 13 0 1 0 13 -39A13 13 0 1 0 -13 -39ZM41 -39A13 13 0 1 0 67 -39A13 13 0 1 0 41 -39Z"
+            />
+          </svg>
+          Tape
+        </p>
+        <div class="hero">
+          <div class="hero-text">
+            <h1>A trading desk on your Seeker home screen.</h1>
+            <p class="lead">
+              See Solana news, new coins, trending memes and your wallet in Android widgets, then tap a coin to check it
+              and trade it.
+            </p>
+            <p class="get">
+              <span class="pill">APK coming soon</span>
+              <span>For Android, arm64 and x86_64</span>
+            </p>
+          </div>
+          <div class="phone home">
+            <div class="screen">
+              <div class="status" aria-hidden="true"><span>9:30</span><i></i></div>
+              <img
+                src="/img/portfolio.png"
+                width="600"
+                height="373"
+                alt="Coin Stack widget: a wallet worth $5,573, up 1.5% today, with five coin logos"
+              />
+              <img
+                src="/img/big-wallets.png"
+                width="600"
+                height="573"
+                alt="Big Wallets widget: bubbles for CALYPSO at $19.9K, MONKEY at $2.0K and a third coin at $1.7K"
+              />
+              <div class="dock" aria-hidden="true">
+                <i></i>
+                <i></i>
+                <img src="/img/icon.png" width="1024" height="1024" alt="" />
+                <i></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="band paper" aria-labelledby="widgets">
+        <div class="wrap">
+          <h2 id="widgets">Six widgets. Pick the ones you want.</h2>
+          <ul class="widgets">
+            <li class="large">
+              <img
+                class="outlined"
+                src="/img/front-page.png"
+                width="600"
+                height="573"
+                loading="lazy"
+                alt="Front Page widget: a Solana headline above a SOL price chart that marks when the story broke"
+              />
+              <div>
+                <h3>Front Page</h3>
+                <p>The top Solana story, and what SOL did after it.</p>
+              </div>
+            </li>
+            <li class="large">
+              <img
+                src="/img/launch-board.png"
+                width="600"
+                height="573"
+                loading="lazy"
+                alt="Launch Board widget: seven new coins with their age, value and progress, four of them graduated"
+              />
+              <div>
+                <h3>Launch Board</h3>
+                <p>Brand new coins, and how close each is to graduating.</p>
+              </div>
+            </li>
+            <li class="small">
+              <img
+                src="/img/trending.png"
+                width="600"
+                height="573"
+                loading="lazy"
+                alt="Trending widget: four coloured tiles for Punch, PENGUIN, AgenC and CALYPSO with their 24 hour moves"
+              />
+              <div>
+                <h3>Trending</h3>
+                <p>The four hottest Solana memes and their 24h move.</p>
+              </div>
+            </li>
+            <li class="small">
+              <img
+                src="/img/winners.png"
+                width="600"
+                height="573"
+                loading="lazy"
+                alt="Winners widget: a podium with PENGUIN first at 87.7%, RIZZMAS at 64.2% and OPCAT at 59.6%"
+              />
+              <div>
+                <h3>Winners</h3>
+                <p>The day's three biggest gains, on a podium.</p>
+              </div>
+            </li>
+            <li class="small">
+              <img
+                src="/img/big-wallets.png"
+                width="600"
+                height="573"
+                loading="lazy"
+                alt="Big Wallets widget: three coin bubbles of different sizes with the amount and time of each buy"
+              />
+              <div>
+                <h3>Big Wallets</h3>
+                <p>Coins that big wallets bought in the last hour. Bigger bubble, bigger buy.</p>
+              </div>
+            </li>
+            <li class="wide">
+              <img
+                src="/img/portfolio.png"
+                width="600"
+                height="373"
+                loading="lazy"
+                alt="Coin Stack widget: a wallet total of $5,573 above a row of five overlapping coin logos"
+              />
+              <div>
+                <h3>Coin Stack</h3>
+                <p>What a wallet is worth, its 24h move and its top five coins.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band trade" aria-labelledby="trade">
+        <div class="wrap">
+          <h2 id="trade">Check it. Buy it. Sell it.</h2>
+          <ol class="steps">
+            <li>
+              <div>
+                <h3>Check</h3>
+                <p>
+                  See the price, chart, liquidity, and whether anyone can still mint or freeze the coin. A missing check
+                  reads "Not checked", never "safe".
+                </p>
+              </div>
+              <div class="phone">
+                <div class="screen">
+                  <img
+                    src="/img/check.jpg"
+                    width="720"
+                    height="1600"
+                    loading="lazy"
+                    alt="Coin screen safety check: more can be minted, no; can freeze your coins, no; top 10 wallets hold, not checked"
+                  />
+                </div>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Buy</h3>
+                <p>Get a live quote with the least you'll get, the price impact and the fee, before you sign.</p>
+              </div>
+              <div class="phone">
+                <div class="screen">
+                  <img
+                    src="/img/buy.jpg"
+                    width="720"
+                    height="1600"
+                    loading="lazy"
+                    alt="Buy sheet for Pnut: pay 0.003 SOL, get at least 7.53605 Pnut, price impact 0.07%, with fees listed"
+                  />
+                </div>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3>Sell</h3>
+                <p>Sell some or all of a coin. You sign in your own wallet.</p>
+              </div>
+              <div class="phone">
+                <div class="screen">
+                  <img
+                    src="/img/sell.jpg"
+                    width="720"
+                    height="1600"
+                    loading="lazy"
+                    alt="Sell sheet for Pnut with 25%, 50%, All and Other buttons, All picked, and the quote below"
+                  />
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="slab">Passing these checks doesn't make a coin safe.</p>
+        </div>
+      </section>
+
+      <section class="band wallet" aria-labelledby="seeker">
+        <div class="wrap split">
+          <div>
+            <h2 id="seeker">Made for Seeker.</h2>
+            <p class="lead">We don't own a Seeker, so Tape has not been tested on one.</p>
+          </div>
+          <ul class="lines">
+            <li>
+              <h3>Your .skr name</h3>
+              <p>If your wallet has a main .skr name, it shows in the app.</p>
+            </li>
+            <li>
+              <h3>Seeker verified</h3>
+              <p>A wallet that holds a Seeker Genesis Token gets a "Seeker verified" badge.</p>
+            </li>
+            <li>
+              <h3>Your wallet app</h3>
+              <p>Mobile Wallet Adapter connects Tape to your own wallet app.</p>
+            </li>
+            <li>
+              <h3>Your keys</h3>
+              <p>Your wallet signs every trade. Tape never sees your private key.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band paper" aria-labelledby="sources">
+        <div class="wrap">
+          <h2 id="sources">Where it comes from</h2>
+          <div class="sources">
+            <div>
+              <h3>Data provided by CoinGecko</h3>
+              <p>All prices, charts, news and wallet values come from the CoinGecko API.</p>
+              <a class="logo" href="https://www.coingecko.com">
+                <img src="/img/coingecko.svg" width="1000" height="219" loading="lazy" alt="CoinGecko" />
+              </a>
+            </div>
+            <div>
+              <h3>Swaps from <a href="https://jup.ag">Jupiter</a></h3>
+              <p>Your wallet signs the order, and Jupiter sends it.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band launch" aria-labelledby="install">
+        <div class="wrap">
+          <h2 id="install">Install it</h2>
+          <ol class="install">
+            <li>
+              <h3>Download the APK</h3>
+              <p>It's coming soon.</p>
+            </li>
+            <li>
+              <h3>Allow the install</h3>
+              <p>Android may ask you to allow installs from your browser.</p>
+            </li>
+            <li>
+              <h3>Open Tape</h3>
+              <p>Connect a wallet, or skip it and connect later.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band ink" aria-labelledby="risk">
+        <div class="wrap">
+          <h2 id="risk">Before you trade</h2>
+          <ul class="risks">
+            <li>Trades use real SOL on Solana mainnet.</li>
+            <li>New coins are very risky.</li>
+            <li>Nothing in Tape is financial advice.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ink">
+      <div class="wrap">
+        <p class="brand">
+          <svg class="mark" viewBox="-84 -70 168 146" fill="currentColor" aria-hidden="true">
+            <path
+              d="M-84 -70H84V-8H32V76L16 54L0 76L-16 54L-32 76V-8H-84ZM-67 -39A13 13 0 1 0 -41 -39A13 13 0 1 0 -67 -39ZM-13 -39A13 13 0 1 0 13 -39A13 13 0 1 0 -13 -39ZM41 -39A13 13 0 1 0 67 -39A13 13 0 1 0 41 -39Z"
+            />
+          </svg>
+          Tape
+        </p>
+        <p>Solana widgets for Android.</p>
+      </div>
+    </footer>
+  </body>
+</html>
