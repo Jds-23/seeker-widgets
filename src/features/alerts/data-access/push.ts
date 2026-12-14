@@ -62,12 +62,20 @@ export async function setUpPush(): Promise<void> {
   }
 }
 
+export async function getDeviceToken(): Promise<string> {
+  try {
+    const { data } = await getDevicePushTokenAsync()
+    return data
+  } catch {
+    throw new Error('Could not turn on notifications on this phone. Check your internet and try again.')
+  }
+}
+
 export async function getPushToken(): Promise<PushToken> {
   await setUpPush()
   const { granted } = await requestPermissionsAsync()
   if (!granted) {
     return { status: 'denied' }
   }
-  const { data } = await getDevicePushTokenAsync()
-  return { status: 'granted', token: data }
+  return { status: 'granted', token: await getDeviceToken() }
 }

@@ -2,6 +2,7 @@ import type { NotificationTaskPayload } from 'expo-notifications'
 import { defineTask } from 'expo-task-manager'
 
 import { parseAlertPush } from '@/features/alerts/util/parse-alert-push'
+import { renderAlertWidgets } from '@/features/alerts/widget/price-alert-task-handler'
 
 import { markHit } from './alert-store'
 
@@ -21,6 +22,7 @@ function readPush(payload: NotificationTaskPayload) {
 defineTask<NotificationTaskPayload>(ALERT_TASK, async ({ data }) => {
   const push = readPush(data)
   if (push) {
-    markHit(push.mint, push.price)
+    markHit(push)
+    await renderAlertWidgets()
   }
 })

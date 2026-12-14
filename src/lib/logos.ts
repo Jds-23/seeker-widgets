@@ -5,7 +5,7 @@ const storage = createMMKV({ id: 'logos' })
 
 const LOGO_MAX_BYTES = 300_000
 const LOGO_TYPES = ['image/gif', 'image/jpeg', 'image/png', 'image/webp']
-const LOGO_SETS = ['board', 'portfolio', 'trending', 'whales', 'winners'] as const
+const LOGO_SETS = ['alerts', 'board', 'portfolio', 'trending', 'whales', 'winners'] as const
 
 export type LogoSet = (typeof LOGO_SETS)[number]
 

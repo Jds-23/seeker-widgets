@@ -6,6 +6,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useEffect, useRef } from 'react'
 
+import { resendAlerts } from '@/features/alerts/data-access/alert-actions'
 import { setUpPush, TRADE_ACTION } from '@/features/alerts/data-access/push'
 import { parseAlertPush } from '@/features/alerts/util/parse-alert-push'
 
@@ -16,6 +17,7 @@ export function AlertResponses() {
 
   useEffect(() => {
     void setUpPush()
+    resendAlerts().catch(console.warn)
   }, [])
 
   useEffect(() => {

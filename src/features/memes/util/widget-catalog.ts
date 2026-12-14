@@ -1,5 +1,7 @@
 import type { ImageSourcePropType } from 'react-native'
 
+import { ALERTS_URL } from '@/features/alerts/data-access/alerts-api'
+import { PRICE_ALERT_WIDGET_NAME } from '@/features/alerts/widget/price-alert-widget'
 import { LAUNCH_BOARD_WIDGET_NAME } from '@/features/memes/widget/launch-board-widget'
 import { TRENDING_WIDGET_NAME } from '@/features/memes/widget/trending-widget'
 import { WINNERS_WIDGET_NAME } from '@/features/memes/widget/winners-widget'
@@ -56,4 +58,16 @@ export const WIDGETS: WidgetCatalogEntry[] = [
     previewLabel: 'Big Wallets widget with three coins sized by how much big wallets bought',
     title: 'Big Wallets',
   },
+  ...(ALERTS_URL
+    ? [
+        {
+          aspectRatio: 364 / 180,
+          description: 'Name a price, and watch your coin walk to it.',
+          name: PRICE_ALERT_WIDGET_NAME,
+          preview: require('@/assets/widget-preview/price-alert.png'),
+          previewLabel: 'Price Alert widget with a coin on its way to the price you picked',
+          title: 'Price Alert',
+        },
+      ]
+    : []),
 ]

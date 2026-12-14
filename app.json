@@ -53,7 +53,7 @@
         "expo-notifications",
         {
           "color": "#ffd400",
-          "icon": "./assets/images/android-icon-monochrome.png"
+          "icon": "./assets/images/notification-icon.png"
         }
       ],
       [
@@ -138,6 +138,18 @@
               "targetCellHeight": 3,
               "description": "Coins that big wallets bought in the last hour",
               "previewImage": "./assets/widget-preview/big-wallets.png",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "PriceAlert",
+              "label": "Price Alert",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "description": "Your price alert, and how far the coin has to go",
+              "previewImage": "./assets/widget-preview/price-alert.png",
               "updatePeriodMillis": 1800000,
               "resizeMode": "horizontal|vertical"
             }

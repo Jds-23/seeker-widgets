@@ -161,16 +161,71 @@ export function WidgetHeader({
           text={`${statusText(snapshot, isRefreshing, error)} · CoinGecko`}
         />
       </FlexWidget>
-      <FlexWidget
-        accessibilityLabel="Refresh"
-        clickAction="REFRESH"
-        style={{ alignItems: 'center', height: 'match_parent', justifyContent: 'center', width: 60 * scale }}
-      >
-        <SvgWidget
-          style={{ height: 26 * scale, width: 24 * scale }}
-          svg={`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M12 23V3M3 12l9-9 9 9" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
-        />
-      </FlexWidget>
+      <WidgetRefresh color={color} scale={scale} />
+    </FlexWidget>
+  )
+}
+
+export function WidgetRefresh({
+  color,
+  height,
+  scale,
+  size = 26,
+  width = 60,
+}: {
+  color: HexColor
+  height?: number
+  scale: number
+  size?: number
+  width?: number
+}) {
+  return (
+    <FlexWidget
+      accessibilityLabel="Refresh"
+      clickAction="REFRESH"
+      style={{
+        alignItems: 'center',
+        height: height ? height * scale : 'match_parent',
+        justifyContent: 'center',
+        width: width * scale,
+      }}
+    >
+      <SvgWidget
+        style={{ height: size * scale, width: ((size * 24) / 26) * scale }}
+        svg={`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M12 23V3M3 12l9-9 9 9" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+      />
+    </FlexWidget>
+  )
+}
+
+export function WidgetCredit({
+  color,
+  error,
+  isRefreshing,
+  scale,
+  snapshot,
+}: {
+  color: HexColor
+  error?: string | null
+  isRefreshing?: boolean
+  scale: number
+  snapshot: Snapshot<unknown> | null
+}) {
+  const status = statusText(snapshot, isRefreshing, error)
+
+  return (
+    <FlexWidget
+      accessibilityLabel="Data provided by CoinGecko"
+      clickAction="OPEN_URI"
+      clickActionData={{ uri: COINGECKO_API_URI }}
+    >
+      <Label
+        color={color}
+        font="Figtree-SemiBold"
+        scale={scale}
+        size={10}
+        text={status ? `${status} · CoinGecko` : 'CoinGecko'}
+      />
     </FlexWidget>
   )
 }

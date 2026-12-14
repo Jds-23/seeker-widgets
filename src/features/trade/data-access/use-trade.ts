@@ -1,5 +1,5 @@
 import { address as toAddress } from '@solana/kit'
-import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
@@ -38,11 +38,13 @@ async function fetchBalance(rpc: SolanaClient['rpc'], owner: string, mint: strin
     )
 }
 
-export function useBalance(owner: string, mint: string) {
+export function useBalance(owner: string | undefined, mint: string) {
   const { client, cluster } = useAppCluster()
 
   return useQuery({
-    queryFn: () => withTimeout(BALANCE_TIMEOUT_MS, (signal) => fetchBalance(client.rpc, owner, mint, signal)),
+    queryFn: owner
+      ? () => withTimeout(BALANCE_TIMEOUT_MS, (signal) => fetchBalance(client.rpc, owner, mint, signal))
+      : skipToken,
     queryKey: [BALANCE_KEY, cluster.id, cluster.url, owner, mint],
     retry: 1,
   })
