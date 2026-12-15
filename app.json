@@ -10,7 +10,7 @@
       "googleServicesFile": "./google-services.json",
       "package": "com.jds23.tape",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 3
+      "versionCode": 4
     },
     "experiments": {
       "reactCompiler": true,
@@ -161,7 +161,7 @@
     "scheme": "tape",
     "slug": "tape",
     "userInterfaceStyle": "automatic",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"
