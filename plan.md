@@ -8,7 +8,16 @@
 
 ## Status (15 Dec)
 
-- **v1.0.5 released (15 Dec ~23:35):** Phase 13 code done. https wallet identity + `gettape.fun` sign-in, verified by Fake Wallet through `gettape.fun/.well-known/assetlinks.json`; Fake Wallet hint; 7s widget pin wait; `SYSTEM_ALERT_WINDOW` blocked; Settings version fixed; CoinGecko API / GeckoTerminal credit; proxy param allowlist + global limit (deployed, all routes live-tested); cacheable Big Wallets requests. README + site carry the hook, template proof, judge test, data retention. Judge test on a clean emulator: install → quote in 1:39. **Open: video (not linked yet), resubmit.**
+- **v1.0.5 released (15 Dec ~23:35):** Phase 13 done except the video ([release](https://github.com/Jds-23/seeker-widgets/releases/tag/v1.0.5)). https wallet identity + `gettape.fun` sign-in; Fake Wallet says "Verification successful" with the release key, through `gettape.fun/.well-known/assetlinks.json`. Fake Wallet hint, 7s widget pin wait, `SYSTEM_ALERT_WINDOW` blocked, Settings version fixed, CoinGecko API / GeckoTerminal credit, proxy param allowlist + global limit (deployed, live-tested), cacheable Big Wallets requests. README + site carry the hook, template proof, judge test, data retention. Clean-emulator judge test: install → quote in 1:39. Built, signed and published by Claude (signing settings in `~/.gradle/gradle.properties`).
+
+## What's left (15 Dec, 23:45)
+
+- **Video (to discuss):** not linked anywhere yet; the track requires one. Line 11 still says the Genesis Token gives a verified badge (template feature), connect + sign-in isn't shown, takes `c`/`d` have the old look, the phone frame is lost on black. Then **you** upload it, I link it (README + site deploy), and **you** resubmit.
+- **You, before 05:29 IST:** resubmit on Superteam Earn (repo, `releases/latest/download/tape.apk`, video, gettape.fun). X post tagging @solanamobile, @coingecko_api, @superteam.
+- **You, on your phone:** reconnect your wallet once (1.0.5 changed the wallet identity). Alert push with Tape swiped away + "Sell half" (Phase 7 / 12.1). Follow from search when the launcher shows the setup screen (Phase 16). "Tape" name check on the dApp Store / Play (Phase 0).
+- **You, accounts:** limit the `google-services.json` key to Firebase in Google Cloud.
+- **After the deadline:** wipe alerts Worker storage + proxy cache after 22 Dec (me, README promise). Blank-widgets-after-update bug (own branch + PR). Phases 14, 15, 17. Decide whether to commit `improvements.md`.
+
 - **v1.0.4 released (15 Dec ~22:50):** new **Follow a wallet** widget (dark, eye + name at top), a followed wallet's page (`tape://follow/<address>`), a **Following** list on the Wallet tab, and setup for the widget (setup screen, or "Tap to pick a wallet"). Coin Stack's setup is your own wallet only; 1.0.3 followed Coin Stacks keep working. Emulator-tested, APK scanned, gettape.fun redeployed.
 - **v1.0.3 released (15 Dec ~22:20):** Phase 16 `.skr` follow: search, share sheet, Portfolio tab and widget setup take `name.skr`. `toly.skr` and other famous names don't resolve on mainnet; test with `alice.skr` / `bob.skr`.
 
@@ -254,32 +263,32 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 9. **Rug alarm:** auto-watch held coins; −30% in 5 min → full-screen alert with one-tap "Sell all" into the wallet.
 10. Push text says "Price via GeckoTerminal".
 
-## Phase 13: Submission-proof (now, before 05:29 IST)
+## Phase 13: Submission-proof (done in v1.0.5, except the video)
 
 **Why:** 7-persona review (`improvements.md`). These can disqualify the entry or cost the most points: the judges' connect + sign test, the template rule, a pitch with no hook, and CoinGecko's rules.
 
 **Pass the judges' test**
 
-- Wallet identity `https://gettape.fun` + icon; sign-in domain `gettape.fun` (`app-providers.tsx:15`, `create-sign-in-payload.tsx:6`).
-- No-wallet error mentions Fake Wallet (`onboarding-ui-wallet.tsx:17`, `wallet-ui-connect-button.tsx:32`).
-- Widget pin waits 6–8 s, not 2 s, before "Not added" (`snapshot-widget.tsx:27`).
-- Remove `SYSTEM_ALERT_WINDOW` (`android.blockedPermissions` in `app.json`).
+- [x] Wallet identity `{ uri: 'https://gettape.fun', icon: 'img/favicon.png' }`; sign-in domain `gettape.fun`, uri `https://gettape.fun` (`22e0359`)
+- [x] `site/public/.well-known/assetlinks.json` with the release cert (`DF:08:…:10:93`), live; Fake Wallet shows "Verification successful"
+- [x] No-wallet errors mention Fake Wallet; widget pin waits 7 s before "Not added" (`ca7c87a`)
+- [x] `SYSTEM_ALERT_WINDOW` blocked via `android.blockedPermissions`; Settings reads `Constants.expoConfig.version`; 1.0.5 / versionCode 6 (`9619e89`)
 
 **One hook: README, site and video**
 
-- Hook everywhere: "Tape turns your Seeker home screen into a whale alarm: see what big wallets just bought (bots filtered out), check it can't be rugged, and buy in three taps with your own wallet."
-- README: template line ("Scaffolded with `npx solana-mobile@latest create` (Expo Kit Wallet); untouched template = `3d442a2`"), video link at the top, "Judges: 90-second test" box (emulator + Fake Wallet), Solution list with the loop first, "Why Tape is different", 4-line roadmap.
-- Site: video in the hero; "Not tested on a Seeker" moves to README Limitations only.
-- Video re-cut, about 2:45: Big Wallets → safety check → connect + sign-in → swap → Solscan → other widgets → CoinGecko endpoints per screen → roadmap. Drop the template Seeker scene.
+- [x] Hook in README opening + site hero; template line + link to `3d442a2`; "Judges: 90-second test" (official Fake Wallet APK, v2.2.1); Solution with the loop first; "Why Tape is different"; Roadmap (`2df6583`)
+- [x] "Not tested on a Seeker" only in README Limitations
+- [ ] Video link at the top of the README + in the site hero (waits on the video)
+- [ ] Video re-cut (to discuss): connect + sign-in, drop the template Genesis Token badge line, roadmap
 
 **CoinGecko rules and cost**
 
-- "Powered by CoinGecko API" everywhere; GeckoTerminal credit on onchain screens (`widget-parts.tsx:12,176,239`, `wallet-feature-portfolio.tsx:120`, `coin-ui-details.tsx:99`).
-- README "Data retention": wipe MMKV caches, logos and alert storage after 22 Dec.
-- Proxy: allow only known query params per route, plus a global rate limit (`proxy/src/index.ts:184`).
-- Big Wallets threshold rounded to fixed steps (500 / 1k / 2.5k / 5k) and filtered on the client (`coingecko-whales.ts:63-68`). Lighter `resolveMint` (`/coins/{id}` with the extras turned off).
+- [x] Widgets "· GeckoTerminal" (onchain) or "· CoinGecko API" (Winners, Front Page "Powered by CoinGecko API"); app screens "Powered by CoinGecko API · GeckoTerminal" (`3e395fb`)
+- [x] README "Data retention": server caches and alert records deleted after 22 Dec, by hand. No auto-wipe in the app
+- [x] Proxy: per-route query param allowlist (unknown or repeated → 400), forwarded query sorted, global 400/min limit on CoinGecko routes only. Deployed, 13 routes live-tested (`025ed0e`)
+- [x] Big Wallets requests use steps 500 / 1k / 2.5k / 5k, exact threshold filtered on the client; `resolveMint` turns the `/coins/{id}` extras off (`09de6ee`). On very busy coins, 3 pages may now cover less than an hour
 
-**Done when:** on a clean emulator, a new install + Fake Wallet → connect, sign in, add a widget, open a coin and see a quote in under 2 min. README, site and video carry the hook. Signed APK re-uploaded to the release.
+**Done when:** [x] clean emulator, new install + Fake Wallet → connect, sign in, add a widget, open a coin, quote in 1:39. [x] Signed APK on the release, logged-out download checked. [ ] Video carries the hook.
 
 ## Phase 14: Seeker-native
 
@@ -410,6 +419,8 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 
 ## Phase 10: Final release
 
+- Current release: **v1.0.5** (15 Dec ~23:35), logged-out `releases/latest/download/tape.apk` checked, SHA-256 in the release notes.
+
 - **Code freeze 16 Dec 00:00 IST.** Rebuild signed APK, update release, README, screenshots, video, landing page.
 - Full run on phone from README link. **You** update submission by 02:00 IST.
 
@@ -463,7 +474,7 @@ Alerts go first. Then shrink the landing page to headline, video and download bu
   - To repeat: `adb install -r` the same APK, wait 25s, then look in `adb shell dumpsys appwidget` for Tape widgets without `views=`.
   - Fix goes in its own branch + PR.
 
-- **Settings shows the wrong version (open, found 15 Dec).** v1.0.4 on the phone, but Settings says "Tape v1.0.1".
+- **Settings shows the wrong version (fixed in 1.0.5).** v1.0.4 on the phone, but Settings says "Tape v1.0.1".
   - Cause: `src/features/settings/settings-feature-entry.tsx:25` reads `package.json` `version`, which was never bumped. Releases only bumped `app.json`, the real Android version.
   - Fix: read `Constants.expoConfig?.version` (expo-constants, already imported there), and set `package.json` to the current version. Ship with the next release.
 
