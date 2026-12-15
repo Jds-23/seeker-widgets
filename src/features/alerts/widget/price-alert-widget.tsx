@@ -4,7 +4,7 @@ import { FlexWidget, OverlapWidget, SvgWidget } from 'react-native-android-widge
 
 import type { AlertPrices, PriceAlert } from '@/features/alerts/data-access/alert-store'
 import { formatPrice } from '@/features/memes/util/format-meme'
-import { alertUri, coinUri, WALLET_URI, WIDGETS_URI } from '@/lib/app-scheme'
+import { alertUri, APP_SCHEME, coinUri, WALLET_URI, WIDGETS_URI } from '@/lib/app-scheme'
 import { coinColors } from '@/lib/look'
 import type { Snapshot } from '@/lib/snapshot-widget'
 import { Label, WidgetCredit, WidgetLogo, WidgetRefresh } from '@/lib/widget-parts'
@@ -27,6 +27,7 @@ const MINT = '#9ff0d0'
 const INK = '#06382a'
 const HIT = '#d4145a'
 const WHITE = '#ffffff'
+const ALERTS_URI = `${APP_SCHEME}://alerts`
 
 export interface PriceAlertWidgetProps {
   alerts: PriceAlert[]
@@ -165,7 +166,15 @@ export function PriceAlertWidget({
             <Label color={color} font="Figtree-ExtraBold" scale={scale} size={15} text={status} />
           </FlexWidget>
           <FlexWidget style={{ alignItems: 'flex-end', flexDirection: 'column' }}>
-            {more ? <Label color={color} font="Figtree-SemiBold" scale={scale} size={13} text={more} /> : null}
+            {more ? (
+              <FlexWidget
+                accessibilityLabel={`${more} price alerts`}
+                clickAction="OPEN_URI"
+                clickActionData={{ uri: ALERTS_URI }}
+              >
+                <Label color={color} font="Figtree-SemiBold" scale={scale} size={13} text={more} />
+              </FlexWidget>
+            ) : null}
             <WidgetCredit
               color={color}
               error={error}
