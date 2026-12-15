@@ -11,6 +11,21 @@ import type { Snapshot } from '@/lib/snapshot-widget'
 
 export const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 
+export function REFRESH_SVG(color: HexColor) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M20.5 9.5A9 9 0 1 0 21 15" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/><path d="M21.5 3v7h-7" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+}
+
+export function widgetStatus(updatedAt: number | null, isRefreshing?: boolean, error?: string | null) {
+  if (isRefreshing) {
+    return 'Refreshing…'
+  }
+  const time = updatedAt === null ? '' : formatTime(updatedAt)
+  if (error) {
+    return time ? `Refresh failed · ${time}` : 'Refresh failed'
+  }
+  return time ? `Updated ${time}` : ''
+}
+
 export function Label({
   color,
   font,
@@ -158,7 +173,7 @@ export function WidgetHeader({
           scale={scale}
           size={10}
           style={{ textAlign: 'right' }}
-          text={`${statusText(snapshot, isRefreshing, error)} · CoinGecko`}
+          text={`${widgetStatus(snapshot?.updatedAt ?? null, isRefreshing, error)} · CoinGecko`}
         />
       </FlexWidget>
       <FlexWidget
@@ -166,21 +181,10 @@ export function WidgetHeader({
         clickAction="REFRESH"
         style={{ alignItems: 'center', height: 'match_parent', justifyContent: 'center', width: 60 * scale }}
       >
-        <SvgWidget
-          style={{ height: 26 * scale, width: 24 * scale }}
-          svg={`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M12 23V3M3 12l9-9 9 9" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
-        />
+        <SvgWidget style={{ height: 26 * scale, width: 24 * scale }} svg={REFRESH_SVG(color)} />
       </FlexWidget>
     </FlexWidget>
   )
-}
-
-function statusText(snapshot: Snapshot<unknown> | null, isRefreshing?: boolean, error?: string | null) {
-  if (isRefreshing) {
-    return 'Refreshing…'
-  }
-  const time = snapshot ? formatTime(snapshot.updatedAt) : ''
-  return error ? `Refresh failed ${time}`.trim() : time
 }
 
 export function WidgetMessage({ color, scale, text }: { color: HexColor; scale: number; text: string }) {

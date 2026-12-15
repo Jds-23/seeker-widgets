@@ -8,9 +8,9 @@ import {
   setCachedNews,
   showNextStory,
 } from '@/features/news/data-access/news-store'
-import { createSnapshotTaskHandler, type Snapshot } from '@/lib/snapshot-widget'
+import { createSnapshotTaskHandler, defineSnapshotWidget, type Snapshot } from '@/lib/snapshot-widget'
 
-import { FrontPageWidget } from './front-page-widget'
+import { FRONT_PAGE_WIDGET_NAME, FrontPageWidget } from './front-page-widget'
 
 function renderFrontPage({
   error,
@@ -38,11 +38,14 @@ function renderFrontPage({
   )
 }
 
-const snapshotTaskHandler = createSnapshotTaskHandler({
+export const frontPageWidget = defineSnapshotWidget({
+  name: FRONT_PAGE_WIDGET_NAME,
   read: getCachedNews,
   refresh: async () => setCachedNews(await fetchSolanaNews()),
   render: renderFrontPage,
 })
+
+const snapshotTaskHandler = createSnapshotTaskHandler(frontPageWidget)
 
 export async function frontPageTaskHandler(props: WidgetTaskHandlerProps) {
   const { clickAction, renderWidget, widgetAction, widgetInfo: info } = props

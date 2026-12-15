@@ -8,10 +8,9 @@ import type { HexColor } from 'react-native-android-widget'
 import type { NewsStory, SolanaNews } from '@/features/news/data-access/coingecko-news'
 import { formatDate, formatMove, formatStoryTime, shortenHeadline, verdict } from '@/features/news/util/format-news'
 import { WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-portfolio'
-import { formatTime } from '@/features/portfolio/util/format-portfolio'
 import { coinUri } from '@/lib/app-scheme'
 import type { Snapshot } from '@/lib/snapshot-widget'
-import { COINGECKO_API_URI, Label } from '@/lib/widget-parts'
+import { COINGECKO_API_URI, Label, REFRESH_SVG, widgetStatus } from '@/lib/widget-parts'
 
 export const FRONT_PAGE_WIDGET_NAME = 'FrontPage'
 
@@ -65,9 +64,7 @@ export function FrontPageWidget({
 }: FrontPageWidgetProps) {
   const scale = width / DESIGN_WIDTH
   const designHeight = height / scale
-  const status = isRefreshing
-    ? 'Refreshing…'
-    : `${error ? 'Refresh failed · ' : ''}${news ? formatTime(news.updatedAt) : ''}`
+  const status = widgetStatus(news?.updatedAt ?? null, isRefreshing, error)
 
   if (!news || news.data.stories.length === 0) {
     return (
@@ -368,21 +365,34 @@ function Tape({ height, news, scale, status }: { height: number; news: SolanaNew
 function Footer({ color, right, scale }: { color: HexColor; right: string; scale: number }) {
   return (
     <FlexWidget
-      accessibilityLabel="Data provided by CoinGecko"
-      clickAction="OPEN_URI"
-      clickActionData={{ uri: COINGECKO_API_URI }}
       style={{
         alignItems: 'center',
         flexDirection: 'row',
         height: 22 * scale,
-        justifyContent: 'space-between',
         paddingBottom: 6 * scale,
-        paddingHorizontal: 16 * scale,
+        paddingLeft: 16 * scale,
+        paddingRight: 8 * scale,
         width: 'match_parent',
       }}
     >
-      <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text="Data provided by CoinGecko" />
-      <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text={right} />
+      <FlexWidget
+        accessibilityLabel="Data provided by CoinGecko"
+        clickAction="OPEN_URI"
+        clickActionData={{ uri: COINGECKO_API_URI }}
+        style={{ alignItems: 'center', flex: 1, flexDirection: 'row', height: 'match_parent' }}
+      >
+        <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text="Data provided by CoinGecko" />
+        <FlexWidget style={{ alignItems: 'flex-end', flex: 1 }}>
+          <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text={right} />
+        </FlexWidget>
+      </FlexWidget>
+      <FlexWidget
+        accessibilityLabel="Refresh"
+        clickAction="REFRESH"
+        style={{ alignItems: 'center', height: 'match_parent', justifyContent: 'center', width: 26 * scale }}
+      >
+        <SvgWidget style={{ height: 14 * scale, width: 13 * scale }} svg={REFRESH_SVG(color)} />
+      </FlexWidget>
     </FlexWidget>
   )
 }

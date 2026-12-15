@@ -1,6 +1,6 @@
 import { AppState } from 'react-native'
 import type { WidgetInfo, WidgetTaskHandlerProps } from 'react-native-android-widget'
-import { getWidgetInfo, requestPinWidget } from 'react-native-android-widget'
+import { getWidgetInfo, requestPinWidget, requestWidgetUpdate } from 'react-native-android-widget'
 
 import { formatError } from '@/features/wallet/util/format-error'
 import { waitUntilActive } from '@/lib/wait-until-active'
@@ -21,24 +21,27 @@ interface SnapshotRender<Data> {
 }
 
 // Redraws within this time (a resize, say) reuse saved data instead of spending API credits.
-const FRESH_MS = 5 * 60 * 1000
+export const FRESH_MS = 5 * 60 * 1000
 const PROMPT_OPEN_TIMEOUT_MS = 5000
 const WIDGET_BIND_TIMEOUT_MS = 2000
 const POLL_MS = 200
+
+export interface SnapshotWidget<Data> {
+  name: string
+  read: () => Snapshot<Data> | null
+  refresh: () => Promise<void>
+  render: (props: SnapshotRender<Data>) => React.JSX.Element
+}
+
+export function defineSnapshotWidget<Data>(widget: SnapshotWidget<Data>) {
+  return widget
+}
 
 /**
  * Task handler for a widget that shows one saved snapshot: draws it straight away, refreshes when it's old
  * or REFRESH is tapped, and keeps showing it when the refresh fails.
  */
-export function createSnapshotTaskHandler<Data>({
-  read,
-  refresh,
-  render,
-}: {
-  read: () => Snapshot<Data> | null
-  refresh: () => Promise<void>
-  render: (props: SnapshotRender<Data>) => React.JSX.Element
-}) {
+export function createSnapshotTaskHandler<Data>({ read, refresh, render }: SnapshotWidget<Data>) {
   return async ({ clickAction, renderWidget, widgetAction, widgetInfo: info }: WidgetTaskHandlerProps) => {
     if (widgetAction === 'WIDGET_DELETED' || (widgetAction === 'WIDGET_CLICK' && clickAction !== 'REFRESH')) {
       return
@@ -60,6 +63,32 @@ export function createSnapshotTaskHandler<Data>({
     }
     renderWidget(render({ error, info, now: Date.now(), snapshot: read() }))
   }
+}
+
+/** Refreshes a widget's data when one is on the home screen and its snapshot is old, then redraws it. */
+export async function refreshPlacedSnapshotWidget<Data>({ name, read, refresh, render }: SnapshotWidget<Data>) {
+  const snapshot = read()
+  if (snapshot !== null && Date.now() - snapshot.updatedAt < FRESH_MS) {
+    return
+  }
+  if ((await getWidgetInfo(name)).length === 0) {
+    return
+  }
+
+  await requestWidgetUpdate({
+    renderWidget: (info) => render({ info, isRefreshing: true, now: Date.now(), snapshot }),
+    widgetName: name,
+  })
+  let error: string | null = null
+  try {
+    await withDeadline(WIDGET_REFRESH_TIMEOUT_MS, refresh())
+  } catch (caught) {
+    error = formatError(caught)
+  }
+  await requestWidgetUpdate({
+    renderWidget: (info) => render({ error, info, now: Date.now(), snapshot: read() }),
+    widgetName: name,
+  })
 }
 
 /** Opens the launcher's "Add widget" prompt. Resolves false when the launcher can't pin widgets. */

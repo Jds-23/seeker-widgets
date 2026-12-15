@@ -210,6 +210,8 @@ Earlier draft, to be reviewed on the board first.
 
 **Done when:** alert near current price arrives once, phone locked, app killed.
 
+When PR #4 merges: add the Price Alert widget to the app-open refresh in `use-refresh-widgets-on-open.ts`.
+
 ## Phase 8: Demo video (started)
 
 Lives in `../tape-video/`, outside this repo: the clips are large and this repo goes public. Style reference: the Tell demo video. ~2:10, 1080p, hard limit 3:00.
@@ -262,6 +264,16 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 
 - **Code freeze 16 Dec 00:00 IST.** Rebuild signed APK, update release, README, screenshots, video, landing page.
 - Full run on phone from README link. **You** update submission by 02:00 IST.
+
+## Phase 11: Fresher widgets (built, emulator check open)
+
+**Why:** judge review: a 30-min refresh feels stale for a trading desk. Android won't refresh widgets more often, and a closed app can't hear screen unlocks.
+
+- Opening Tape refreshes every placed widget whose data is over 5 min old (`use-refresh-widgets-on-open.ts`, in `AppProviders`). One run at a time. Coming back to the front waits 2s first, since Android blocks the network right after the wallet app.
+- Every widget shows "Updated HH:MM" (clock time, never goes stale), "Refreshing…" or "Refresh failed · HH:MM" (`widgetStatus` in `widget-parts.tsx`).
+- Refresh icon is now a circular arrow (`REFRESH_SVG`). Front Page and Coin Stack footers get one next to their time; Coin Stack's top-right one stays only while loading or failed.
+
+**Done when:** on emulator, open Tape after 5 min → widgets refresh; within 5 min → no fetch; airplane mode → old data + "Refresh failed"; icon tap still refreshes.
 
 ## If late
 

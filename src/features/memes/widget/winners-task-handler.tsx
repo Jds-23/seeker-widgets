@@ -1,10 +1,11 @@
 import { fetchWinners } from '@/features/memes/data-access/coingecko-memes'
 import { getCachedWinners, setCachedWinners } from '@/features/memes/data-access/meme-store'
-import { createSnapshotTaskHandler } from '@/lib/snapshot-widget'
+import { createSnapshotTaskHandler, defineSnapshotWidget } from '@/lib/snapshot-widget'
 
-import { WinnersWidget } from './winners-widget'
+import { WINNERS_WIDGET_NAME, WinnersWidget } from './winners-widget'
 
-export const winnersTaskHandler = createSnapshotTaskHandler({
+export const winnersWidget = defineSnapshotWidget({
+  name: WINNERS_WIDGET_NAME,
   read: getCachedWinners,
   refresh: async () => setCachedWinners(await fetchWinners()),
   render: ({ error, info, isRefreshing, snapshot }) => (
@@ -17,3 +18,5 @@ export const winnersTaskHandler = createSnapshotTaskHandler({
     />
   ),
 })
+
+export const winnersTaskHandler = createSnapshotTaskHandler(winnersWidget)
