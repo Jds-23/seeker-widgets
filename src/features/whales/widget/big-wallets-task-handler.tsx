@@ -1,10 +1,11 @@
 import { fetchBigWallets } from '@/features/whales/data-access/coingecko-whales'
 import { getCachedBigWallets, setCachedBigWallets } from '@/features/whales/data-access/whale-store'
-import { createSnapshotTaskHandler } from '@/lib/snapshot-widget'
+import { createSnapshotTaskHandler, defineSnapshotWidget } from '@/lib/snapshot-widget'
 
-import { BigWalletsWidget } from './big-wallets-widget'
+import { BIG_WALLETS_WIDGET_NAME, BigWalletsWidget } from './big-wallets-widget'
 
-export const bigWalletsTaskHandler = createSnapshotTaskHandler({
+export const bigWalletsWidget = defineSnapshotWidget({
+  name: BIG_WALLETS_WIDGET_NAME,
   read: getCachedBigWallets,
   refresh: async () => setCachedBigWallets(await fetchBigWallets()),
   render: ({ error, info, isRefreshing, snapshot }) => (
@@ -17,3 +18,5 @@ export const bigWalletsTaskHandler = createSnapshotTaskHandler({
     />
   ),
 })
+
+export const bigWalletsTaskHandler = createSnapshotTaskHandler(bigWalletsWidget)

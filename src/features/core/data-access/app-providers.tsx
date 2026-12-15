@@ -6,6 +6,7 @@ import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import type { PropsWithChildren, ReactNode } from 'react'
 
+import { useRefreshWidgetsOnOpen } from '@/features/core/data-access/use-refresh-widgets-on-open'
 import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
@@ -16,6 +17,8 @@ const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  useRefreshWidgetsOnOpen()
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>

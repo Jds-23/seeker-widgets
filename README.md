@@ -47,7 +47,7 @@ flowchart LR
     T -->|POST /jup/execute| W
 ```
 
-1. **Fill the widgets.** Android asks each widget to update every 30 minutes, and each has a refresh button. If a refresh fails, the last saved data stays on screen ([`createSnapshotTaskHandler`](src/lib/snapshot-widget.tsx#L33)).
+1. **Fill the widgets.** Android asks each widget to update every 30 minutes. Opening Tape also refreshes any widget whose data is over 5 minutes old, and each widget has a refresh button next to its "Updated" time. If a refresh fails, the last saved data stays on screen ([`createSnapshotTaskHandler`](src/lib/snapshot-widget.tsx#L33)).
 2. **Open a coin.** A tap opens `tape://coin/<mint>`. Winners only come with a CoinGecko ID, so the mint address is looked up first ([`resolveMint`](src/features/coin/data-access/coingecko-coin.ts#L107)).
 3. **Check it.** The coin screen loads price and pool data ([`fetchCoin`](src/features/coin/data-access/coingecko-coin.ts#L130)), the safety check ([`fetchCoinSafety`](src/features/coin/data-access/coingecko-coin.ts#L156)) and the last hour's big trades ([`fetchBigTrades`](src/features/whales/data-access/coingecko-whales.ts#L148)).
 4. **Get a quote.** The Worker asks Jupiter for an order for your wallet ([`jupiterOrder`](proxy/src/index.ts#L94)). A quote older than 15 seconds is fetched again before you sign, and if you would now get less, Tape stops and shows you the new amounts ([`runTrade`](src/features/trade/trade-sheet.tsx#L139)).
@@ -224,7 +224,7 @@ Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@w
 
 - **Not tested on a Seeker.** So far Tape has run on an Android emulator, including real buys and sells on mainnet.
 - **Solana and Android only.**
-- **Widgets aren't live.** They update about every 30 minutes, or when you tap refresh.
+- **Widgets aren't live.** They update about every 30 minutes, whenever you open Tape, or when you tap refresh.
 - **Big wallet totals can be low.** Tape reads the latest big trades from the last hour and leaves out likely bots.
 - **Not on an app store yet.** Install is the APK.
 - **Price alerts are new.** They have been tested on an emulator, not on a Seeker.

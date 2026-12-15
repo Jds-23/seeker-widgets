@@ -4,7 +4,7 @@ import { getAlerts, getCachedPrices } from '@/features/alerts/data-access/alert-
 import { refreshAlertPrices } from '@/features/alerts/data-access/coingecko-alerts'
 import { getWatchedAddress } from '@/features/portfolio/data-access/portfolio-store'
 import { getLogos } from '@/lib/logos'
-import { createSnapshotTaskHandler } from '@/lib/snapshot-widget'
+import { createSnapshotTaskHandler, defineSnapshotWidget } from '@/lib/snapshot-widget'
 
 import { PRICE_ALERT_WIDGET_NAME, PriceAlertWidget, type PriceAlertWidgetProps } from './price-alert-widget'
 
@@ -14,12 +14,15 @@ function renderPriceAlert(props: Omit<PriceAlertWidgetProps, 'alerts' | 'hasWall
   )
 }
 
-export const priceAlertTaskHandler = createSnapshotTaskHandler({
+export const priceAlertWidget = defineSnapshotWidget({
+  name: PRICE_ALERT_WIDGET_NAME,
   read: getCachedPrices,
   refresh: refreshAlertPrices,
   render: ({ error, info, isRefreshing, snapshot }) =>
     renderPriceAlert({ error, height: info.height, isRefreshing, prices: snapshot, width: info.width }),
 })
+
+export const priceAlertTaskHandler = createSnapshotTaskHandler(priceAlertWidget)
 
 export async function renderAlertWidgets() {
   await requestWidgetUpdate({

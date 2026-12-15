@@ -1,5 +1,5 @@
 import type { WidgetInfo, WidgetTaskHandlerProps } from 'react-native-android-widget'
-import { requestPinWidget, requestWidgetUpdate } from 'react-native-android-widget'
+import { getWidgetInfo, requestPinWidget, requestWidgetUpdate } from 'react-native-android-widget'
 
 import { fetchPortfolio, fetchTokenLogos } from '@/features/portfolio/data-access/coingecko-portfolio'
 import {
@@ -9,6 +9,7 @@ import {
 } from '@/features/portfolio/data-access/portfolio-store'
 import { formatError } from '@/features/wallet/util/format-error'
 import { getLogos, refreshLogos } from '@/lib/logos'
+import { FRESH_MS } from '@/lib/snapshot-widget'
 import { WIDGET_REFRESH_TIMEOUT_MS, withDeadline } from '@/lib/with-timeout'
 
 import { MAX_COINS, PORTFOLIO_WIDGET_NAME, PortfolioWidget, type PortfolioWidgetProps } from './portfolio-widget'
@@ -123,4 +124,20 @@ export async function renderCachedPortfolioWidgets(error?: string | null) {
   if (!error && (await refreshPortfolioLogos())) {
     await render()
   }
+}
+
+export async function refreshPlacedPortfolioWidgets() {
+  const snapshot = getCachedSnapshot()
+  if (!getWatchedAddress() || (snapshot && Date.now() - snapshot.updatedAt < FRESH_MS)) {
+    return
+  }
+  if ((await getWidgetInfo(PORTFOLIO_WIDGET_NAME)).length === 0) {
+    return
+  }
+  await refreshPortfolio((state) => {
+    void requestWidgetUpdate({
+      renderWidget: (info) => renderPortfolio(info, state),
+      widgetName: PORTFOLIO_WIDGET_NAME,
+    })
+  })
 }

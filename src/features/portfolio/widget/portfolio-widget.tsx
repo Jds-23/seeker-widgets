@@ -5,10 +5,10 @@
 import { FlexWidget, OverlapWidget, SvgWidget } from 'react-native-android-widget'
 
 import type { PortfolioHolding, PortfolioSnapshot } from '@/features/portfolio/data-access/coingecko-portfolio'
-import { formatChangeToday, formatTime, formatUsd } from '@/features/portfolio/util/format-portfolio'
+import { formatChangeToday, formatUsd } from '@/features/portfolio/util/format-portfolio'
 import { APP_SCHEME, coinUri } from '@/lib/app-scheme'
 import { COLORS } from '@/lib/look'
-import { COINGECKO_API_URI, Label, WidgetLogo } from '@/lib/widget-parts'
+import { COINGECKO_API_URI, Label, REFRESH_SVG, WidgetLogo, widgetStatus } from '@/lib/widget-parts'
 
 export const PORTFOLIO_WIDGET_NAME = 'Portfolio'
 export const PORTFOLIO_SCREEN_URI = `${APP_SCHEME}://portfolio`
@@ -27,7 +27,6 @@ export const MAX_COINS = COIN_CENTERS_Y.length
 const { bg: BACKGROUND, ink: INK } = COLORS.wallet
 const SHADOW = '#7d5bd0'
 
-const ARROW = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M12 23V3M3 12l9-9 9 9" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 const EMPTY_COINS = `<svg xmlns="http://www.w3.org/2000/svg" width="${EMPTY_WIDTH}" height="${EMPTY_HEIGHT}" viewBox="0 0 ${EMPTY_WIDTH} ${EMPTY_HEIGHT}"><g fill="#b598f7" stroke="${SHADOW}" stroke-width="3" stroke-dasharray="7 7"><circle cx="126" cy="44" r="42"/><circle cx="82" cy="44" r="39"/><circle cx="38" cy="44" r="36"/></g></svg>`
 
 export interface PortfolioWidgetProps {
@@ -121,29 +120,39 @@ export function PortfolioWidget({
       ) : null}
       {snapshot ? (
         <FlexWidget
-          accessibilityLabel="Data provided by CoinGecko"
-          clickAction="OPEN_URI"
-          clickActionData={{ uri: COINGECKO_API_URI }}
           style={{
-            flexDirection: 'column',
+            alignItems: 'center',
+            flexDirection: 'row',
             height: 32 * scale,
-            justifyContent: 'flex-end',
             marginTop: (designHeight - 32) * scale,
-            paddingBottom: 7 * scale,
+            paddingBottom: 3 * scale,
             paddingLeft: 20 * scale,
-            paddingRight: 10 * scale,
           }}
         >
-          <Label
-            color={INK}
-            font="Figtree-SemiBold"
-            scale={scale}
-            size={10}
-            text={`${statusText(snapshot, isRefreshing, error)} · Data provided by CoinGecko`}
-          />
+          <FlexWidget
+            accessibilityLabel="Data provided by CoinGecko"
+            clickAction="OPEN_URI"
+            clickActionData={{ uri: COINGECKO_API_URI }}
+            style={{ height: 'match_parent', justifyContent: 'center' }}
+          >
+            <Label
+              color={INK}
+              font="Figtree-SemiBold"
+              scale={scale}
+              size={10}
+              text={`${widgetStatus(snapshot.updatedAt, isRefreshing, error)} · Data provided by CoinGecko`}
+            />
+          </FlexWidget>
+          <FlexWidget
+            accessibilityLabel="Refresh"
+            clickAction="REFRESH"
+            style={{ alignItems: 'center', height: 'match_parent', justifyContent: 'center', width: 30 * scale }}
+          >
+            <SvgWidget style={{ height: 14 * scale, width: 13 * scale }} svg={REFRESH_SVG(INK)} />
+          </FlexWidget>
         </FlexWidget>
       ) : null}
-      {address ? (
+      {address && !snapshot ? (
         <FlexWidget
           accessibilityLabel="Refresh"
           clickAction="REFRESH"
@@ -155,7 +164,7 @@ export function PortfolioWidget({
             width: REFRESH_WIDTH * scale,
           }}
         >
-          <SvgWidget style={{ height: 26 * scale, width: 24 * scale }} svg={ARROW} />
+          <SvgWidget style={{ height: 26 * scale, width: 24 * scale }} svg={REFRESH_SVG(INK)} />
         </FlexWidget>
       ) : null}
       {coins.length > 0 ? (
@@ -207,14 +216,6 @@ function countText(count: number) {
     return `${MAX_COUNTED_COINS}+ coins`
   }
   return count === 1 ? '1 coin' : `${count} coins`
-}
-
-function statusText(snapshot: PortfolioSnapshot, isRefreshing?: boolean, error?: string | null) {
-  if (isRefreshing) {
-    return 'Refreshing…'
-  }
-  const time = formatTime(snapshot.updatedAt)
-  return error ? `Refresh failed, ${time}` : time
 }
 
 function Total({ scale, text, width }: { scale: number; text: string; width: number }) {

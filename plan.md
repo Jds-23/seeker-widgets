@@ -6,6 +6,15 @@
 - Mock agreed in `design/widget-brainstorm.html`: see on widget → check → buy/sell → widget updates. Plus big wallets and price alerts.
 - Goal: ship it as a real app and enter the Superteam Seeker track. **Closes 16 Dec 05:29 IST.**
 
+## Status (15 Dec)
+
+- Judge-style review against the track brief done. Took from it: fresher widgets (Phase 11, done). Skipped for now: Seeker Genesis Token perk (real use = one-per-device check on the server, per Solana Mobile docs).
+- Phase 11 done, emulator-tested, pushed: widgets refresh when Tape opens, "Updated HH:MM" + circular refresh icon on every widget.
+- Phase 8: widget tour re-filmed with the new look; silent video rendered (`../tape-video/out/tape-demo.mp4`, 2:09).
+- Phase 7 (alerts) still waiting in PR #4: phone check, then your merge.
+- Phase 8 voice redone 15 Dec after your review: plain delivery (Inworld STABLE, no tags or dramatic pauses), 14 lines incl. new Approve + Sell lines, every screen text now matches the voice (Seeker title/question/end card, Seeker scene with .skr + verified badge, `gettape.fun` end card). Video 1:53 (`../tape-video/out/tape-demo-vo.mp4`), demo footage re-speeded so lines land on their widget.
+- Music in (15 Dec): `calm.mp3` extended to `calm-long.wav` with a crossfade, mixed at `--music-db -15`, ducked under the voice. No silence over 1s. You approved it 15 Dec. Left: the old-look gallery (take `d`) + Question scene widget picture.
+
 ## Status (14 Dec)
 
 - Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b, Phase 2.
@@ -212,6 +221,8 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 - [ ] **You:** limit the key in `google-services.json` to Firebase, in Google Cloud
 - [ ] **You:** merge the PR or not. After a merge, rebuild the signed APK with `EXPO_PUBLIC_ALERTS_URL` set
 
+When PR #4 merges: add the Price Alert widget to the app-open refresh in `use-refresh-widgets-on-open.ts`.
+
 ## Phase 8: Demo video (started)
 
 Lives in `../tape-video/`, outside this repo: the clips are large and this repo goes public. Style reference: the Tell demo video. ~2:10, 1080p, hard limit 3:00.
@@ -219,11 +230,15 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - [x] Deck in Tape's look, with cut, render and voice tools. Steps in its `README.md`
 - [x] Footage: widgets, coin + safety check, paste a link, real buy and sell of Pnut on mainnet
 - [x] Silent draft: `out/tape-demo-draft.mp4`
+- [x] 15 Dec: widget tour (take `a`) re-filmed with the new "Updated" label and refresh icon, plus a refresh tap ("Always fresh" caption). Silent render: `out/tape-demo.mp4` (2:09). Old files in `backup-2026-12-15/`. Still old look: widget gallery (take `d`, from `assets/widget-preview/`) and Coin Stack before the sell (take `c`)
 - [x] Script for Seeker: `vo/tape-demo/script.md`. Lines below
-- [ ] **You:** approve the script. No audio before that
-- [ ] Record all 12 lines, ~1,550 Inworld characters. The old line 1 says "Android", so it is recorded again
-- [ ] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with a plain drawn phone, `.skr` name and "Seeker verified"; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
-- [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption says "already there", but the widget can take a minute
+- [x] Script approved unchanged (15 Dec). Line 4 kept: "biggest winners" is said ~4s before Winners shows
+- [x] All 12 lines recorded, 1,551 Inworld characters, plugin at `/Users/devaf/woerk/inworld-ai-voice-skill` (voice Jason)
+- [x] `bun mux.ts` → `out/tape-demo-vo.mp4` (1:53) + `.srt`. Redone plain after review; deck scene lengths fit to the voice
+- [x] Music: `bun mux.ts --music assets/music/calm-long.wav --music-db -15`
+- [ ] Old look still in the video: widget gallery (take `d`) shows `assets/widget-preview/` pictures with the up arrow; Coin Stack before the sell (take `c`). Fix the gallery by new preview pictures, then re-film `d`. Same pictures are on gettape.fun + README
+- [x] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with `.skr` name chip and "Seeker verified" chip; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
+- [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption fixed ("on your home screen")
 - [ ] Match cuts to the voice, add captions, full check
 - [ ] **You:** upload it, then link it in the README + landing page
 
@@ -257,6 +272,7 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - Hosted on Cloudflare as Worker `tape-site`, same account as the proxy. Deploy: `bun run deploy` in `site/`. “Always Use HTTPS” is on.
 - Video: static assets ignore Range requests (tested live), so a file in `site/` may not play on iPhones. Link a poster to the uploaded video, or host the file elsewhere.
 - README links to it (done). Add the video link to the README once it's uploaded.
+- **Still live as of 15 Dec:** "APK coming soon" in `site/public/index.html:58` and `:292`; no download button, video or GitHub link yet. Fix after the release (Phase 10, step 2), before the video is shared.
 
 **Done when:** on a phone, logged out, `gettape.fun` loads, the video plays, and the APK downloads and installs.
 
@@ -264,6 +280,33 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 
 - **Code freeze 16 Dec 00:00 IST.** Rebuild signed APK, update release, README, screenshots, video, landing page.
 - Full run on phone from README link. **You** update submission by 02:00 IST.
+
+**Order, so no link is ever dead:**
+
+1. **You:** make the repo public. Signed build → GitHub release with `tape.apk`. Check `releases/latest/download/tape.apk` downloads logged out.
+2. Landing page: "APK coming soon" → Download APK button (release link), GitHub link. `bun run deploy` in `site/`.
+3. **You:** upload the video (YouTube, Loom or X, anyone with the link). Then add its link to the README + landing page, deploy again.
+4. **You:** submit on Superteam Earn with all four links:
+
+| Field             | Link                                                                         |
+| ----------------- | ---------------------------------------------------------------------------- |
+| GitHub repo       | `https://github.com/Jds-23/seeker-widgets` (public)                          |
+| APK               | `https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk` |
+| Demo video        | the uploaded video link                                                      |
+| Project / website | `https://gettape.fun`                                                        |
+
+- gettape.fun is the link for people (end card, X posts); judges install from the repo + APK links.
+- Post on X tagging @solanamobile, @coingecko_api, @superteam (track asks to build in public).
+
+## Phase 11: Fresher widgets (done, emulator-tested 15 Dec)
+
+**Why:** judge review: a 30-min refresh feels stale for a trading desk. Android won't refresh widgets more often, and a closed app can't hear screen unlocks.
+
+- Opening Tape refreshes every placed widget whose data is over 5 min old (`use-refresh-widgets-on-open.ts`, in `AppProviders`). One run at a time. Coming back to the front waits 2s first, since Android blocks the network right after the wallet app.
+- Every widget shows "Updated HH:MM" (clock time, never goes stale), "Refreshing…" or "Refresh failed · HH:MM" (`widgetStatus` in `widget-parts.tsx`).
+- Refresh icon is now a circular arrow (`REFRESH_SVG`). Front Page and Coin Stack footers get one next to their time; Coin Stack's top-right one stays only while loading or failed.
+
+**Done when:** on emulator, open Tape after 5 min → widgets refresh; within 5 min → no fetch; airplane mode → old data + "Refresh failed"; icon tap still refreshes.
 
 ## If late
 
@@ -277,6 +320,16 @@ Alerts go first. Then shrink the landing page to headline, video and download bu
 4. Phone: buy, approve, widget updates, sell all.
 5. Paste a coin address → right coin, market cap shown, buy your own amount.
 6. Airplane mode: widgets keep saved data, trade shows clear error.
+
+## Known bugs
+
+- **Blank widgets after an app update (open, found 15 Dec).** Some Tape widgets stay empty after the app is reinstalled over itself. Tapping the empty space still opens Tape.
+  - Seen on the emulator in 2 of 8 reinstalls of the `main` build, and 3 of 7 with price alerts. So alerts didn't cause it; too few runs to say if they make it more common.
+  - In bad runs, fewer widget redraw jobs finish than widgets placed (3 of 11 in the worst one). No crash in the log. Cause not found.
+  - First place to look: `HeadlessJsTaskWorker` in `react-native-android-widget`, when many widgets redraw while the app is still starting. A guess, not proven.
+  - Should fix itself at the next 30 min update. Not checked.
+  - To repeat: `adb install -r` the same APK, wait 25s, then look in `adb shell dumpsys appwidget` for Tape widgets without `views=`.
+  - Fix goes in its own branch + PR.
 
 ## Known risks
 
