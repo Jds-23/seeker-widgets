@@ -155,7 +155,8 @@
             }
           ]
         }
-      ]
+      ],
+      "./plugins/with-share-intent"
     ],
     "scheme": "tape",
     "slug": "tape",
