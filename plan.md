@@ -219,6 +219,7 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - [x] Deck in Tape's look, with cut, render and voice tools. Steps in its `README.md`
 - [x] Footage: widgets, coin + safety check, paste a link, real buy and sell of Pnut on mainnet
 - [x] Silent draft: `out/tape-demo-draft.mp4`
+- [x] 15 Dec: widget tour (take `a`) re-filmed with the new "Updated" label and refresh icon, plus a refresh tap ("Always fresh" caption). Silent render: `out/tape-demo.mp4` (2:09). Old files in `backup-2026-12-15/`. Still old look: widget gallery (take `d`, from `assets/widget-preview/`) and Coin Stack before the sell (take `c`)
 - [x] Script for Seeker: `vo/tape-demo/script.md`. Lines below
 - [ ] **You:** approve the script. No audio before that
 - [ ] Record all 12 lines, ~1,550 Inworld characters. The old line 1 says "Android", so it is recorded again
