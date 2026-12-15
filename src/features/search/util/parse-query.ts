@@ -1,6 +1,7 @@
 import { isAddress } from '@solana/kit'
 
 import { WRAPPED_SOL_MINT } from '@/features/portfolio/data-access/coingecko-portfolio'
+import { isSkrInput } from '@/features/wallet/data-access/resolve-wallet-input'
 
 const MAX_LENGTH = 300
 const MIN_NAME_LENGTH = 2
@@ -16,7 +17,11 @@ export const CASH_MINTS = new Set([
 ])
 
 export type SearchTarget =
-  { address: string; kind: 'address' } | { kind: 'name'; name: string } | { kind: 'none' } | { kind: 'short' }
+  | { address: string; kind: 'address' }
+  | { kind: 'name'; name: string }
+  | { kind: 'none' }
+  | { kind: 'short' }
+  | { kind: 'skr'; name: string }
 
 function findAddress(text: string) {
   const links = [...text.matchAll(CHAIN_LINK)]
@@ -45,6 +50,10 @@ export function parseQuery(text: string): SearchTarget {
   }
   if (isOther) {
     return { kind: 'none' }
+  }
+  const skrName = text.trim().split(/\s+/).find(isSkrInput)
+  if (skrName) {
+    return { kind: 'skr', name: skrName.toLowerCase() }
   }
   const name = text.trim().replace(/^\$/, '').trim().toLowerCase()
   return name.length < MIN_NAME_LENGTH ? { kind: 'short' } : { kind: 'name', name }

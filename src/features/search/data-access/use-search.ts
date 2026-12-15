@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react'
 
 import { fetchCoin } from '@/features/coin/data-access/coingecko-coin'
 import type { SearchTarget } from '@/features/search/util/parse-query'
+import { resolveWalletInput } from '@/features/wallet/data-access/resolve-wallet-input'
 
 import { findMintByPool, searchCoins } from './coingecko-search'
 
 const DEBOUNCE_MS = 400
 const MINUTE_MS = 60 * 1000
+const HOUR_MS = 60 * MINUTE_MS
 
 export function useAddressSearch(target: SearchTarget) {
   const address = target.kind === 'address' ? target.address : ''
@@ -44,5 +46,17 @@ export function useNameSearch(target: SearchTarget) {
     queryKey: ['search-name', name],
     retry: 1,
     staleTime: MINUTE_MS,
+  })
+}
+
+export function useSkrSearch(target: SearchTarget) {
+  const name = target.kind === 'skr' ? target.name : ''
+
+  return useQuery({
+    enabled: name !== '',
+    queryFn: () => resolveWalletInput(name),
+    queryKey: ['search-skr', name],
+    retry: 1,
+    staleTime: HOUR_MS,
   })
 }

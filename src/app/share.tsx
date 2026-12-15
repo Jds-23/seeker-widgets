@@ -5,7 +5,8 @@ import { ActivityIndicator, View } from 'react-native'
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { CoinUiPage } from '@/features/coin/ui/coin-ui-page'
-import { useAddressSearch } from '@/features/search/data-access/use-search'
+import { useAddressSearch, useSkrSearch } from '@/features/search/data-access/use-search'
+import { SearchUiWallet } from '@/features/search/ui/search-ui-wallet'
 import { limitQuery, parseQuery } from '@/features/search/util/parse-query'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
@@ -13,6 +14,7 @@ export default function Share() {
   const { text } = useLocalSearchParams<{ text?: string }>()
   const target = parseQuery(limitQuery(text ?? ''))
   const { data: mint, isError, refetch } = useAddressSearch(target)
+  const bySkr = useSkrSearch(target)
   const { foregroundColor } = useTheme()
 
   useEffect(() => {
@@ -21,6 +23,18 @@ export default function Share() {
     }
   }, [mint])
 
+  if (target.kind === 'skr') {
+    return (
+      <CoinUiPage>
+        <SearchUiWallet
+          error={bySkr.isFetching ? null : bySkr.error}
+          name={target.name}
+          onRetry={() => void bySkr.refetch()}
+          wallet={bySkr.data}
+        />
+      </CoinUiPage>
+    )
+  }
   if (target.kind === 'address' && mint !== null && !isError) {
     return (
       <CoinUiPage>
