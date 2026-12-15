@@ -8,7 +8,7 @@ interface TokensResponse {
 }
 
 export async function refreshAlertPrices() {
-  const mints = getAlerts().map(({ mint }) => mint)
+  const mints = [...new Set(getAlerts().map(({ mint }) => mint))]
   if (mints.length === 0) {
     return
   }

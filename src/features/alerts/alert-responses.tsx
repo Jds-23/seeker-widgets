@@ -36,9 +36,14 @@ export function AlertResponses() {
 
     const push = parseAlertPush(content.data)
     if (push) {
-      const { mint, side } = push
+      const { kind, mint, side } = push
       router.push({
-        params: actionIdentifier === TRADE_ACTION ? { mint, trade: side } : { mint },
+        params:
+          actionIdentifier !== TRADE_ACTION
+            ? { mint }
+            : kind === 'rug'
+              ? { amount: '100', mint, trade: 'sell' }
+              : { mint, trade: kind === 'whale' ? 'buy' : side },
         pathname: '/coin/[mint]',
       })
     }

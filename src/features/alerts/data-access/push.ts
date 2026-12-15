@@ -13,6 +13,7 @@ import {
 import { logError } from '@/lib/debug-log'
 
 import { ALERT_TASK } from './alert-task'
+import { setUpRugAlarm } from './rug-channel'
 
 const CHANNEL_ID = 'price-alerts'
 
@@ -56,6 +57,7 @@ export async function setUpPush(): Promise<void> {
     setTradeCategory('price_alert_sell', 'Sell half'),
     setTradeCategory('price_alert_buy', 'Buy'),
     registerTaskAsync(ALERT_TASK),
+    setUpRugAlarm(),
   ])
   for (const result of results) {
     if (result.status === 'rejected') {

@@ -6,6 +6,7 @@ import { View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { AlertsUiWalletLink } from '@/features/alerts/ui/alerts-ui-wallet-link'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { setLastConnectedAddress } from '@/features/portfolio/data-access/portfolio-store'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
@@ -43,6 +44,7 @@ export function WalletFeatureConnected({
             <Text>Activity</Text>
           </Button>
         </Link>
+        <AlertsUiWalletLink />
         <Link asChild href="/portfolio">
           <Button variant="outline">
             <Text>Track another wallet</Text>

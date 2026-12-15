@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 
+import { syncWatch } from '@/features/alerts/data-access/watch-store'
 import { formatError } from '@/features/wallet/util/format-error'
 import { renderCachedPortfolioWidgets } from '@/features/portfolio/widget/widget-task-handler'
 
@@ -13,6 +14,7 @@ export function useTrackPortfolio() {
       const snapshot = await fetchPortfolio(address)
       if (getWatchedAddress() === address) {
         setCachedSnapshot(snapshot)
+        void syncWatch(snapshot.holdings.map((holding) => holding.tokenAddress))
       }
       return snapshot
     },

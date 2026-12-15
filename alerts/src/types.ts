@@ -6,10 +6,11 @@ export interface Env {
 
 export interface AlertKey {
   token: string
-  mint: string
+  id: string
 }
 
 export interface Alert extends AlertKey {
+  mint: string
   symbol: string
   target: number
   isAbove: boolean

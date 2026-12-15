@@ -4,6 +4,7 @@ import { View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { AlertsUiWalletLink } from '@/features/alerts/ui/alerts-ui-wallet-link'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletFeatureConnected } from '@/features/wallet/wallet-feature-connected'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
@@ -42,6 +43,7 @@ export function WalletFeatureEntry() {
                   <Text>Track another wallet</Text>
                 </Button>
               </Link>
+              <AlertsUiWalletLink />
             </View>
           </View>
         )}

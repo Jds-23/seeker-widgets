@@ -12,11 +12,20 @@ import { TradeSheet } from '@/features/trade/trade-sheet'
 import { getSpendable, type TradeSide } from '@/features/trade/util/trade-plan'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
-export function TradeBar({ coin: { decimals, mint, symbol }, openSide }: { coin: Coin; openSide?: TradeSide }) {
+export function TradeBar({
+  coin: { decimals, mint, symbol },
+  openSide,
+  sellPercent,
+}: {
+  coin: Coin
+  openSide?: TradeSide
+  sellPercent?: bigint
+}) {
   const { account } = useMobileWallet()
   const { cluster } = useAppCluster()
   const [pendingSide, setPendingSide] = useState(openSide)
-  const [trade, setTrade] = useState<{ address: Address; side: TradeSide } | null>(null)
+  const [pendingPercent, setPendingPercent] = useState(sellPercent)
+  const [trade, setTrade] = useState<{ address: Address; percent?: bigint; side: TradeSide } | null>(null)
 
   if (cluster.id !== 'solana:mainnet') {
     return <Text className="text-center font-strong">Switch to Mainnet in Settings to trade.</Text>
@@ -30,10 +39,14 @@ export function TradeBar({ coin: { decimals, mint, symbol }, openSide }: { coin:
         <TradeButtons
           address={account.address}
           mint={mint}
-          onSkipPending={() => setPendingSide(undefined)}
+          onSkipPending={() => {
+            setPendingSide(undefined)
+            setPendingPercent(undefined)
+          }}
           onSelect={(side) => {
             setPendingSide(undefined)
-            setTrade({ address: account.address, side })
+            setPendingPercent(undefined)
+            setTrade({ address: account.address, percent: pendingPercent, side })
           }}
           pendingSide={pendingSide}
         />
@@ -45,6 +58,7 @@ export function TradeBar({ coin: { decimals, mint, symbol }, openSide }: { coin:
           address={trade.address}
           coin={{ decimals, mint, symbol }}
           onClose={() => setTrade(null)}
+          sellPercent={trade.percent}
           side={trade.side}
         />
       ) : null}
