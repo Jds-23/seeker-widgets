@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking'
 import { View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
+import { AlertButton } from '@/features/alerts/alert-button'
 import type { Coin } from '@/features/coin/data-access/coingecko-coin'
 import { useCoinChart, useCoinSafety } from '@/features/coin/data-access/use-coin'
 import { CoinUiChart } from '@/features/coin/ui/coin-ui-chart'
@@ -67,6 +68,8 @@ export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now
       </View>
 
       <CoinUiChart ageMs={isSol || poolCreatedAt === null ? null : now - poolCreatedAt} ink={ink} mint={mint} />
+
+      <AlertButton coin={coin} />
 
       {graduationPct !== null && isYoung ? <CoinGraduation graduationPct={graduationPct} /> : null}
 

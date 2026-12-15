@@ -2,6 +2,7 @@ import { View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
+import { PRICE_ALERT_WIDGET_NAME } from '@/features/alerts/widget/price-alert-widget'
 import { WIDGETS } from '@/features/memes/util/widget-catalog'
 import { FRONT_PAGE_WIDGET_NAME } from '@/features/news/widget/front-page-widget'
 
@@ -24,7 +25,9 @@ export function OnboardingUiAdded({
   const tapHint =
     widgetName === FRONT_PAGE_WIDGET_NAME
       ? 'Tap the chart on it to open SOL here.'
-      : 'Tap any coin on it to open that coin here.'
+      : widgetName === PRICE_ALERT_WIDGET_NAME
+        ? 'Tap it to pick a coin and name your price.'
+        : 'Tap any coin on it to open that coin here.'
 
   return (
     <OnboardingUiPage

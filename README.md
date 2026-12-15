@@ -1,6 +1,6 @@
 ![Tape: a trading desk on your Seeker home screen](docs/assets/readme-header.png)
 
-**Tape puts a small trading desk on your Android home screen.** Six widgets show Solana news, new coins, trending memes, the day's winners, what big wallets bought and what your own wallet is worth. Tap a coin to check it, then buy or sell it with your own wallet, through Jupiter. All market data comes from the CoinGecko API.
+**Tape puts a small trading desk on your Android home screen.** Seven widgets show Solana news, new coins, trending memes, the day's winners, what big wallets bought, what your own wallet is worth and how close a coin is to your price. Tap a coin to check it, then buy or sell it with your own wallet, through Jupiter. All market data comes from the CoinGecko API.
 
 🌐 Website: [gettape.fun](https://gettape.fun) · 📱 Android APK: [`tape.apk`](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk) (arm64 and x86_64)
 
@@ -24,9 +24,11 @@ The phone's home screen is the one place you already look all day, and it shows 
 - **Winners widget.** The day's three biggest gains, on a podium.
 - **Big Wallets widget.** Coins that big wallets bought in the last hour. Bigger bubble, bigger buy; nearer the top, more recent.
 - **Coin Stack widget.** What a wallet is worth, its 24h move and its top five coins.
+- **Price Alert widget.** Your coin walks toward the price you picked, and the widget turns red when it gets there.
 - **Coin screen.** Price, chart, market cap, liquidity, holders and a safety check. A missing check reads "Not checked", never "safe". It also shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
 - **Paste or search.** A coin's address, a pump.fun or DexScreener link, or a name opens the coin.
 - **Buy and sell.** Live quote with the least you'll get, price impact and fees. Pick a preset or type your own amount. Your wallet app signs every trade.
+- **Price alerts.** Pick one of six targets. When the price gets there you get a notification, even with Tape closed. Its button opens the trade, filled in. Nothing sells by itself.
 - **Am I up?** Profit and average buy price on coins you bought, in the wallet and on the coin.
 
 ## How it works
@@ -68,7 +70,7 @@ The top buyer is left out as a likely bot if it has traded over 1,000 tokens or 
 
 ### Safety check
 
-Shown on every coin except SOL ([`CoinSafetyCheck`](src/features/coin/ui/coin-ui-details.tsx#L134)).
+Shown on every coin except SOL ([`CoinSafetyCheck`](src/features/coin/ui/coin-ui-details.tsx#L137)).
 
 | Row                   | Answer                                         |
 | --------------------- | ---------------------------------------------- |
@@ -96,9 +98,18 @@ Profit and average buy price show only when CoinGecko's records cover at least 9
 | "The price moved too much or the coin blocked the trade, so Solana reversed it. Only the network fee was spent." | The trade failed on Solana                                               |
 | "Check your wallet activity"                                                                                     | No clear answer. It may still go through, so Tape doesn't call it failed |
 
+### Price alerts
+
+A second Worker, [`alerts`](alerts), checks prices every 30 seconds while any alert exists, and sends one Firebase notification when a price is reached ([`Alerts`](alerts/src/alerts.ts#L24)).
+
+- It stores the phone's notification token, the coin and its symbol, the target price, and whether the button says "Sell half" or "Buy". Never your wallet address.
+- Up to 10 alerts per phone and 100 coins overall. An alert is deleted once it's sent, or after 30 days.
+- A price that jumps past your target and back within 30 seconds can be missed.
+- If you force-stop Tape, Android blocks its notifications until you open it again.
+
 ## Built with CoinGecko
 
-All market data in Tape comes from CoinGecko: prices, charts, headlines and wallet values. Only the swap quotes come from Jupiter. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the API key never ships in the app.
+All market data in Tape comes from CoinGecko: prices, charts, headlines and wallet values. Only the swap quotes come from Jupiter. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the API key never ships in the app. Price alerts are the exception: their own Worker in [`alerts`](alerts) calls CoinGecko directly.
 
 | What Tape shows                                            | CoinGecko endpoint                                            | Code                                                                                                                                                         |
 | ---------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -111,6 +122,7 @@ All market data in Tape comes from CoinGecko: prices, charts, headlines and wall
 | Mint and freeze authority, holders, trust score, links     | `/onchain/networks/solana/tokens/{address}/info`              | [`fetchCoinSafety`](src/features/coin/data-access/coingecko-coin.ts#L156)                                                                                    |
 | Coin and portfolio charts                                  | `/onchain/networks/solana/tokens/{address}/ohlcv/{timeframe}` | [`fetchTokenCloses`](src/features/portfolio/data-access/coingecko-portfolio.ts#L176)                                                                         |
 | Big buys and sells in the last hour                        | `/onchain/networks/solana/tokens/{address}/trades`            | [`fetchLastHourTrades`](src/features/whales/data-access/coingecko-whales.ts#L67)                                                                             |
+| Prices for alerts                                          | `/onchain/simple/networks/solana/token_price/{addresses}`     | [`fetchPrices`](alerts/src/prices.ts#L7)                                                                                                                     |
 | Wallet value and holdings                                  | `/onchain/wallets/{address}/balances`                         | [`fetchPortfolio`](src/features/portfolio/data-access/coingecko-portfolio.ts#L119)                                                                           |
 | Profit per coin, a top buyer's profit, spotting bots       | `/onchain/wallets/{address}/pnl`                              | [`fetchPortfolio`](src/features/portfolio/data-access/coingecko-portfolio.ts#L119), [`fetchWallet`](src/features/whales/data-access/coingecko-whales.ts#L93) |
 | Finding a coin by name, link or pool address               | `/onchain/search/pools`                                       | [`searchCoins`](src/features/search/data-access/coingecko-search.ts#L69), [`findMintByPool`](src/features/search/data-access/coingecko-search.ts#L53)        |
@@ -164,6 +176,12 @@ You need Node.js, [Bun](https://bun.sh) for the Worker, and the Android SDK.
    npm run android
    ```
 
+Price alerts are optional. Without `EXPO_PUBLIC_ALERTS_URL`, the app hides them. To run your own:
+
+1. In Firebase, add an Android app with the package name `com.jds23.tape` (or your own), and replace `google-services.json` with yours. It ships inside the APK, so it isn't secret. Limit its API key to the Firebase Installations and FCM Registration APIs in Google Cloud.
+2. Create a service account key in Firebase and keep it out of the repo. Put `COINGECKO_API_KEY` and `FCM_SERVICE_ACCOUNT` (the whole JSON file, on one line in single quotes) in `alerts/.dev.vars`, which is gitignored.
+3. Run `bun install` and `bun run deploy --secrets-file .dev.vars` in `alerts/`, then set `EXPO_PUBLIC_ALERTS_URL` in `.env` to the URL it prints.
+
 Tape uses native modules, so it needs this development build and does not run in Expo Go.
 
 ### Build a signed APK
@@ -190,14 +208,15 @@ The `read` line is for zsh. The APK lands in `android/app/build/outputs/apk/rele
 ## Layout
 
 - `src/app/`: screens and links, with Expo Router.
-- `src/features/`: one folder per feature: `news`, `memes`, `whales`, `portfolio`, `coin`, `search`, `trade`, `wallet`, `onboarding` and more. Widgets live in each feature's `widget/` folder.
+- `src/features/`: one folder per feature: `news`, `memes`, `whales`, `portfolio`, `coin`, `search`, `trade`, `alerts`, `wallet`, `onboarding` and more. Widgets live in each feature's `widget/` folder.
 - `src/lib/`: colours, fonts, the CoinGecko client and shared widget parts.
 - `proxy/`: Cloudflare Worker that calls CoinGecko and Jupiter and holds the API keys.
+- `alerts/`: Cloudflare Worker that watches prices and sends the alert notifications.
 - `site/`: the landing page at [gettape.fun](https://gettape.fun).
 
 ## Built during the hackathon vs. reused
 
-The widgets, coin screen, search, trading, big wallets, onboarding, `proxy/` and `site/` were written during the hackathon (see the commit history). The project started from an Expo template for Solana Mobile wallets, which already had wallet connect and sign-in, the `.skr` name, the "Seeker verified" badge and wallet activity.
+The widgets, coin screen, search, trading, big wallets, onboarding, price alerts, `proxy/`, `alerts/` and `site/` were written during the hackathon (see the commit history). The project started from an Expo template for Solana Mobile wallets, which already had wallet connect and sign-in, the `.skr` name, the "Seeker verified" badge and wallet activity.
 
 Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@wallet-ui/react-native-kit](https://wallet-ui.dev/), [react-native-android-widget](https://github.com/sAleksovski/react-native-android-widget), [Uniwind](https://uniwind.dev/), the CoinGecko API, the [Jupiter](https://jup.ag) Swap API and [Cloudflare Workers](https://workers.cloudflare.com). Fonts: Anybody and Figtree.
 
@@ -208,7 +227,8 @@ Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@w
 - **Widgets aren't live.** They update about every 30 minutes, whenever you open Tape, or when you tap refresh.
 - **Big wallet totals can be low.** Tape reads the latest big trades from the last hour and leaves out likely bots.
 - **Not on an app store yet.** Install is the APK.
-- **Next:** price alerts on the home screen.
+- **Price alerts are new.** They have been tested on an emulator, not on a Seeker.
+- **Next:** a list of all your alerts in one place.
 
 ## Team
 

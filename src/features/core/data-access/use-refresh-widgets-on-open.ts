@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { AppState } from 'react-native'
 
+import { priceAlertWidget } from '@/features/alerts/widget/price-alert-task-handler'
 import { frontPageWidget } from '@/features/news/widget/front-page-task-handler'
 import { launchBoardWidget } from '@/features/memes/widget/launch-board-task-handler'
 import { trendingWidget } from '@/features/memes/widget/trending-task-handler'
@@ -26,6 +27,7 @@ async function refreshPlacedWidgets(delayMs = 0) {
       refreshPlacedSnapshotWidget(trendingWidget),
       refreshPlacedSnapshotWidget(winnersWidget),
       refreshPlacedSnapshotWidget(bigWalletsWidget),
+      refreshPlacedSnapshotWidget(priceAlertWidget),
       refreshPlacedPortfolioWidgets(),
     ])
   } finally {

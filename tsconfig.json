@@ -8,5 +8,5 @@
     "strict": true
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-  "exclude": ["node_modules", "android", "ios", "proxy", "site"]
+  "exclude": ["node_modules", "android", "ios", "proxy", "alerts", "site"]
 }

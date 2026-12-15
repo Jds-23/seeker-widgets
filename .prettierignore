@@ -12,5 +12,8 @@ agent
 src/uniwind-types.d.ts
 proxy/.cloudflare
 proxy/.wrangler
+alerts/.cloudflare
+alerts/.wrangler
 site/.cloudflare
 site/.wrangler
+google-services.json

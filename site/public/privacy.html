@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy | Tape</title>
+    <meta name="description" content="What Tape collects, where it goes and how to delete it." />
+    <link rel="canonical" href="https://gettape.fun/privacy" />
+    <meta name="theme-color" content="#ffd400" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/img/favicon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="launch">
+    <main class="wrap legal">
+      <p>
+        <a class="brand" href="/">
+          <svg class="mark" viewBox="-84 -70 168 146" fill="currentColor" aria-hidden="true">
+            <path
+              d="M-84 -70H84V-8H32V76L16 54L0 76L-16 54L-32 76V-8H-84ZM-67 -39A13 13 0 1 0 -41 -39A13 13 0 1 0 -67 -39ZM-13 -39A13 13 0 1 0 13 -39A13 13 0 1 0 -13 -39ZM41 -39A13 13 0 1 0 67 -39A13 13 0 1 0 41 -39Z"
+            />
+          </svg>
+          Tape
+        </a>
+      </p>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated 15 December 2026</p>
+
+      <p class="lead">
+        Tape has no accounts, no ads and no analytics. It never sees your private keys. This page lists everything that
+        leaves your phone, and where it goes.
+      </p>
+
+      <h2>What stays on your phone</h2>
+      <p>
+        Tape saves your connected wallet address, your settings and the last data shown on each widget on your phone.
+        Uninstalling Tape or clearing its data deletes all of it. Disconnecting your wallet in the Wallet tab removes
+        the wallet address.
+      </p>
+
+      <h2>What leaves your phone</h2>
+      <ul>
+        <li>
+          <strong>Market data requests.</strong> Widgets and coin screens ask our server (a Cloudflare Worker) for
+          prices, charts, news and coin details. It passes the request on to
+          <a href="https://www.coingecko.com/en/privacy">CoinGecko</a> and keeps the answer for a short time. Coin
+          addresses and search terms are sent this way.
+        </li>
+        <li>
+          <strong>Your public wallet address.</strong> If you connect a wallet, its address goes through our server to
+          CoinGecko to get your balances and profit. It also goes to the Solana network to check for a Seeker Genesis
+          Token and a .skr name. A wallet address is public on Solana already.
+        </li>
+        <li>
+          <strong>Trades.</strong> When you ask for a quote, your wallet address and the trade amount go through our
+          server to <a href="https://jup.ag/privacy-policy">Jupiter</a>. Your wallet app signs the trade. The signed
+          transaction then goes through our server to Jupiter, which sends it to Solana, where it is public.
+        </li>
+        <li>
+          <strong>Price alerts.</strong> When you set an alert, our alerts server saves your phone's notification token,
+          the coin, its symbol, your target price and the button type. It never saves your wallet address. An alert is
+          deleted when it fires, when you remove it in Tape, or after 30 days. Notifications are delivered by
+          <a href="https://firebase.google.com/support/privacy">Google Firebase Cloud Messaging</a>.
+        </li>
+        <li>
+          <strong>Your IP address.</strong> Like any website, our servers see your IP address. We use it only to limit
+          how many requests one phone can make per minute, and we don't keep it.
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> runs our servers.
+        </li>
+      </ul>
+
+      <h2>What we don't do</h2>
+      <p>
+        We don't sell or share your data for advertising. We don't build a profile of you. We don't ask for your name,
+        email or phone number. We never see or store private keys or seed phrases.
+      </p>
+
+      <h2>Other services</h2>
+      <p>
+        CoinGecko, Jupiter, Cloudflare, Google and Solana RPC providers handle data under their own privacy policies.
+        Your wallet app is made by someone else and has its own policy.
+      </p>
+
+      <h2>Children</h2>
+      <p>Tape is not meant for anyone under 18.</p>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, we'll update this page and the date at the top.</p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions or requests about your data:
+        <a href="mailto:joydeepsingha.tell@gmail.com">joydeepsingha.tell@gmail.com</a>
+      </p>
+
+      <p class="legal-links"><a href="/">Home</a> · <a href="/terms">Terms of Use</a></p>
+    </main>
+  </body>
+</html>

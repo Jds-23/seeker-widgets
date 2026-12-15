@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "19294893052",
+    "project_id": "incept-68405",
+    "storage_bucket": "incept-68405.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:19294893052:android:e8f5321e0a6939925fb879",
+        "android_client_info": {
+          "package_name": "com.jds23.tape"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-Btc9hWMLxMN-5N8-9Zq1iFcQ3Qn7EdQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -27,6 +27,7 @@
 - Phase 6c done on the emulator, Worker deployed. **Open on a phone: buy your own amount, then check “You’re up” on that coin.**
 - Phase 8 (video) started: real buy + sell filmed on the emulator, silent draft rendered, script updated for Seeker. **Open: you approve the script, then voice.**
 - Phase 9 (landing page) live at gettape.fun, code in `site/`. **Open: swap “APK coming soon” for the real download after the release, show the GitHub link, add the video, check on a phone.**
+- Phase 7 (price alerts) built and tested on the emulator, waits in a PR. **Open: check it on a phone, then you merge or not.**
 - **Next, you: approve the video script; keystore + signed build (README, "Build a signed APK"); make repo public; release; submit.**
 
 ## Rules
@@ -37,6 +38,7 @@
 - Handover coding implementation to subagents.
 - Only single line commit. (No body, no co-author trailer.)
 - No tests in CI. (No CI exists; none added.)
+- Price alerts never go straight to `main`: push branch `alerts`, open a PR, only you merge it.
 
 ## How we work
 
@@ -50,11 +52,11 @@
 | Topic                 | Decision                                                                                        |
 | --------------------- | ----------------------------------------------------------------------------------------------- |
 | Name                  | **Tape**. Package `com.jds23.tape`, links `tape://`. Package can't change after a store release |
-| Delivery              | Commit straight to `main`                                                                       |
+| Delivery              | Commit straight to `main`. Price alerts: PR only                                                |
 | Made for              | Seeker. Say "made for Seeker", never "tested on Seeker" until we have tried one                 |
 | Landing page          | `gettape.fun`                                                                                   |
 | Big buy               | ≥1% of coin's liquidity, min $500, last hour                                                    |
-| Alerts                | Planned separately, after 6b + 6c                                                               |
+| Alerts                | Built on branch `alerts`, PR only                                                               |
 | Onboarding            | Wallet first, always skippable. Add SOL is optional                                             |
 | Auto-sell             | Not before the contest: coins would move to a vault held by another company                     |
 | Template demo screens | Removed                                                                                         |
@@ -206,18 +208,18 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 
 **Done when:** on emulator, a real address, pump.fun link, DexScreener link and junk text all behave; market cap matches GeckoTerminal; 1H chart works on a coin under 1 hour old; amounts 0, too much and 9 decimals are handled; profit checked on a public test wallet.
 
-## Phase 7: Price alerts (plan again after 6b + 6c)
+## Phase 7: Price alerts (built, in a PR)
 
-Earlier draft, to be reviewed on the board first.
+**Why:** nothing called you back when a coin hit your price. Board: story "Tell me when it hits my price".
 
-- **You:** free Firebase project for `com.jds23.tape`; `google-services.json` for the app; service account key as Worker secret.
-- **First, 30 min:** test push reaches your phone with app killed. Fails → stop, leave alerts out.
-- Worker: `POST` / `DELETE /alerts`, one SQLite Durable Object. Alarm every 30s, only while alerts exist. One price call covers all watched coins.
-- Stores push token, coin, target. No wallet address. Max 10 alerts per phone. Marked fired before sending, so no duplicates.
-- Always reschedule the alarm, even after an error, or checks stop.
-- App: `expo-notifications`, six presets, alert widget, tap opens filled-in trade. "Sell half" button on notification only if it works remotely on Android; docs don't confirm it.
-
-**Done when:** alert near current price arrives once, phone locked, app killed.
+- Own Worker `alerts/` (`tape-alerts`), so the live one isn't touched. Checks every 30s while alerts exist, sends one Firebase push, then deletes the alert. Stores no wallet address. 10 alerts per phone, 100 coins overall, 30 days.
+- `src/features/alerts/`: button on the coin screen, six presets, notification with "Sell half" or "Buy", `PriceAlert` widget.
+- No `EXPO_PUBLIC_ALERTS_URL` → alerts are hidden.
+- [x] Emulator, release build, app closed: real alert arrives, widget turns red, tap opens the coin, button opens the filled-in trade
+- [x] Change, remove, no internet, notifications refused, 11th alert
+- [ ] **You:** phone locked and Tape closed, one alert arrives; "Sell half" opens Phantom or Solflare
+- [ ] **You:** limit the key in `google-services.json` to Firebase, in Google Cloud
+- [ ] **You:** merge the PR or not. After a merge, rebuild the signed APK with `EXPO_PUBLIC_ALERTS_URL` set
 
 When PR #4 merges: add the Price Alert widget to the app-open refresh in `use-refresh-widgets-on-open.ts`.
 
@@ -341,4 +343,4 @@ Alerts go first. Then shrink the landing page to headline, video and download bu
 None block the release.
 
 1. "See the intro again" in Settings, for the video + judges?
-2. Alerts: in the contest build or after? Needs your Firebase project. Suggest after.
+2. Alerts: merge before or after the contest?

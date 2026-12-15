@@ -39,7 +39,7 @@ export function OnboardingUiStart({ onAdded, onFinish }: { onAdded: (name: strin
       }
       tone="paper"
     >
-      <OnboardingUiTitle description="No wallet needed. Swipe to see all five.">Start with a widget</OnboardingUiTitle>
+      <OnboardingUiTitle description="No wallet needed. Swipe to see them all.">Start with a widget</OnboardingUiTitle>
       <OnboardingUiCarousel onPageChange={handlePageChange} page={page} widgets={START_WIDGETS} />
       {result === 'unsupported' ? null : (
         <View className="gap-1">

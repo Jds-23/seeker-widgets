@@ -4,6 +4,9 @@ import 'expo-router/entry'
 
 import { registerWidgetConfigurationScreen, registerWidgetTaskHandler } from 'react-native-android-widget'
 
+import './src/features/alerts/data-access/alert-task'
+import { priceAlertTaskHandler } from './src/features/alerts/widget/price-alert-task-handler'
+import { PRICE_ALERT_WIDGET_NAME } from './src/features/alerts/widget/price-alert-widget'
 import { LAUNCH_BOARD_WIDGET_NAME } from './src/features/memes/widget/launch-board-widget'
 import { launchBoardTaskHandler } from './src/features/memes/widget/launch-board-task-handler'
 import { trendingTaskHandler } from './src/features/memes/widget/trending-task-handler'
@@ -25,6 +28,8 @@ registerWidgetTaskHandler((props) => {
       return frontPageTaskHandler(props)
     case LAUNCH_BOARD_WIDGET_NAME:
       return launchBoardTaskHandler(props)
+    case PRICE_ALERT_WIDGET_NAME:
+      return priceAlertTaskHandler(props)
     case TRENDING_WIDGET_NAME:
       return trendingTaskHandler(props)
     case WINNERS_WIDGET_NAME:
