@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { isAddress } from '@solana/kit'
+import { type Address, isAddress } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import * as Clipboard from 'expo-clipboard'
 import { useEffect, useState } from 'react'
@@ -21,6 +21,8 @@ import { formatTime } from '@/features/portfolio/util/format-portfolio'
 import { isEmptyPortfolio } from '@/features/portfolio/util/is-empty-portfolio'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { isSkrInput, resolveWalletInput } from '@/features/wallet/data-access/resolve-wallet-input'
+import { useGetPrimarySkrDomain } from '@/features/wallet/data-access/use-get-primary-skr-domain'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatError } from '@/features/wallet/util/format-error'
 import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert'
@@ -90,12 +92,13 @@ function PortfolioWalletHeader({
   snapshot: PortfolioSnapshot
 }) {
   const { tintColor } = useTheme()
+  const { data: skrDomain } = useGetPrimarySkrDomain(snapshot.address as Address)
 
   return (
     <View className="flex-row items-center gap-2">
       <Ionicons color={tintColor} name="wallet-outline" size={18} />
       <View className="flex-1">
-        <Text className="font-strong">{ellipsify(snapshot.address, 4)}</Text>
+        <Text className="font-strong">{skrDomain ?? ellipsify(snapshot.address, 4)}</Text>
         <Text className="text-xs text-muted-foreground">
           {isRefreshing ? 'Refreshing…' : `Updated ${formatTime(snapshot.updatedAt)}`}
         </Text>
@@ -126,19 +129,40 @@ function PortfolioWalletPicker({
   const { account } = useMobileWallet()
   const { backgroundColor } = useTheme()
   const [address, setAddress] = useState(() => initialAddress ?? account?.address ?? '')
+  const [isResolving, setIsResolving] = useState(false)
+  const [resolveError, setResolveError] = useState<string | null>(null)
   const trimmed = address.trim()
-  const isValid = isAddress(trimmed)
+  const isValid = isAddress(trimmed) || isSkrInput(trimmed)
+  const isBusy = isPending || isResolving
+
+  async function submit() {
+    setIsResolving(true)
+    setResolveError(null)
+    try {
+      const wallet = await resolveWalletInput(trimmed)
+      onSubmit(wallet.address)
+    } catch (caught) {
+      setResolveError(formatError(caught))
+    } finally {
+      setIsResolving(false)
+    }
+  }
+
+  function changeAddress(text: string) {
+    setAddress(text)
+    setResolveError(null)
+  }
 
   return (
     <Card className="w-full border-t-0 pt-2">
       <CardContent className="gap-3">
         <CardTitle>Wallet to track</CardTitle>
         <CardDescription>
-          Any Solana mainnet address. You get its value chart here, and the Coin Stack widget on your home screen
-          follows it.
+          Any Solana mainnet address or .skr name. You get its value chart here, and the Coin Stack widget on your home
+          screen follows it.
         </CardDescription>
         {account && account.address !== trimmed ? (
-          <Button disabled={isPending} onPress={() => onSubmit(account.address)}>
+          <Button disabled={isBusy} onPress={() => onSubmit(account.address)}>
             <Ionicons color={backgroundColor} name="flash-outline" size={18} />
             <Text>Track connected wallet ({ellipsify(account.address, 4)})</Text>
           </Button>
@@ -146,25 +170,26 @@ function PortfolioWalletPicker({
         <Input
           autoCapitalize="none"
           autoCorrect={false}
-          onChangeText={setAddress}
-          onSubmitEditing={() => isValid && onSubmit(trimmed)}
-          placeholder="Solana address"
+          onChangeText={changeAddress}
+          onSubmitEditing={() => isValid && !isBusy && void submit()}
+          placeholder="Solana address or name.skr"
           returnKeyType="go"
           value={address}
         />
         {trimmed.length > 0 && !isValid ? (
-          <Text className="text-sm text-destructive">Not a valid Solana address</Text>
+          <Text className="text-sm text-destructive">Not a valid Solana address or .skr name</Text>
         ) : null}
+        {resolveError ? <Text className="text-sm text-destructive">{resolveError}</Text> : null}
         <View className="flex-row gap-2">
           <Button
             className="flex-1"
-            onPress={() => void Clipboard.getStringAsync().then((text) => setAddress(text.trim()))}
+            onPress={() => void Clipboard.getStringAsync().then((text) => changeAddress(text.trim()))}
             variant="outline"
           >
             <Text>Paste</Text>
           </Button>
-          <Button className="flex-1" disabled={!isValid || isPending} onPress={() => onSubmit(trimmed)}>
-            <Text>{isPending ? 'Loading…' : 'Track'}</Text>
+          <Button className="flex-1" disabled={!isValid || isBusy} onPress={() => void submit()}>
+            <Text>{isBusy ? 'Loading…' : 'Track'}</Text>
           </Button>
         </View>
         {onCancel ? (

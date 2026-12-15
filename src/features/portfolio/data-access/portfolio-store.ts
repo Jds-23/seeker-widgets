@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { createMMKV, useMMKVString } from 'react-native-mmkv'
 
+import type { WalletTarget } from '@/features/wallet/data-access/resolve-wallet-input'
+
 import type { BackfillQuery, PortfolioSnapshot, ValuePoint } from './coingecko-portfolio'
 
 // Separate storage so the widget's headless task can read it without loading the app's providers.
@@ -151,4 +153,54 @@ export function getLastConnectedAddress() {
 
 export function setLastConnectedAddress(address: string) {
   storage.set(LAST_CONNECTED_KEY, address)
+}
+
+const PENDING_FOLLOW_KEY = 'pending-follow'
+const PENDING_FOLLOW_MAX_AGE_MS = 10 * 60 * 1000
+const WIDGET_SNAPSHOT_KEY = /^widget:(\d+):snapshot$/
+
+const widgetWalletKey = (widgetId: number) => `widget:${widgetId}:wallet`
+const widgetSnapshotKey = (widgetId: number) => `widget:${widgetId}:snapshot`
+
+export function getWidgetWallet(widgetId: number): WalletTarget | null {
+  return readJson<WalletTarget>(widgetWalletKey(widgetId))
+}
+
+export function setWidgetWallet(widgetId: number, wallet: WalletTarget) {
+  if (wallet.address !== getWidgetWallet(widgetId)?.address) {
+    storage.remove(widgetSnapshotKey(widgetId))
+  }
+  storage.set(widgetWalletKey(widgetId), JSON.stringify(wallet))
+}
+
+export function clearWidgetWallet(widgetId: number) {
+  storage.remove(widgetWalletKey(widgetId))
+  storage.remove(widgetSnapshotKey(widgetId))
+}
+
+export function getWidgetSnapshot(widgetId: number): PortfolioSnapshot | null {
+  const snapshot = readJson<PortfolioSnapshot>(widgetSnapshotKey(widgetId))
+  return snapshot && snapshot.address === getWidgetWallet(widgetId)?.address ? snapshot : null
+}
+
+export function setWidgetSnapshot(widgetId: number, snapshot: PortfolioSnapshot) {
+  storage.set(widgetSnapshotKey(widgetId), JSON.stringify(snapshot))
+}
+
+export function getFollowedSnapshots(): PortfolioSnapshot[] {
+  return storage
+    .getAllKeys()
+    .map((key) => WIDGET_SNAPSHOT_KEY.exec(key)?.[1])
+    .map((id) => (id ? getWidgetSnapshot(Number(id)) : null))
+    .filter((snapshot) => snapshot !== null)
+}
+
+export function setPendingFollow(wallet: WalletTarget) {
+  storage.set(PENDING_FOLLOW_KEY, JSON.stringify({ savedAt: Date.now(), wallet }))
+}
+
+export function takePendingFollow(): WalletTarget | null {
+  const pending = readJson<{ savedAt: number; wallet: WalletTarget }>(PENDING_FOLLOW_KEY)
+  storage.remove(PENDING_FOLLOW_KEY)
+  return pending && Date.now() - pending.savedAt < PENDING_FOLLOW_MAX_AGE_MS ? pending.wallet : null
 }

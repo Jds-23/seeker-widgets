@@ -1,12 +1,31 @@
 import type { WidgetInfo, WidgetTaskHandlerProps } from 'react-native-android-widget'
-import { getWidgetInfo, requestPinWidget, requestWidgetUpdate } from 'react-native-android-widget'
-
-import { fetchPortfolio, fetchTokenLogos } from '@/features/portfolio/data-access/coingecko-portfolio'
 import {
+  getWidgetInfo,
+  requestPinWidget,
+  requestWidgetUpdate,
+  requestWidgetUpdateById,
+} from 'react-native-android-widget'
+
+import {
+  fetchPortfolio,
+  fetchTokenLogos,
+  type PortfolioSnapshot,
+} from '@/features/portfolio/data-access/coingecko-portfolio'
+import {
+  clearWidgetWallet,
   getCachedSnapshot,
+  getFollowedSnapshots,
   getWatchedAddress,
+  getWidgetSnapshot,
+  getWidgetWallet,
   setCachedSnapshot,
+  setPendingFollow,
+  setWidgetSnapshot,
+  setWidgetWallet,
+  takePendingFollow,
 } from '@/features/portfolio/data-access/portfolio-store'
+import type { WalletTarget } from '@/features/wallet/data-access/resolve-wallet-input'
+import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { formatError } from '@/features/wallet/util/format-error'
 import { getLogos, refreshLogos } from '@/lib/logos'
 import { FRESH_MS } from '@/lib/snapshot-widget'
@@ -17,6 +36,7 @@ import { MAX_COINS, PORTFOLIO_WIDGET_NAME, PortfolioWidget, type PortfolioWidget
 const LOGOS_TIMEOUT_MS = 5000
 
 type RenderState = Omit<PortfolioWidgetProps, 'height' | 'logos' | 'width'>
+type RenderWidget = WidgetTaskHandlerProps['renderWidget']
 
 export function renderPortfolio({ height, width }: Pick<WidgetInfo, 'height' | 'width'>, state: RenderState) {
   return <PortfolioWidget {...state} height={height} logos={getLogos()} width={width} />
@@ -26,21 +46,42 @@ function cachedState(error?: string | null): RenderState {
   return { address: getWatchedAddress(), error, snapshot: getCachedSnapshot() }
 }
 
+function followedState(widgetId: number, wallet: WalletTarget, error?: string | null): RenderState {
+  return {
+    address: wallet.address,
+    error,
+    followLabel: wallet.label ?? ellipsify(wallet.address, 4),
+    snapshot: getWidgetSnapshot(widgetId),
+  }
+}
+
+function widgetState(widgetId: number, ownState: RenderState = cachedState()): RenderState {
+  const wallet = getWidgetWallet(widgetId)
+  return wallet ? followedState(widgetId, wallet) : ownState
+}
+
+function portfolioMints() {
+  const snapshots = [getCachedSnapshot(), ...getFollowedSnapshots()].filter(
+    (snapshot): snapshot is PortfolioSnapshot => snapshot !== null,
+  )
+  return [
+    ...new Set(
+      snapshots.flatMap((snapshot) => snapshot.holdings.slice(0, MAX_COINS).map((holding) => holding.tokenAddress)),
+    ),
+  ]
+}
+
 async function refreshPortfolioLogos(): Promise<boolean> {
-  const snapshot = getCachedSnapshot()
-  if (!snapshot) {
+  const mints = portfolioMints()
+  if (mints.length === 0) {
     return false
   }
   try {
-    const mints = [...new Set(snapshot.holdings.slice(0, MAX_COINS).map((holding) => holding.tokenAddress))]
     const before = getLogos()
     const urls = mints.every((mint) => before[mint]) ? {} : await fetchTokenLogos(mints)
-    if (getWatchedAddress() !== snapshot.address) {
-      return false
-    }
     await refreshLogos(
       'portfolio',
-      mints.map((mint) => ({ id: mint, imageUrl: urls[mint] ?? null })),
+      portfolioMints().map((mint) => ({ id: mint, imageUrl: urls[mint] ?? null })),
     )
     const after = getLogos()
     return mints.some((mint) => after[mint] && !before[mint])
@@ -75,6 +116,32 @@ async function refreshPortfolio(render: (state: RenderState) => void) {
   }
 }
 
+async function refreshFollowed(widgetId: number, wallet: WalletTarget, render: (state: RenderState) => void) {
+  const isCurrent = () => getWidgetWallet(widgetId)?.address === wallet.address
+  render({ ...followedState(widgetId, wallet), isRefreshing: true })
+  let error: string | null = null
+  try {
+    const snapshot = await withDeadline(WIDGET_REFRESH_TIMEOUT_MS, fetchPortfolio(wallet.address))
+    if (isCurrent()) {
+      setWidgetSnapshot(widgetId, snapshot)
+    }
+  } catch (caught) {
+    if (isCurrent()) {
+      error = formatError(caught)
+    }
+  }
+  render(followedState(widgetId, wallet, error))
+  if (!error && (await withDeadline(LOGOS_TIMEOUT_MS, refreshPortfolioLogos()).catch(() => false))) {
+    render(followedState(widgetId, wallet))
+  }
+}
+
+export async function refreshPortfolioWidget(widgetInfo: WidgetInfo, renderWidget: RenderWidget) {
+  const wallet = getWidgetWallet(widgetInfo.widgetId)
+  const render = (state: RenderState) => renderWidget(renderPortfolio(widgetInfo, state))
+  await (wallet ? refreshFollowed(widgetInfo.widgetId, wallet, render) : refreshPortfolio(render))
+}
+
 export async function widgetTaskHandler({
   clickAction,
   renderWidget,
@@ -86,15 +153,25 @@ export async function widgetTaskHandler({
   }
 
   switch (widgetAction) {
-    case 'WIDGET_ADDED':
+    case 'WIDGET_ADDED': {
+      const pending = takePendingFollow()
+      if (pending) {
+        setWidgetWallet(widgetInfo.widgetId, pending)
+      }
+      await refreshPortfolioWidget(widgetInfo, renderWidget)
+      break
+    }
     case 'WIDGET_UPDATE':
     case 'WIDGET_RESIZED':
-      await refreshPortfolio((state) => renderWidget(renderPortfolio(widgetInfo, state)))
+      await refreshPortfolioWidget(widgetInfo, renderWidget)
       break
     case 'WIDGET_CLICK':
       if (clickAction === 'REFRESH') {
-        await refreshPortfolio((state) => renderWidget(renderPortfolio(widgetInfo, state)))
+        await refreshPortfolioWidget(widgetInfo, renderWidget)
       }
+      break
+    case 'WIDGET_DELETED':
+      clearWidgetWallet(widgetInfo.widgetId)
       break
     default:
       break
@@ -113,11 +190,20 @@ export async function pinPortfolioWidget() {
   }
 }
 
+export async function followWalletInWidget(wallet: WalletTarget) {
+  setPendingFollow(wallet)
+  const pinned = await pinPortfolioWidget()
+  if (!pinned) {
+    takePendingFollow()
+  }
+  return pinned
+}
+
 /** Pushes the cached snapshot (and an optional error) to widgets without fetching again. */
 export async function renderCachedPortfolioWidgets(error?: string | null) {
   const render = () =>
     requestWidgetUpdate({
-      renderWidget: (info) => renderPortfolio(info, cachedState(error)),
+      renderWidget: (info) => renderPortfolio(info, widgetState(info.widgetId, cachedState(error))),
       widgetName: PORTFOLIO_WIDGET_NAME,
     })
   await render()
@@ -126,18 +212,39 @@ export async function renderCachedPortfolioWidgets(error?: string | null) {
   }
 }
 
+function isStale(snapshot: PortfolioSnapshot | null) {
+  return !snapshot || Date.now() - snapshot.updatedAt >= FRESH_MS
+}
+
 export async function refreshPlacedPortfolioWidgets() {
-  const snapshot = getCachedSnapshot()
-  if (!getWatchedAddress() || (snapshot && Date.now() - snapshot.updatedAt < FRESH_MS)) {
-    return
-  }
-  if ((await getWidgetInfo(PORTFOLIO_WIDGET_NAME)).length === 0) {
-    return
-  }
-  await refreshPortfolio((state) => {
-    void requestWidgetUpdate({
-      renderWidget: (info) => renderPortfolio(info, state),
-      widgetName: PORTFOLIO_WIDGET_NAME,
-    })
+  const widgets = await getWidgetInfo(PORTFOLIO_WIDGET_NAME)
+  const followed = widgets.flatMap(({ widgetId }) => {
+    const wallet = getWidgetWallet(widgetId)
+    return wallet && isStale(getWidgetSnapshot(widgetId)) ? [{ wallet, widgetId }] : []
   })
+
+  if (
+    getWatchedAddress() &&
+    isStale(getCachedSnapshot()) &&
+    widgets.some(({ widgetId }) => !getWidgetWallet(widgetId))
+  ) {
+    await refreshPortfolio((state) => {
+      void requestWidgetUpdate({
+        renderWidget: (info) => renderPortfolio(info, widgetState(info.widgetId, state)),
+        widgetName: PORTFOLIO_WIDGET_NAME,
+      })
+    })
+  }
+
+  for (const { wallet, widgetId } of followed) {
+    try {
+      await refreshFollowed(widgetId, wallet, (state) => {
+        void requestWidgetUpdateById({
+          renderWidget: (info) => renderPortfolio(info, state),
+          widgetId,
+          widgetName: PORTFOLIO_WIDGET_NAME,
+        })
+      })
+    } catch {}
+  }
 }

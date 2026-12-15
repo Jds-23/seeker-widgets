@@ -32,6 +32,7 @@ const EMPTY_COINS = `<svg xmlns="http://www.w3.org/2000/svg" width="${EMPTY_WIDT
 export interface PortfolioWidgetProps {
   address: string | null
   error?: string | null
+  followLabel?: string | null
   height: number
   isRefreshing?: boolean
   logos: Record<string, string | null>
@@ -42,6 +43,7 @@ export interface PortfolioWidgetProps {
 export function PortfolioWidget({
   address,
   error,
+  followLabel,
   height,
   isRefreshing,
   logos,
@@ -108,14 +110,20 @@ export function PortfolioWidget({
           text="Tap to connect"
         />
       )}
-      {snapshot ? (
+      {snapshot || followLabel ? (
         <Label
           color={INK}
           font="Figtree-SemiBold"
           scale={scale}
           size={13}
-          style={{ marginLeft: 20 * scale, marginTop: (designHeight - 38) * scale }}
-          text={countText(snapshot.coinCount ?? snapshot.holdings.length)}
+          style={{
+            marginLeft: 20 * scale,
+            marginTop: (designHeight - 38) * scale,
+            ...(followLabel ? { width: textWidth * scale } : {}),
+          }}
+          text={
+            followLabel ? `Following ${followLabel}` : countText(snapshot?.coinCount ?? snapshot?.holdings.length ?? 0)
+          }
         />
       ) : null}
       {snapshot ? (
