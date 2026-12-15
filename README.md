@@ -26,7 +26,7 @@ The phone's home screen is the one place you already look all day, and it shows 
 - **Coin Stack widget.** What a wallet is worth, its 24h move and its top five coins.
 - **Price Alert widget.** Your coin walks toward the price you picked, and the widget turns red when it gets there.
 - **Coin screen.** Price, chart, market cap, liquidity, holders and a safety check. A missing check reads "Not checked", never "safe". It also shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
-- **Follow any wallet by its `.skr` name, right on your home screen.** Search any `name.skr` and tap "Follow in a widget". A Portfolio widget shows "Following name.skr" with that wallet's coins, next to your own. The Portfolio tab and the widget's setup screen also take an address or a `.skr` name.
+- **Follow any wallet by its `.skr` name, right on your home screen.** Search any `name.skr` and tap "Follow in a widget". The dark "Follow a wallet" widget shows that name and its coins, next to your own lavender Coin Stack. Tap it for the wallet's page; the Wallet tab lists everyone you follow. The Portfolio tab and the widget's setup screen also take an address or a `.skr` name.
 - **Paste or search.** A coin's address, a pump.fun, DexScreener or GeckoTerminal link, or a name opens the coin.
 - **Share to Tape.** Share a link, an address or a `.skr` name to Tape from any app with Android's share sheet.
 - **Buy and sell.** Live quote with the least you'll get, price impact and fees. Pick a preset or type your own amount. Your wallet app signs every trade.
