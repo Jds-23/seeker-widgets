@@ -10,9 +10,8 @@ import { useRefreshWidgetsOnOpen } from '@/features/core/data-access/use-refresh
 import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
-import { APP_SCHEME } from '@/lib/app-scheme'
 
-const identity: AppIdentity = { name: 'Tape', uri: `${APP_SCHEME}://tape` }
+const identity: AppIdentity = { name: 'Tape', uri: 'https://gettape.fun', icon: 'img/favicon.png' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

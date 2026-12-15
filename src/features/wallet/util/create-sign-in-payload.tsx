@@ -3,8 +3,9 @@ import type { SignInPayload, SolanaClusterId } from '@wallet-ui/react-native-kit
 import * as Linking from 'expo-linking'
 import { WalletSignInSession } from '@/features/wallet/util/create-sign-in-session'
 
-export const APP_DOMAIN = 'tape'
+export const APP_DOMAIN = 'gettape.fun'
 export const APP_URI = Linking.createURL('/')
+export const SIGN_IN_URI = 'https://gettape.fun'
 export const EXPIRES_AT_SECONDS = 300
 
 export function createSignInPayload({
@@ -17,7 +18,7 @@ export function createSignInPayload({
   statement: string
 }): SignInPayload {
   const issuedAt = session.issuedAt.toISOString()
-  const uri = APP_URI
+  const uri = SIGN_IN_URI
 
   return {
     chainId: cluster,
