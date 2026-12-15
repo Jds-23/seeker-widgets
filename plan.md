@@ -265,7 +265,7 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - **Code freeze 16 Dec 00:00 IST.** Rebuild signed APK, update release, README, screenshots, video, landing page.
 - Full run on phone from README link. **You** update submission by 02:00 IST.
 
-## Phase 11: Fresher widgets (built, emulator check open)
+## Phase 11: Fresher widgets (done, emulator-tested 15 Dec)
 
 **Why:** judge review: a 30-min refresh feels stale for a trading desk. Android won't refresh widgets more often, and a closed app can't hear screen unlocks.
 
