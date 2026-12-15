@@ -3,6 +3,7 @@ import { errorResponse, jsonResponse, readBody } from './http'
 import { sendPush } from './push'
 import type { Env } from './types'
 import { parseAlert, parseKey } from './validate'
+import { parseUnwatch, parseWatch } from './watch'
 
 export { Alerts } from './alerts'
 
@@ -37,9 +38,28 @@ async function removeAlert(body: Record<string, unknown>, ctx: ExecutionContext)
   return jsonResponse(200, { ok: true })
 }
 
+async function addWatch(body: Record<string, unknown>, ctx: ExecutionContext) {
+  const watch = parseWatch(body)
+  if (typeof watch === 'string') {
+    return errorResponse(400, watch)
+  }
+  await ctx.exports.Alerts.getByName('main').watch(watch)
+  return jsonResponse(200, { ok: true })
+}
+
+async function removeWatch(body: Record<string, unknown>, ctx: ExecutionContext) {
+  const key = parseUnwatch(body)
+  if (typeof key === 'string') {
+    return errorResponse(400, key)
+  }
+  await ctx.exports.Alerts.getByName('main').unwatch(key)
+  return jsonResponse(200, { ok: true })
+}
+
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname !== '/alerts') {
+    const { pathname } = new URL(request.url)
+    if (pathname !== '/alerts' && pathname !== '/watch') {
       return errorResponse(404, 'Not found')
     }
     if (request.method !== 'POST' && request.method !== 'DELETE') {
@@ -63,6 +83,9 @@ export default {
     }
 
     try {
+      if (pathname === '/watch') {
+        return request.method === 'POST' ? await addWatch(body ?? {}, ctx) : await removeWatch(body ?? {}, ctx)
+      }
       return request.method === 'POST' ? await addAlert(body ?? {}, env, ctx) : await removeAlert(body ?? {}, ctx)
     } catch {
       console.error('Alert request failed')
