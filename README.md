@@ -4,6 +4,8 @@
 
 Tape puts big-wallet buys on your Android home screen. Start with three widgets: **Big Wallets** shows coins that big wallets bought in the last hour, with likely bots left out. **Coin Stack** shows what your own wallet is worth. **Price Alert** shows how close a coin is to your price. Five more show Solana news, new coins, trending memes, the day's winners and any wallet you follow. Tap a coin to check if the team can still mint or freeze it, then buy or sell it: three taps, then approve in your wallet. Swaps go through Jupiter. Widgets refresh about every 30 minutes, so the data is up to 30 minutes old. Market data: Powered by CoinGecko API (GeckoTerminal for onchain data).
 
+▶️ Demo video (2:41): [youtu.be/l9cq6zT87Eg](https://youtu.be/l9cq6zT87Eg)
+
 🌐 Website: [gettape.fun](https://gettape.fun) · 📱 Android APK: [`tape.apk`](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk) (arm64 and x86_64)
 
 Built for the Long Tail hackathon (CoinGecko × Superteam), Seeker track. Made for Seeker. Submitted to the Solana dApp Store (in review).

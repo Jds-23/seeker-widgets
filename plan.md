@@ -412,7 +412,7 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption fixed ("on your home screen")
 - [ ] Match cuts to the voice, add captions, full check
 - [x] 16 Dec ~01:00: re-cut for the Phase 18 story (`out/tape-demo-vo.mp4`, 2:23). Opens on a real price push. New title and end lines. New v1.0.6 footage: welcome, connect + Sign in with Solana, dump alarm step, Big Wallets → coin with the banner and check result → safety check (takes `g`, `h`). The Seeker scene shows `.skr` follow instead of the badge. "Trading desk" is gone. All 18 lines re-voiced (Jason). Old cut in `backup-2026-12-16/`
-- [ ] **You:** upload it, then link it in the README + landing page
+- [x] v3 (16 Dec): real heads-up push in a phone frame, wider problem line, coin page, track a wallet by address or `.skr`, shorter buy/sell. 2:41. Uploaded: https://youtu.be/l9cq6zT87Eg, linked in README + site hero
 
 | #   | On screen          | Voice                                                                                                                                                                                                                                                |
 | --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
