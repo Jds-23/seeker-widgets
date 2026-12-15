@@ -13,7 +13,7 @@
 - Phase 8: widget tour re-filmed with the new look; silent video rendered (`../tape-video/out/tape-demo.mp4`, 2:09).
 - Phase 7 (alerts) still waiting in PR #4: phone check, then your merge.
 - Phase 8 voice redone 15 Dec after your review: plain delivery (Inworld STABLE, no tags or dramatic pauses), 14 lines incl. new Approve + Sell lines, every screen text now matches the voice (Seeker title/question/end card, Seeker scene with .skr + verified badge, `gettape.fun` end card). Video 1:53 (`../tape-video/out/tape-demo-vo.mp4`), demo footage re-speeded so lines land on their widget.
-- Music in (15 Dec): `calm.mp3` extended to `calm-long.wav` with a crossfade, mixed at `--music-db -15`, ducked under the voice. No silence over 1s. **Next: you watch it**, then the old-look gallery (take `d`) + Question scene widget picture.
+- Music in (15 Dec): `calm.mp3` extended to `calm-long.wav` with a crossfade, mixed at `--music-db -15`, ducked under the voice. No silence over 1s. You approved it 15 Dec. Left: the old-look gallery (take `d`) + Question scene widget picture.
 
 ## Status (14 Dec)
 
