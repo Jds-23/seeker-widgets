@@ -1,6 +1,8 @@
 ![Tape: a trading desk on your Seeker home screen](docs/assets/readme-header.png)
 
-**Tape puts a small trading desk on your Android home screen.** Seven widgets show Solana news, new coins, trending memes, the day's winners, what big wallets bought, what your own wallet is worth and how close a coin is to your price. Tap a coin to check it, then buy or sell it with your own wallet, through Jupiter. All market data comes from the CoinGecko API.
+**Tape turns your Seeker home screen into a whale alarm: see what big wallets just bought (bots filtered out), check it can't be rugged, and buy in three taps with your own wallet.**
+
+Tape puts a small trading desk on your Android home screen. Seven widgets show Solana news, new coins, trending memes, the day's winners, what big wallets bought, what your own wallet is worth and how close a coin is to your price. Tap a coin to check it, then buy or sell it with your own wallet, through Jupiter. Market data: Powered by CoinGecko API (GeckoTerminal for onchain data).
 
 🌐 Website: [gettape.fun](https://gettape.fun) · 📱 Android APK: [`tape.apk`](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk) (arm64 and x86_64)
 
@@ -10,6 +12,16 @@ Built for the Long Tail hackathon (CoinGecko × Superteam), Seeker track. Made f
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | ![Front Page widget with a Solana headline and SOL price chart](docs/screenshots/front-page.png) | ![Launch Board widget with new coins and their progress](docs/screenshots/launch-board.png) | ![Coin screen with price, chart and safety checks](docs/screenshots/coin.png) |
 
+> **Judges: 90-second test** (Android emulator, no SOL needed)
+>
+> 1. Start an Android emulator (x86_64 image).
+> 2. Install Fake Wallet, Solana Mobile's test wallet: [`fakewallet-v1-debug.apk`](https://github.com/solana-mobile/mobile-wallet-adapter/releases/download/v2.2.1/fakewallet-v1-debug.apk) from [mobile-wallet-adapter v2.2.1](https://github.com/solana-mobile/mobile-wallet-adapter/releases/tag/v2.2.1). Drag it onto the emulator, or `adb install fakewallet-v1-debug.apk`.
+> 3. Install [`tape.apk`](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk) the same way.
+> 4. Open Tape and tap **Connect wallet**. Pick Fake Wallet and approve. This connects and signs in with Solana in one step.
+> 5. Add a widget from the intro (or long-press the home screen → Widgets → Tape).
+> 6. Tap a coin on the widget. The coin screen opens with its safety check.
+> 7. Tap **Buy**, pick an amount, and see a live Jupiter quote. You don't have to sign.
+
 ## Problem
 
 A coin moves. You open a chart app, then a scanner, then your wallet, then a swap. By then it has moved again.
@@ -18,21 +30,34 @@ The phone's home screen is the one place you already look all day, and it shows 
 
 ## Solution
 
+The loop:
+
+1. **Big Wallets widget.** Coins that big wallets bought in the last hour, with likely bots left out. Bigger bubble, bigger buy; nearer the top, more recent.
+2. **Coin screen.** Tap a coin. Price, chart, market cap, liquidity, holders and a safety check. A missing check reads "Not checked", never "safe". It also shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
+3. **Buy and sell.** Live quote with the least you'll get, price impact and fees. Pick a preset or type your own amount. Your wallet app signs every trade, through Mobile Wallet Adapter.
+4. **Coin Stack widget.** What your wallet is worth, its 24h move and its top five coins. It shows the trade on its next refresh, or when you tap its refresh button.
+
+The rest:
+
 - **Front Page widget.** The top Solana story, and what SOL did after it: "SOL jumped", "SOL dropped" or "SOL shrugged".
 - **Launch Board widget.** Brand new coins, and how close each is to graduating.
 - **Trending widget.** The four hottest Solana memes and their 24h move.
 - **Winners widget.** The day's three biggest gains, on a podium.
-- **Big Wallets widget.** Coins that big wallets bought in the last hour. Bigger bubble, bigger buy; nearer the top, more recent.
-- **Coin Stack widget.** What a wallet is worth, its 24h move and its top five coins.
 - **Price Alert widget.** Your coin walks toward the price you picked, and the widget turns red when it gets there.
-- **Coin screen.** Price, chart, market cap, liquidity, holders and a safety check. A missing check reads "Not checked", never "safe". It also shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
 - **Follow any wallet by its `.skr` name, right on your home screen.** Search any `name.skr` and tap "Follow in a widget". The dark "Follow a wallet" widget shows that name and its coins, next to your own lavender Coin Stack. Tap it for the wallet's page; the Wallet tab lists everyone you follow. The Portfolio tab and the widget's setup screen also take an address or a `.skr` name.
 - **Paste or search.** A coin's address, a pump.fun, DexScreener or GeckoTerminal link, or a name opens the coin.
 - **Share to Tape.** Share a link, an address or a `.skr` name to Tape from any app with Android's share sheet.
-- **Buy and sell.** Live quote with the least you'll get, price impact and fees. Pick a preset or type your own amount. Your wallet app signs every trade.
 - **Price alerts.** Set several per coin: pick a preset or type your own price. When the price gets there you get a notification, even with Tape closed. Its button opens the trade, filled in. Nothing sells by itself.
 - **Alerts for coins I hold.** Turn it on in Settings. You get a notification when a big wallet buys a coin you hold. If a coin you hold falls 30% in 5 minutes, a rug alarm pops up as a heads-up notification with a "Sell all" button. Your wallet still signs the sale.
 - **Am I up?** Profit and average buy price on coins you bought, in the wallet and on the coin.
+
+## Why Tape is different
+
+- **A home screen you act from, not one you decorate.** Every widget leads to a coin you can check and trade.
+- **A big-wallet signal with bots filtered out.** Wallets with too many trades or too much profit are left out as likely bots.
+- **An honest safety check.** "Not checked" never reads as safe.
+- **Trades signed in your own wallet,** through Mobile Wallet Adapter. Swaps go through Jupiter.
+- **Your keys never leave your wallet.** Tape and its servers hold no keys or funds.
 
 ## How it works
 
@@ -113,7 +138,7 @@ A second Worker, [`alerts`](alerts), checks prices every 30 seconds while any al
 
 ## Built with CoinGecko
 
-All market data in Tape comes from CoinGecko: prices, charts, headlines and wallet values. Only the swap quotes come from Jupiter. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the API key never ships in the app. Price alerts are the exception: their own Worker in [`alerts`](alerts) calls CoinGecko directly.
+Powered by CoinGecko API (GeckoTerminal for onchain data). All market data in Tape comes from CoinGecko: prices, charts, headlines and wallet values. Only the swap quotes come from Jupiter. The app calls it through the Cloudflare Worker in [`proxy`](proxy), so the API key never ships in the app. Price alerts are the exception: their own Worker in [`alerts`](alerts) calls CoinGecko directly.
 
 | What Tape shows                                            | CoinGecko endpoint                                            | Code                                                                                                                                                         |
 | ---------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -133,6 +158,14 @@ All market data in Tape comes from CoinGecko: prices, charts, headlines and wall
 
 The Worker allows only the paths the app needs ([`ROUTES`](proxy/src/index.ts#L23)), caches answers briefly and limits requests per IP.
 
+### Data retention
+
+CoinGecko data is cached on the phone (widget snapshots, coin logos) and on our servers (the Worker's edge cache, price-alert records). This is for the hackathon.
+
+- We delete the server-side caches and alert records after 22 Dec 2026.
+- The app keeps only the latest snapshot for each widget, and replaces it on every refresh.
+- Uninstalling Tape removes everything it stored on the phone.
+
 ## Built for Solana Mobile
 
 - **Mobile Wallet Adapter.** Connect, Sign in with Solana and trade signing all go through your own wallet app, using [@wallet-ui/react-native-kit](https://wallet-ui.dev/). Tape never sees a private key.
@@ -140,8 +173,6 @@ The Worker allows only the paths the app needs ([`ROUTES`](proxy/src/index.ts#L2
 - **Share sheet.** "Open in Tape" takes shared links, addresses and `.skr` names from any app.
 - **Android home screen.** Native widgets open the matching coin in the app.
 - **From the Solana Mobile template.** The "Seeker verified" badge for a wallet that holds a Seeker Genesis Token ([`useHasSeekerGenesisToken`](src/features/wallet/data-access/use-has-seeker-genesis-token.ts#L7)) and the wallet's primary `.skr` name in the Wallet tab ([`useGetPrimarySkrDomain`](src/features/wallet/data-access/use-get-primary-skr-domain.ts#L7)) came with the template.
-
-We don't own a Seeker, so Tape has not been tested on one.
 
 ## Try it
 
@@ -221,9 +252,11 @@ The `read` line is for zsh. The APK lands in `android/app/build/outputs/apk/rele
 
 ## Built during the hackathon vs. reused
 
-The widgets, coin screen, search, trading, big wallets, onboarding, price alerts, alerts for coins you hold, following wallets by `.skr` name, the share sheet, `proxy/`, `alerts/` and `site/` were written during the hackathon (see the commit history). The project started from an Expo template for Solana Mobile wallets, which already had wallet connect and sign-in, the `.skr` name, the "Seeker verified" badge and wallet activity.
+The widgets, coin screen, search, trading, big wallets, onboarding, price alerts, alerts for coins you hold, following wallets by `.skr` name, the share sheet, `proxy/`, `alerts/` and `site/` were written during the hackathon (see the commit history).
 
-Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@wallet-ui/react-native-kit](https://wallet-ui.dev/), [react-native-android-widget](https://github.com/sAleksovski/react-native-android-widget), [Uniwind](https://uniwind.dev/), the CoinGecko API, the [Jupiter](https://jup.ag) Swap API and [Cloudflare Workers](https://workers.cloudflare.com). Fonts: Anybody and Figtree.
+Scaffolded with `npx solana-mobile@latest create` (Expo Kit Wallet). The untouched template is commit [`3d442a2`](https://github.com/Jds-23/seeker-widgets/commit/3d442a2). It already had wallet connect and sign-in, the `.skr` name, the "Seeker verified" badge and wallet activity.
+
+Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@wallet-ui/react-native-kit](https://wallet-ui.dev/), [react-native-android-widget](https://github.com/sAleksovski/react-native-android-widget), [Uniwind](https://uniwind.dev/), the CoinGecko API (GeckoTerminal for onchain data), the [Jupiter](https://jup.ag) Swap API and [Cloudflare Workers](https://workers.cloudflare.com). Fonts: Anybody and Figtree.
 
 ## Limitations and next steps
 
@@ -235,8 +268,15 @@ Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@w
 - **Price alerts are new.** They have been tested on an emulator, not on a Seeker.
 - **Next:** check that alert notifications arrive on a real phone with Tape swiped away.
 
+## Roadmap
+
+- A live coin screen, and fresher widgets.
+- Sharper rug checks: how much the dev sold, snipers, and liquidity.
+- Perks for Seeker Genesis Token holders, verified on the server.
+- Buy and sell straight from a notification.
+
 ## Team
 
 Joydeep Singha ([@Jds-23](https://github.com/Jds-23)): solo.
 
-Data provided by [CoinGecko](https://www.coingecko.com).
+Powered by [CoinGecko API](https://www.coingecko.com/en/api) (GeckoTerminal for onchain data).

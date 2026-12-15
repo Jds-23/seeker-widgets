@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jds23.tape",
+      "sha256_cert_fingerprints": [
+        "DF:08:40:82:D9:B1:B2:9D:9E:18:95:32:59:AC:9F:71:CB:FE:32:88:2D:91:C3:AA:FC:BF:A9:3B:DF:94:10:93"
+      ]
+    }
+  }
+]
