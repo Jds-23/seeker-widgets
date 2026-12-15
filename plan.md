@@ -8,6 +8,7 @@
 
 ## Status (15 Dec)
 
+- **Release v1.0.0 out (15 Dec 18:15):** PR #4 (alerts) merged, signed APK (your keystore) at `releases/latest/download/tape.apk`, no secrets in it. gettape.fun has the download button, GitHub link and Price Alert. Alert push tested on emulator with app killed. Next: alerts part in the video, then upload + submit.
 - Judge-style review against the track brief done. Took from it: fresher widgets (Phase 11, done). Skipped for now: Seeker Genesis Token perk (real use = one-per-device check on the server, per Solana Mobile docs).
 - Phase 11 done, emulator-tested, pushed: widgets refresh when Tape opens, "Updated HH:MM" + circular refresh icon on every widget.
 - Phase 8: widget tour re-filmed with the new look; silent video rendered (`../tape-video/out/tape-demo.mp4`, 2:09).
