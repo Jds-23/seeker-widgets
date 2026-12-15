@@ -12,8 +12,8 @@
 - Phase 11 done, emulator-tested, pushed: widgets refresh when Tape opens, "Updated HH:MM" + circular refresh icon on every widget.
 - Phase 8: widget tour re-filmed with the new look; silent video rendered (`../tape-video/out/tape-demo.mp4`, 2:09).
 - Phase 7 (alerts) still waiting in PR #4: phone check, then your merge.
-- Phase 8 voice done 15 Dec: script approved unchanged, 12 lines recorded with Inworld (Jason, 95.8s of speech), muxed → `../tape-video/out/tape-demo-vo.mp4` (2:13) + `.srt`. Question scene 6→7.5s, Seeker scene 14→17s, three cues moved so no line overlaps. Pre-voice files in `backup-2026-12-15/pre-vo/`.
-- **Next: you watch `out/tape-demo-vo.mp4`**, then the remaining Phase 8 picture fixes.
+- Phase 8 voice redone 15 Dec after your review: plain delivery (Inworld STABLE, no tags or dramatic pauses), 14 lines incl. new Approve + Sell lines, every screen text now matches the voice (Seeker title/question/end card, Seeker scene with .skr + verified badge, `gettape.fun` end card). Video 1:53 (`../tape-video/out/tape-demo-vo.mp4`), demo footage re-speeded so lines land on their widget.
+- **Next: you drop a music track in `../tape-video/assets/music/`**, then `bun mux.ts --music assets/music/<file> --music-db -20`. Gaps between lines are 0.3–3s; the music covers them.
 
 ## Status (14 Dec)
 
@@ -232,10 +232,11 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - [x] Script for Seeker: `vo/tape-demo/script.md`. Lines below
 - [x] Script approved unchanged (15 Dec). Line 4 kept: "biggest winners" is said ~4s before Winners shows
 - [x] All 12 lines recorded, 1,551 Inworld characters, plugin at `/Users/devaf/woerk/inworld-ai-voice-skill` (voice Jason)
-- [x] `bun mux.ts` → `out/tape-demo-vo.mp4` (2:13) + `.srt`. Cues: question+0.3s, clip 22.6s / 30.7s / 41.9s for lines 5–7; deck `question` 7.5s, `solana` 17s
+- [x] `bun mux.ts` → `out/tape-demo-vo.mp4` (1:53) + `.srt`. Redone plain after review; deck scene lengths fit to the voice
+- [ ] **You:** music track in `assets/music/`, then `bun mux.ts --music …`
 - [ ] Old look still in the video: widget gallery (take `d`) shows `assets/widget-preview/` pictures with the up arrow; Coin Stack before the sell (take `c`). Fix the gallery by new preview pictures, then re-film `d`. Same pictures are on gettape.fun + README
-- [ ] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with a plain drawn phone, `.skr` name and "Seeker verified"; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
-- [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption says "already there", but the widget can take a minute
+- [x] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with `.skr` name chip and "Seeker verified" chip; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
+- [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption fixed ("on your home screen")
 - [ ] Match cuts to the voice, add captions, full check
 - [ ] **You:** upload it, then link it in the README + landing page
 
