@@ -112,7 +112,7 @@ export async function resolveMint(mintOrId: string): Promise<string | null> {
     return WRAPPED_SOL_MINT
   }
   const { platforms } = await coingeckoGet<{ platforms?: Record<string, string> }>(
-    `/coins/${encodeURIComponent(mintOrId)}`,
+    `/coins/${encodeURIComponent(mintOrId)}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`,
   )
   return platforms?.solana || null
 }

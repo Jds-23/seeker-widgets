@@ -5,6 +5,7 @@ import { withDeadline } from '@/lib/with-timeout'
 
 const HOUR_MS = 60 * 60 * 1000
 const MIN_TRADE_USD = 500
+const REQUEST_STEPS_USD = [5000, 2500, 1000, 500]
 const LIQUIDITY_SHARE = 0.01
 const MAX_TRADE_PAGES = 3
 const MAX_PROFIT_CHECKS = 3
@@ -64,8 +65,12 @@ function thresholdFor(liquidityUsd: number) {
   return Math.max(MIN_TRADE_USD, Math.ceil(liquidityUsd * LIQUIDITY_SHARE))
 }
 
+function requestThresholdFor(thresholdUsd: number) {
+  return REQUEST_STEPS_USD.find((step) => step <= thresholdUsd) ?? MIN_TRADE_USD
+}
+
 async function fetchLastHourTrades(mint: string, thresholdUsd: number, now: number): Promise<Trade[]> {
-  const path = `/onchain/networks/solana/tokens/${mint}/trades?trade_volume_in_usd_greater_than=${thresholdUsd}`
+  const path = `/onchain/networks/solana/tokens/${mint}/trades?trade_volume_in_usd_greater_than=${requestThresholdFor(thresholdUsd)}`
   const since = now - HOUR_MS
   const trades: Trade[] = []
   let cursor: string | null = null
