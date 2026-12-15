@@ -8,6 +8,14 @@
 
 ## Status (15 Dec)
 
+- **v1.0.4 released (15 Dec ~22:50):** new **Follow a wallet** widget (dark, eye + name at top), a followed wallet's page (`tape://follow/<address>`), a **Following** list on the Wallet tab, and setup for the widget (setup screen, or "Tap to pick a wallet"). Coin Stack's setup is your own wallet only; 1.0.3 followed Coin Stacks keep working. Emulator-tested, APK scanned, gettape.fun redeployed.
+- **v1.0.3 released (15 Dec ~22:20):** Phase 16 `.skr` follow: search, share sheet, Portfolio tab and widget setup take `name.skr`. `toly.skr` and other famous names don't resolve on mainnet; test with `alice.skr` / `bob.skr`.
+
+- **Seeker bonus (admin: SKR, Seeker Genesis Token, dApp Store ready):** submitted to the Solana dApp Store, in review. Our Seeker work is Phase 16 (follow `.skr` wallets in a widget) and Phase 17 (Seekers are buying: Big Wallets filtered to Genesis Token holders). The SGT perk and SKR in trades are skipped.
+
+- **Late 15 Dec:** share sheet on `main` (`1b63dd0`). Phase 12 items 2–10 merged (PR #5), `tape-alerts` deployed, live push tested on emulator (app killed, 2 alerts → 2 notifications, tap opens coin, /watch sync works). **v1.0.2 released** with share sheet + new alerts. Rug alarm is a heads-up, not full-screen. Real swap with Phantom + Solflare done on your phone.
+
+- Persona review done (`improvements.md`). Fixes grouped into Phase 13 (submission-proof, now), Phase 14 (Seeker-native) and Phase 15 (live data, safety, trades). New alert items are in Phase 12.
 - **v1.0.1 released (15 Dec 19:45):** adds Settings → Copy debug info. Alerts on the user's phone: no notification yet; debugging paused, improvements planned as Phase 12.
 - **Release v1.0.0 out (15 Dec 18:15):** PR #4 (alerts) merged, signed APK (your keystore) at `releases/latest/download/tape.apk`, no secrets in it. gettape.fun has the download button, GitHub link and Price Alert. Alert push tested on emulator with app killed. Video now has an alerts part (set alert → widget → notification, one voice line): `../tape-video/out/tape-demo-vo.mp4`, 2:02, no silence. Next: you watch it, upload it, then submit.
 - Judge-style review against the track brief done. Took from it: fresher widgets (Phase 11, done). Skipped for now: Seeker Genesis Token perk (real use = one-per-device check on the server, per Solana Mobile docs).
@@ -230,7 +238,7 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 - Then: alerts saved on 3 coins (−10%), no notification arrived. Worker alarms ran OK, no FCM errors in `wrangler tail tape-alerts` during the ~10 min watched. Not known: did the prices cross; did FCM deliver.
 - Suspects: pushes are data-only, so the app must wake to show them; some phones block that once the app is swiped away. A `notification` payload would be shown by Android itself.
 
-## Phase 12: Better alerts (next)
+## Phase 12: Better alerts (items 2–10 done in v1.0.2; item 1 = test on your phone)
 
 **Why:** phone test above + user feedback.
 
@@ -239,6 +247,112 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 3. **More than one alert per coin**, e.g. +10% and −10% together. Today: one per coin (Worker + `alert-store` keyed by mint).
 4. **Own price**, not only the six presets.
 5. Re-test on the phone: set, swipe Tape away, lock → push arrives; tap opens the coin.
+6. **Alert push expiry 24h → 15 min** (`alerts/src/push.ts:19`), so a late phone doesn't get an old alert.
+7. **Check foreground alerts don't show twice** (banner handler + received listener, `push.ts:21-43`).
+8. **"A big wallet bought a coin you hold" push.** Alerts Worker checks held mints with the Big Wallets logic (`fetchLastHourTrades`, `summarize`) and sends through the same FCM path.
+9. **Rug alarm:** auto-watch held coins; −30% in 5 min → full-screen alert with one-tap "Sell all" into the wallet.
+10. Push text says "Price via GeckoTerminal".
+
+## Phase 13: Submission-proof (now, before 05:29 IST)
+
+**Why:** 7-persona review (`improvements.md`). These can disqualify the entry or cost the most points: the judges' connect + sign test, the template rule, a pitch with no hook, and CoinGecko's rules.
+
+**Pass the judges' test**
+
+- Wallet identity `https://gettape.fun` + icon; sign-in domain `gettape.fun` (`app-providers.tsx:15`, `create-sign-in-payload.tsx:6`).
+- No-wallet error mentions Fake Wallet (`onboarding-ui-wallet.tsx:17`, `wallet-ui-connect-button.tsx:32`).
+- Widget pin waits 6–8 s, not 2 s, before "Not added" (`snapshot-widget.tsx:27`).
+- Remove `SYSTEM_ALERT_WINDOW` (`android.blockedPermissions` in `app.json`).
+
+**One hook: README, site and video**
+
+- Hook everywhere: "Tape turns your Seeker home screen into a whale alarm: see what big wallets just bought (bots filtered out), check it can't be rugged, and buy in three taps with your own wallet."
+- README: template line ("Scaffolded with `npx solana-mobile@latest create` (Expo Kit Wallet); untouched template = `3d442a2`"), video link at the top, "Judges: 90-second test" box (emulator + Fake Wallet), Solution list with the loop first, "Why Tape is different", 4-line roadmap.
+- Site: video in the hero; "Not tested on a Seeker" moves to README Limitations only.
+- Video re-cut, about 2:45: Big Wallets → safety check → connect + sign-in → swap → Solscan → other widgets → CoinGecko endpoints per screen → roadmap. Drop the template Seeker scene.
+
+**CoinGecko rules and cost**
+
+- "Powered by CoinGecko API" everywhere; GeckoTerminal credit on onchain screens (`widget-parts.tsx:12,176,239`, `wallet-feature-portfolio.tsx:120`, `coin-ui-details.tsx:99`).
+- README "Data retention": wipe MMKV caches, logos and alert storage after 22 Dec.
+- Proxy: allow only known query params per route, plus a global rate limit (`proxy/src/index.ts:184`).
+- Big Wallets threshold rounded to fixed steps (500 / 1k / 2.5k / 5k) and filtered on the client (`coingecko-whales.ts:63-68`). Lighter `resolveMint` (`/coins/{id}` with the extras turned off).
+
+**Done when:** on a clean emulator, a new install + Fake Wallet → connect, sign in, add a widget, open a coin and see a quote in under 2 min. README, site and video carry the hook. Signed APK re-uploaded to the release.
+
+## Phase 14: Seeker-native
+
+**Why:** Seeker bonus scored 2/10. The SGT badge and `.skr` name came with the template. Rivals use the share sheet, SGT and SKR.
+
+- [x] Done 15 Dec (`1b63dd0`), emulator-tested. **Share sheet "Open in Tape":** an `ACTION_SEND text/plain` intent filter (config plugin). Shared text → `parse-query.ts` → `searchCoins` / `findMintByPool` (`coingecko-search.ts`) → `tape://coin/<mint>`.
+- [x] `.skr` names in search and portfolio: done in Phase 16 (v1.0.3).
+- Skipped (after the deadline): verify the sign-in signature in the Worker. SGT perks are tied to the SGT mint (one device, one claim): more alerts, faster refresh, an "SGT #1234" tag.
+- Skipped (after the deadline): SKR balance and price on Coin Stack.
+- Sign-and-send fallback when a wallet can't sign only (`getCapabilities`, `execute-swap.ts`).
+
+**Done when:** sharing a DexScreener link from Chrome opens the right coin. An SGT wallet gets the perk, and a second wallet with the same SGT doesn't.
+
+## Phase 15: Live data, sharper safety, faster trades
+
+**Why:** the meme trader would delete Tape within a week, because the data is stale, the safety check misses rug signs and a trade takes 5 taps.
+
+**Live and honest data**
+
+- Widgets show "12m ago" / "Yesterday 14:32" and dim with "Stale · tap ↻" after 45 min (`format-portfolio.ts:25`, `widget-parts.tsx:18`).
+- Fresher widgets: Worker refresh pushes every 15 min, or `expo-background-task` calling `refreshPlaced*`.
+- Live coin screen: refetch every 5–10 s while open, 1m/5m candles, last 20 trades (`use-coin.ts:21`, lower the proxy `/trades` cache).
+- Launch Board shows market cap, 5m volume and holders. The Widgets tab gets tappable live lists (`meme-feature.tsx`).
+- Widget reliability: a 12 s headless deadline with abort; Portfolio resize checks freshness first (`widget-task-handler.tsx:63,91`); minimum font size and resize bounds.
+
+**Sharper safety**
+
+- Dev-sold %, first-block buyers and liquidity status; top-holders trend from CoinGecko top holders and holders chart. Show a red banner instead of a table.
+- "How we know this" sheet: each signal and the endpoint it came from.
+
+**Faster trades**
+
+- Custom buy presets, "Sell initials", buy and sell from a notification or widget row, and a "MEV-protected via Jupiter" line (`trade-plan.ts:16-30`).
+- Jupiter referral fee of about 0.5%, shown as "Tape fee" (`proxy/src/index.ts:94-118`).
+- RPC reads go through the Worker with a paid key (`cluster-store.ts:38`, `mainnet-rpc.ts:6`).
+- Split APKs: arm64 and x86_64.
+
+**Done when:** an open coin screen ticks every 5–10 s. Widgets older than 45 min look stale. A pump.fun coin whose dev sold shows a red banner. A buy from a notification goes straight to the wallet.
+
+## Phase 16: Follow wallets (.skr) (done: v1.0.3, UX reworked in v1.0.4)
+
+- [x] Resolver, search, share sheet, Portfolio tab, per-widget wallet, follow-to-pin (v1.0.3, `97af4ee`, `3b85a31`)
+- [x] Own **Follow a wallet** widget with its own look, wallet page, Following list (v1.0.4, `9532fda`)
+- [x] README + site copy (template SGT badge and name chip labelled as template; dApp Store "in review")
+- [ ] Video still says "your Genesis Token gets you a verified badge": needs re-voice, re-render, re-upload
+- [ ] On a phone: follow from search when the launcher shows the setup screen
+
+**Why:** this is a real Seeker feature, not a template badge. Follow anyone's wallet by its `.skr` name, right on your home screen. It is the same Portfolio widget, with no new widget type.
+
+- **Resolver:** `src/features/wallet/data-access/resolve-wallet-input.ts`. A plain address passes through. A `name.skr` goes through `resolveSkrDomain(mainnetRpc, normalizeSkrName())` (`@solana-mobile/skr-domain`, already installed) and becomes its `owner`. If nobody owns the name: "No wallet owns <name>".
+- **Search:** add a `{ kind: 'skr' }` target in `parse-query.ts` and `useSkrSearch` (1 h staleTime). Results show one row with "Track portfolio" and "Follow in a widget". The share sheet gets this for free.
+- **Portfolio tab + widget config:** both accept an address or `name.skr`. The header shows the primary `.skr` name (`useGetPrimarySkrDomain`).
+- **One wallet per Portfolio widget:** today one global `ADDRESS_KEY` (`portfolio-store.ts`) drives every widget. Add `widget:<id>:address` and `widget:<id>:snapshot`. Widgets placed before the update fall back to the global wallet. `widget-task-handler.tsx` refreshes each widgetId and deletes its keys on `WIDGET_DELETED`. The own-wallet checks in `use-trade.ts:77` and `trade-sheet.tsx:179` stay as they are.
+- **Config screen:** "My wallet" (today's flow) or "Follow a wallet" (an address or `name.skr`). A followed widget's header reads "Following toly.skr".
+- **Follow from search:** save a `pending-follow` address, then `requestPinWidget`. On `WIDGET_ADDED`, bind it to the new widgetId. This works even when the launcher skips the config screen (the Pixel launcher did with Coin Stack). If the pin fails, the toast says: "Long-press home → Widgets → Tape Portfolio → Follow a wallet".
+- **Copy:** README, site and video present `.skr` follow as Tape's own. The template SGT badge and name chip are labelled as template. The video drops "your Genesis Token gets you a verified badge". README: "Submitted to the Solana dApp Store (in review)".
+
+**Done when:** search `name.skr` → Follow in a widget → the new widget shows "Following name.skr" with that wallet's coins, next to your own Portfolio widget. After `am kill` and a refresh, both keep their wallets. A made-up name shows the not-found text. Widgets placed before the update are unchanged. Signed APK rebuilt, scanned for `.env` values, re-uploaded.
+
+## Phase 17: Seekers are buying (SGT)
+
+**Why:** a real use of the Seeker Genesis Token, not a badge. Big Wallets (Phase 5) already reads every buyer's address (`tx_from_address`). Check those buyers for a Genesis Token and show what Seeker owners are buying: "3 Seeker owners bought BONK in the last hour". Nobody else has this data.
+
+- **Runs in the proxy Worker** (`proxy/src/index.ts`), not on the phone. The answer is the same for everyone, so one shared run every 5 min saves CoinGecko quota and RPC calls, and keeps widgets light.
+- **Route `/seekers-buying`** (cached 5 min):
+  1. Coins: the same watched list as `fetchWatchedCoins` (`coingecko-memes.ts`).
+  2. One page of last-hour trades per coin, with a lower floor (≥ $50, not Big Wallets' $500+), because Seeker owners trade small. Same call as `fetchLastHourTrades` (`coingecko-whales.ts`).
+  3. Each unique buyer goes through `hasSeekerGenesisToken(rpc, wallet)` (`@solana-mobile/skr-genesis-token`), on a paid mainnet RPC key kept as a Worker secret. Answers are cached in KV: yes for 7 days, no for 1 day. At most ~100 new checks per run; the rest wait for the next run.
+  4. Returns `{ mint, symbol, seekerBuyers, seekerBoughtUsd, lastBuyAt }[]`, sorted by buyers. Counts only, never wallet addresses.
+- **App:** a "Seekers are buying" section on the Big Wallets screen (`whale-ui-big-trades.tsx`), a "2 Seekers" chip on the Big Wallets widget (`big-wallets-widget.tsx`), and "Seeker owners bought $X in the last hour" on the coin screen (`coin-ui-details.tsx`).
+- **Empty state:** "No Seeker owners bought these coins in the last hour."
+- **Copy:** README, site and video present this as Tape's Genesis Token feature. The template badge stays labelled as template.
+
+**Done when:** `/seekers-buying` returns counts for the watched coins. A known Genesis Token wallet's buy shows up within 5 min. A repeat request within 5 min makes no new CoinGecko or RPC calls. Worker logs show at most 100 Genesis Token checks per run. The Big Wallets section, the widget chip and the coin screen all show the same numbers.
 
 ## Phase 8: Demo video (started)
 
