@@ -4,7 +4,7 @@
 
 🌐 Website: [gettape.fun](https://gettape.fun) · 📱 Android APK: [`tape.apk`](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk) (arm64 and x86_64)
 
-Built for the Long Tail hackathon (CoinGecko × Superteam), Seeker track.
+Built for the Long Tail hackathon (CoinGecko × Superteam), Seeker track. Made for Seeker. Submitted to the Solana dApp Store (in review).
 
 | Front Page widget                                                                                | Launch Board widget                                                                         | Coin screen                                                                   |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -26,9 +26,12 @@ The phone's home screen is the one place you already look all day, and it shows 
 - **Coin Stack widget.** What a wallet is worth, its 24h move and its top five coins.
 - **Price Alert widget.** Your coin walks toward the price you picked, and the widget turns red when it gets there.
 - **Coin screen.** Price, chart, market cap, liquidity, holders and a safety check. A missing check reads "Not checked", never "safe". It also shows what big wallets bought and sold in the last hour, and the top buyer's total profit.
-- **Paste or search.** A coin's address, a pump.fun or DexScreener link, or a name opens the coin.
+- **Follow any wallet by its `.skr` name, right on your home screen.** Search any `name.skr` and tap "Follow in a widget". A Portfolio widget shows "Following name.skr" with that wallet's coins, next to your own. The Portfolio tab and the widget's setup screen also take an address or a `.skr` name.
+- **Paste or search.** A coin's address, a pump.fun, DexScreener or GeckoTerminal link, or a name opens the coin.
+- **Share to Tape.** Share a link, an address or a `.skr` name to Tape from any app with Android's share sheet.
 - **Buy and sell.** Live quote with the least you'll get, price impact and fees. Pick a preset or type your own amount. Your wallet app signs every trade.
-- **Price alerts.** Pick one of six targets. When the price gets there you get a notification, even with Tape closed. Its button opens the trade, filled in. Nothing sells by itself.
+- **Price alerts.** Set several per coin: pick a preset or type your own price. When the price gets there you get a notification, even with Tape closed. Its button opens the trade, filled in. Nothing sells by itself.
+- **Alerts for coins I hold.** Turn it on in Settings. You get a notification when a big wallet buys a coin you hold. If a coin you hold falls 30% in 5 minutes, a rug alarm pops up as a heads-up notification with a "Sell all" button. Your wallet still signs the sale.
 - **Am I up?** Profit and average buy price on coins you bought, in the wallet and on the coin.
 
 ## How it works
@@ -103,6 +106,7 @@ Profit and average buy price show only when CoinGecko's records cover at least 9
 A second Worker, [`alerts`](alerts), checks prices every 30 seconds while any alert exists, and sends one Firebase notification when a price is reached ([`Alerts`](alerts/src/alerts.ts#L24)).
 
 - It stores the phone's notification token, the coin and its symbol, the target price, and whether the button says "Sell half" or "Buy". Never your wallet address.
+- For "Alerts for coins I hold", the app sends only the coin addresses you hold, never the wallet address. The Worker watches them for big buys and for a 30% fall in 5 minutes ([`watch`](alerts/src/watch.ts)).
 - Up to 10 alerts per phone and 100 coins overall. An alert is deleted once it's sent, or after 30 days.
 - A price that jumps past your target and back within 30 seconds can be missed.
 - If you force-stop Tape, Android blocks its notifications until you open it again.
@@ -132,9 +136,10 @@ The Worker allows only the paths the app needs ([`ROUTES`](proxy/src/index.ts#L2
 ## Built for Solana Mobile
 
 - **Mobile Wallet Adapter.** Connect, Sign in with Solana and trade signing all go through your own wallet app, using [@wallet-ui/react-native-kit](https://wallet-ui.dev/). Tape never sees a private key.
-- **Seeker Genesis Token.** A wallet that holds one gets a "Seeker verified" badge ([`useHasSeekerGenesisToken`](src/features/wallet/data-access/use-has-seeker-genesis-token.ts#L7)).
-- **`.skr` names.** The wallet's primary `.skr` name is shown when it has one ([`useGetPrimarySkrDomain`](src/features/wallet/data-access/use-get-primary-skr-domain.ts#L7)).
+- **Follow wallets by `.skr` name.** Tape turns a `name.skr` into its owner's wallet ([`resolve-wallet-input.ts`](src/features/wallet/data-access/resolve-wallet-input.ts)) and shows it in its own Portfolio widget, from search, the Portfolio tab, the widget's setup screen or the share sheet.
+- **Share sheet.** "Open in Tape" takes shared links, addresses and `.skr` names from any app.
 - **Android home screen.** Native widgets open the matching coin in the app.
+- **From the Solana Mobile template.** The "Seeker verified" badge for a wallet that holds a Seeker Genesis Token ([`useHasSeekerGenesisToken`](src/features/wallet/data-access/use-has-seeker-genesis-token.ts#L7)) and the wallet's primary `.skr` name in the Wallet tab ([`useGetPrimarySkrDomain`](src/features/wallet/data-access/use-get-primary-skr-domain.ts#L7)) came with the template.
 
 We don't own a Seeker, so Tape has not been tested on one.
 
@@ -216,7 +221,7 @@ The `read` line is for zsh. The APK lands in `android/app/build/outputs/apk/rele
 
 ## Built during the hackathon vs. reused
 
-The widgets, coin screen, search, trading, big wallets, onboarding, price alerts, `proxy/`, `alerts/` and `site/` were written during the hackathon (see the commit history). The project started from an Expo template for Solana Mobile wallets, which already had wallet connect and sign-in, the `.skr` name, the "Seeker verified" badge and wallet activity.
+The widgets, coin screen, search, trading, big wallets, onboarding, price alerts, alerts for coins you hold, following wallets by `.skr` name, the share sheet, `proxy/`, `alerts/` and `site/` were written during the hackathon (see the commit history). The project started from an Expo template for Solana Mobile wallets, which already had wallet connect and sign-in, the `.skr` name, the "Seeker verified" badge and wallet activity.
 
 Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@wallet-ui/react-native-kit](https://wallet-ui.dev/), [react-native-android-widget](https://github.com/sAleksovski/react-native-android-widget), [Uniwind](https://uniwind.dev/), the CoinGecko API, the [Jupiter](https://jup.ag) Swap API and [Cloudflare Workers](https://workers.cloudflare.com). Fonts: Anybody and Figtree.
 
@@ -226,9 +231,9 @@ Reused: [Expo](https://expo.dev), [@solana/kit](https://www.solanakit.com/), [@w
 - **Solana and Android only.**
 - **Widgets aren't live.** They update about every 30 minutes, whenever you open Tape, or when you tap refresh.
 - **Big wallet totals can be low.** Tape reads the latest big trades from the last hour and leaves out likely bots.
-- **Not on an app store yet.** Install is the APK.
+- **In review on the Solana dApp Store.** Until it's approved, install is the APK.
 - **Price alerts are new.** They have been tested on an emulator, not on a Seeker.
-- **Next:** a list of all your alerts in one place.
+- **Next:** check that alert notifications arrive on a real phone with Tape swiped away.
 
 ## Team
 
