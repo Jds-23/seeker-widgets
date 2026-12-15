@@ -22,7 +22,9 @@ function readPush(payload: NotificationTaskPayload) {
 defineTask<NotificationTaskPayload>(ALERT_TASK, async ({ data }) => {
   const push = readPush(data)
   if (push) {
-    markHit(push)
+    if (push.kind === 'price') {
+      markHit(push)
+    }
     await renderAlertWidgets()
   }
 })

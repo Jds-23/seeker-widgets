@@ -1,11 +1,15 @@
 import { refreshAlertWidgets, renderAlertWidgets } from '@/features/alerts/widget/price-alert-task-handler'
 
-import { getAlerts, type PriceAlert, removeAlert, setAlert } from './alert-store'
+import { getAlerts, type PriceAlert, removeAlertById, setAlert } from './alert-store'
 import { ALERTS_URL, cleanSymbol, deleteAlert, postAlert } from './alerts-api'
 import { getDeviceToken, getPushToken } from './push'
 
+function createId() {
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+}
+
 export async function saveAlert(
-  alert: Omit<PriceAlert, 'createdAt' | 'hitPrice' | 'token'>,
+  alert: Omit<PriceAlert, 'createdAt' | 'hitPrice' | 'id' | 'token'>,
 ): Promise<'denied' | 'saved'> {
   const push = await getPushToken()
   if (push.status === 'denied') {
@@ -14,6 +18,7 @@ export async function saveAlert(
   const saved = {
     ...alert,
     createdAt: Date.now(),
+    id: createId(),
     symbol: cleanSymbol(alert.symbol, alert.mint),
     token: push.token,
   }
@@ -23,15 +28,15 @@ export async function saveAlert(
   return 'saved'
 }
 
-export async function cancelAlert({ hitPrice, mint, token }: PriceAlert) {
+export async function cancelAlert({ hitPrice, id, mint, token }: PriceAlert) {
   if (hitPrice === undefined) {
-    await deleteAlert({ mint, token })
+    await deleteAlert({ id, mint, token })
   }
-  clearAlert(mint)
+  clearAlert(id)
 }
 
-export function clearAlert(mint: string) {
-  removeAlert(mint)
+export function clearAlert(id: string) {
+  removeAlertById(id)
   void renderAlertWidgets().catch(console.warn)
 }
 
@@ -43,7 +48,7 @@ export async function resendAlerts() {
   const token = await getDeviceToken()
   for (const alert of alerts.filter((item) => item.token !== token)) {
     await postAlert({ ...alert, token })
-    const current = getAlerts().find(({ mint }) => mint === alert.mint)
+    const current = getAlerts().find(({ id }) => id === alert.id)
     if (current?.target === alert.target && current.hitPrice === undefined) {
       setAlert({ ...current, token })
     }

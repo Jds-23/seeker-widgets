@@ -59,6 +59,7 @@ async function alertsRequest(method: 'DELETE' | 'POST', body: object) {
 
 export async function postAlert({
   from,
+  id,
   mint,
   side,
   symbol,
@@ -66,6 +67,7 @@ export async function postAlert({
   token,
 }: {
   from: number
+  id: string
   mint: string
   side: TradeSide
   symbol: string
@@ -73,6 +75,7 @@ export async function postAlert({
   token: string
 }) {
   await alertsRequest('POST', {
+    id,
     isAbove: target > from,
     mint,
     side,
@@ -82,6 +85,6 @@ export async function postAlert({
   })
 }
 
-export async function deleteAlert({ mint, token }: { mint: string; token: string }) {
-  await alertsRequest('DELETE', { mint, token })
+export async function deleteAlert({ id, mint, token }: { id: string; mint: string; token: string }) {
+  await alertsRequest('DELETE', { id, mint, token })
 }

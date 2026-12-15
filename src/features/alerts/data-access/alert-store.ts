@@ -14,12 +14,15 @@ export interface PriceAlert {
   createdAt: number
   from: number
   hitPrice?: number
+  id: string
   mint: string
   side: TradeSide
   symbol: string
   target: number
   token: string
 }
+
+type StoredAlert = Omit<PriceAlert, 'id'> & { id?: string }
 
 export type AlertPrices = Record<string, number>
 
@@ -33,18 +36,23 @@ function parseJson<T>(raw: string | undefined): T | null {
 
 function parseAlerts(raw: string | undefined): PriceAlert[] {
   const now = Date.now()
-  return (parseJson<PriceAlert[]>(raw) ?? []).filter(
-    ({ createdAt, hitPrice }) => hitPrice !== undefined || !(now - createdAt > MAX_AGE_MS),
-  )
+  return (parseJson<StoredAlert[]>(raw) ?? [])
+    .filter(({ createdAt, hitPrice }) => hitPrice !== undefined || !(now - createdAt > MAX_AGE_MS))
+    .map((alert) => ({ ...alert, id: alert.id ?? alert.mint }))
 }
 
 export function getAlerts(): PriceAlert[] {
   return parseAlerts(storage.getString(ALERTS_KEY))
 }
 
-export function useAlert(mint: string): PriceAlert | undefined {
+export function useAllAlerts(): PriceAlert[] {
   const [raw] = useMMKVString(ALERTS_KEY, storage)
-  return useMemo(() => parseAlerts(raw).find((alert) => alert.mint === mint), [mint, raw])
+  return useMemo(() => parseAlerts(raw), [raw])
+}
+
+export function useAlerts(mint: string): PriceAlert[] {
+  const alerts = useAllAlerts()
+  return useMemo(() => alerts.filter((alert) => alert.mint === mint), [alerts, mint])
 }
 
 function writeAlerts(alerts: PriceAlert[]) {
@@ -52,19 +60,15 @@ function writeAlerts(alerts: PriceAlert[]) {
 }
 
 export function setAlert(alert: PriceAlert) {
-  writeAlerts([...getAlerts().filter(({ mint }) => mint !== alert.mint), alert])
+  writeAlerts([...getAlerts().filter(({ id }) => id !== alert.id), alert])
 }
 
-export function removeAlert(mint: string) {
-  writeAlerts(getAlerts().filter((alert) => alert.mint !== mint))
+export function removeAlertById(id: string) {
+  writeAlerts(getAlerts().filter((alert) => alert.id !== id))
 }
 
-export function markHit({ mint, price, target }: { mint: string; price: number; target: number }) {
-  writeAlerts(
-    getAlerts().map((alert) =>
-      alert.mint === mint && alert.target === target ? { ...alert, hitPrice: price } : alert,
-    ),
-  )
+export function markHit({ id, price }: { id: string; price: number }) {
+  writeAlerts(getAlerts().map((alert) => (alert.id === id ? { ...alert, hitPrice: price } : alert)))
 }
 
 export function getCachedPrices() {
