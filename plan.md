@@ -8,6 +8,7 @@
 
 ## Status (15 Dec)
 
+- **v1.0.5 released (15 Dec ~23:35):** Phase 13 code done. https wallet identity + `gettape.fun` sign-in, verified by Fake Wallet through `gettape.fun/.well-known/assetlinks.json`; Fake Wallet hint; 7s widget pin wait; `SYSTEM_ALERT_WINDOW` blocked; Settings version fixed; CoinGecko API / GeckoTerminal credit; proxy param allowlist + global limit (deployed, all routes live-tested); cacheable Big Wallets requests. README + site carry the hook, template proof, judge test, data retention. Judge test on a clean emulator: install → quote in 1:39. **Open: video (not linked yet), resubmit.**
 - **v1.0.4 released (15 Dec ~22:50):** new **Follow a wallet** widget (dark, eye + name at top), a followed wallet's page (`tape://follow/<address>`), a **Following** list on the Wallet tab, and setup for the widget (setup screen, or "Tap to pick a wallet"). Coin Stack's setup is your own wallet only; 1.0.3 followed Coin Stacks keep working. Emulator-tested, APK scanned, gettape.fun redeployed.
 - **v1.0.3 released (15 Dec ~22:20):** Phase 16 `.skr` follow: search, share sheet, Portfolio tab and widget setup take `name.skr`. `toly.skr` and other famous names don't resolve on mainnet; test with `alice.skr` / `bob.skr`.
 
