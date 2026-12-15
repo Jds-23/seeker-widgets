@@ -6,6 +6,14 @@
 - Mock agreed in `design/widget-brainstorm.html`: see on widget → check → buy/sell → widget updates. Plus big wallets and price alerts.
 - Goal: ship it as a real app and enter the Superteam Seeker track. **Closes 16 Dec 05:29 IST.**
 
+## Status (15 Dec)
+
+- Judge-style review against the track brief done. Took from it: fresher widgets (Phase 11, done). Skipped for now: Seeker Genesis Token perk (real use = one-per-device check on the server, per Solana Mobile docs).
+- Phase 11 done, emulator-tested, pushed: widgets refresh when Tape opens, "Updated HH:MM" + circular refresh icon on every widget.
+- Phase 8: widget tour re-filmed with the new look; silent video rendered (`../tape-video/out/tape-demo.mp4`, 2:09).
+- Phase 7 (alerts) still waiting in PR #4: phone check, then your merge.
+- **Next session: record the voice** (Phase 8). Needs the Inworld plugin, which this session didn't have.
+
 ## Status (14 Dec)
 
 - Done + pushed: Phase 0 (except your phone + name check), Phase 1 (`f6b9c9c`), Phase 1b, Phase 2.
@@ -221,8 +229,10 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - [x] Silent draft: `out/tape-demo-draft.mp4`
 - [x] 15 Dec: widget tour (take `a`) re-filmed with the new "Updated" label and refresh icon, plus a refresh tap ("Always fresh" caption). Silent render: `out/tape-demo.mp4` (2:09). Old files in `backup-2026-12-15/`. Still old look: widget gallery (take `d`, from `assets/widget-preview/`) and Coin Stack before the sell (take `c`)
 - [x] Script for Seeker: `vo/tape-demo/script.md`. Lines below
-- [ ] **You:** approve the script. No audio before that
-- [ ] Record all 12 lines, ~1,550 Inworld characters. The old line 1 says "Android", so it is recorded again
+- [ ] **Next session, you:** approve the script. No audio before that. Line 4 may end before Winners shows, since the refresh beat adds ~4s: consider a short refresh line ("Tap refresh, or just open Tape")
+- [ ] Record all 12 lines, ~1,550 Inworld characters, with the Inworld VO plugin (voice Jason). The old line 1 says "Android", so it is recorded again
+- [ ] `bun mux.ts` → `out/tape-demo-vo.mp4` + `.srt`. Voice notes for lines 5 + 6 already moved to the new take (clip 24.2s, 28.2s)
+- [ ] Old look still in the video: widget gallery (take `d`) shows `assets/widget-preview/` pictures with the up arrow; Coin Stack before the sell (take `c`). Fix the gallery by new preview pictures, then re-film `d`. Same pictures are on gettape.fun + README
 - [ ] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with a plain drawn phone, `.skr` name and "Seeker verified"; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
 - [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption says "already there", but the widget can take a minute
 - [ ] Match cuts to the voice, add captions, full check
