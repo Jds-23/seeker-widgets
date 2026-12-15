@@ -7,10 +7,11 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "googleServicesFile": "./google-services.json",
       "package": "com.jds23.tape",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 5
+      "versionCode": 6
     },
     "experiments": {
       "reactCompiler": true,
@@ -174,7 +175,7 @@
     "scheme": "tape",
     "slug": "tape",
     "userInterfaceStyle": "automatic",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"

@@ -14,7 +14,6 @@ import { debugReport, logError } from '@/lib/debug-log'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
-import packageJson from '../../../package.json'
 import { Text } from '@/components/ui/text'
 
 type CopyStatus = 'copied' | 'failed' | 'idle'
@@ -22,7 +21,7 @@ type CopyStatus = 'copied' | 'failed' | 'idle'
 export function SettingsFeatureEntry() {
   const { tintColor } = useTheme()
   const appName = Constants.expoConfig?.name ?? 'Tape'
-  const appVersion = packageJson.version
+  const appVersion = Constants.expoConfig?.version
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle')
   const resetTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
