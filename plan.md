@@ -462,6 +462,10 @@ Alerts go first. Then shrink the landing page to headline, video and download bu
   - To repeat: `adb install -r` the same APK, wait 25s, then look in `adb shell dumpsys appwidget` for Tape widgets without `views=`.
   - Fix goes in its own branch + PR.
 
+- **Settings shows the wrong version (open, found 15 Dec).** v1.0.4 on the phone, but Settings says "Tape v1.0.1".
+  - Cause: `src/features/settings/settings-feature-entry.tsx:25` reads `package.json` `version`, which was never bumped. Releases only bumped `app.json`, the real Android version.
+  - Fix: read `Constants.expoConfig?.version` (expo-constants, already imported there), and set `package.json` to the current version. Ship with the next release.
+
 ## Known risks
 
 - Jupiter quoted all 4 ungraduated coins tested; if one has no route → "Not tradable yet".
