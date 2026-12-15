@@ -6,6 +6,10 @@
 - Mock agreed in `design/widget-brainstorm.html`: see on widget → check → buy/sell → widget updates. Plus big wallets and price alerts.
 - Goal: ship it as a real app and enter the Superteam Seeker track. **Closes 16 Dec 05:29 IST.**
 
+## Status (16 Dec)
+
+- **v1.0.6 built, not released yet (16 Dec ~12:35):** Phase 18 "Tell the story", Wave 0 + Wave 1 on branch `phase-18-story`. Proxy (rate-limit namespace fix) and alerts Worker deployed and live-tested. Signed APK built (versionCode 7) and scanned: no secrets, only the proxy and alerts URLs. Clean-emulator run passed, except the trade done step and the 45-min dimming, which weren't tested.
+
 ## Status (15 Dec)
 
 - **v1.0.5 released (15 Dec ~23:35):** Phase 13 done except the video ([release](https://github.com/Jds-23/seeker-widgets/releases/tag/v1.0.5)). https wallet identity + `gettape.fun` sign-in; Fake Wallet says "Verification successful" with the release key, through `gettape.fun/.well-known/assetlinks.json`. Fake Wallet hint, 7s widget pin wait, `SYSTEM_ALERT_WINDOW` blocked, Settings version fixed, CoinGecko API / GeckoTerminal credit, proxy param allowlist + global limit (deployed, live-tested), cacheable Big Wallets requests. README + site carry the hook, template proof, judge test, data retention. Clean-emulator judge test: install → quote in 1:39. Built, signed and published by Claude (signing settings in `~/.gradle/gradle.properties`).
@@ -363,6 +367,32 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 - **Copy:** README, site and video present this as Tape's Genesis Token feature. The template badge stays labelled as template.
 
 **Done when:** `/seekers-buying` returns counts for the watched coins. A known Genesis Token wallet's buy shows up within 5 min. A repeat request within 5 min makes no new CoinGecko or RPC calls. Worker logs show at most 100 Genesis Token checks per run. The Big Wallets section, the widget chip and the coin screen all show the same numbers.
+
+## Phase 18: Tell the story (v1.0.6; Wave 0 + 1 done, Wave 2 waiting on names)
+
+**Why:** the three-reviewer review (`story.md`) found the app didn't tell its story: the welcome screen said "trading desk", onboarding never offered Big Wallets, the alarm was off by default, the held-coin watch expired after 7 days, and the copy overclaimed. One-liner (decided 16 Dec): "See what big wallets just bought, right on your Seeker home screen. Check the coin. Buy it with your own wallet."
+
+- **Wave 0:** proxy `GLOBAL_RATE_LIMITER` moved to its own namespace `7305126` (it shared `7305125` with the alerts Worker). Deployed; routes live-tested (markets, pools, chart, news → 200; unknown route → 404; a bad `/jup/order` → 400). No burst test for 429.
+- **Wave 1** (7 agents, one owner per file):
+  - **Copy:** README and site lead with the one-liner. "trading desk" is gone. The story.md section 2 fixes are applied: "can still mint or freeze", "likely bots left out", "three taps, then approve in your wallet", "Dump alarm". Widgets lead with 3.
+  - **Onboarding:** new welcome title, Big Wallets first (Launch Board out), and a dump alarm step after connect (`turnWatchOn`, which asks for notifications). The no-coins screen's "Watch what big wallets buy" adds Big Wallets.
+  - **Alerts Worker:** `/watch` checks the push token with a Firebase dry run (400 if bad) and returns 409 when full; 30 coins per token. Price alerts are fetched in chunks of 30. A dump needs 2 samples in a row. The `android.notification` block is written but off (`SYSTEM_NOTIFICATION` in `push.ts`), because the data-only push works with the app killed and keeps the action buttons.
+  - **Watch sync:** `syncWatchFromCache()` runs on background Coin Stack refresh and on app open. The same coin list is re-sent at most every 6 h, so the 7-day expiry never hits. Failures back off 15 min. An empty cache never clears the watch. The foreground re-schedule is gone.
+  - **Coin and trade:** a check result under the price ("Checks passed · not a guarantee" / "N warnings" / "Couldn't check"; warns above 50% for the top 10 and below 75 for the trust score). The `?from=whale` banner shows when a coin is opened from Big Wallets. After a buy: "Watch this coin for me" (alarm + a +50% alert) and "Back to home screen".
+  - **Freshness:** widget times read "12m ago", "Today 14:32" or "Yesterday 14:32". After 45 min they dim to "As of …".
+  - **Settings:** dump alarm on top, Cluster under Advanced, v1.0.6 / versionCode 7.
+
+**Done when:** [x] checks green (tsc, lint, format, proxy + alerts typecheck). [x] Proxy + alerts deployed and live-tested. [x] Clean emulator: new welcome title, alarm step asks for notifications, Big Wallets first in the picker, `?from=whale` banner, Settings order. [x] Push arrives with Tape killed (`am kill`), with its Buy button, and the tap opens the coin. [ ] Trade done step "Watch this coin" (needs a real buy). [ ] 45-min dimming. [ ] Signed v1.0.6 released, download checked, site deployed. [ ] **You:** phone test, swipe away + lock → push → "Sell half" opens wallet.
+
+**Wave 2 (needs your names):** rename widgets (story.md section 6), merge Trending + Winners into Movers, regenerate the previews and the two images that still say "A trading desk" (`site/public/img/og.png`, `docs/assets/readme-header.png`), Price Alert picker + arrow, Trending direction colour (story.md #13–16).
+
+**Follow-ups found in review:**
+
+- **Dimming:** Follow, Coin Stack and Front Page don't dim yet (wrap their colours in `widgetStatusColor`).
+- **Big Wallets times:** still use `formatTime`, and the label still says "Last hour".
+- **App screens:** the app screens still say "Updated".
+- **Watch-this-coin seam:** a background refresh right after a buy can briefly drop the new coin from the watch.
+- **Alert price:** the trade sheet has no price of its own, so it reads the cached `useCoin`.
 
 ## Phase 8: Demo video (started)
 
