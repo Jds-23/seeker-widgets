@@ -6,6 +6,7 @@
 interface Env {
   COINGECKO_API_KEY: string
   JUPITER_API_KEY: string
+  GLOBAL_RATE_LIMITER: RateLimit
   RATE_LIMITER: RateLimit
 }
 
@@ -19,21 +20,58 @@ const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/
 const WRAPPED_SOL = 'So11111111111111111111111111111111111111112'
 const MAX_BODY_BYTES = 8 * 1024
 
-/** Every path the app calls, and how long (seconds) a successful answer is cached at the edge. */
-const ROUTES: { path: RegExp; ttl: number }[] = [
-  { path: new RegExp(`^/onchain/wallets/${ADDRESS}/(balances|pnl)$`), ttl: 30 },
-  { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/ohlcv/(day|hour)$`), ttl: 300 },
-  { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/ohlcv/minute$`), ttl: 60 },
-  { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/info$`), ttl: 600 },
-  { path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/trades$`), ttl: 60 },
+/** Every path the app calls, the query params it may send, and how long (seconds) a successful answer is cached at the edge. */
+const ROUTES: { params: string[]; path: RegExp; ttl: number }[] = [
+  {
+    params: ['networks', 'per_page', 'sort'],
+    path: new RegExp(`^/onchain/wallets/${ADDRESS}/(balances|pnl)$`),
+    ttl: 30,
+  },
+  {
+    params: ['aggregate', 'include_empty_intervals', 'limit'],
+    path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/ohlcv/(day|hour)$`),
+    ttl: 300,
+  },
+  {
+    params: ['aggregate', 'include_empty_intervals', 'limit'],
+    path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/ohlcv/minute$`),
+    ttl: 60,
+  },
+  { params: [], path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/info$`), ttl: 600 },
+  {
+    params: ['cursor', 'trade_volume_in_usd_greater_than'],
+    path: new RegExp(`^/onchain/networks/solana/tokens/${ADDRESS}/trades$`),
+    ttl: 60,
+  },
   // The endpoint takes up to 30 addresses.
-  { path: new RegExp(`^/onchain/networks/solana/tokens/multi/${ADDRESS}(,${ADDRESS}){0,29}$`), ttl: 60 },
-  { path: /^\/onchain\/pools\/megafilter$/, ttl: 60 },
-  { path: /^\/onchain\/search\/pools$/, ttl: 60 },
-  { path: /^\/coins\/markets$/, ttl: 60 },
-  { path: /^\/coins\/solana\/market_chart$/, ttl: 120 },
-  { path: /^\/coins\/[a-z0-9._-]+$/, ttl: 3600 },
-  { path: /^\/news$/, ttl: 300 },
+  {
+    params: ['include'],
+    path: new RegExp(`^/onchain/networks/solana/tokens/multi/${ADDRESS}(,${ADDRESS}){0,29}$`),
+    ttl: 60,
+  },
+  {
+    params: [
+      'checks',
+      'dexes',
+      'h24_volume_usd_min',
+      'include',
+      'networks',
+      'pool_created_hour_max',
+      'reserve_in_usd_min',
+      'sort',
+    ],
+    path: /^\/onchain\/pools\/megafilter$/,
+    ttl: 60,
+  },
+  { params: ['include', 'network', 'query'], path: /^\/onchain\/search\/pools$/, ttl: 60 },
+  { params: ['category', 'per_page', 'vs_currency'], path: /^\/coins\/markets$/, ttl: 60 },
+  { params: ['days', 'vs_currency'], path: /^\/coins\/solana\/market_chart$/, ttl: 120 },
+  {
+    params: ['community_data', 'developer_data', 'localization', 'market_data', 'sparkline', 'tickers'],
+    path: /^\/coins\/[a-z0-9._-]+$/,
+    ttl: 3600,
+  },
+  { params: ['coin_id', 'page', 'per_page', 'type'], path: /^\/news$/, ttl: 300 },
 ]
 
 /** Errors are never cached. `no-store` is needed because Cloudflare caches some of them by default. */
@@ -156,7 +194,7 @@ async function jupiterExecute(request: Request, env: Env) {
 
 export default {
   async fetch(request, env) {
-    const { pathname, search, searchParams } = new URL(request.url)
+    const { pathname, searchParams } = new URL(request.url)
     const isOrder = pathname === '/jup/order'
     const isExecute = pathname === '/jup/execute'
     const allow = isExecute ? 'POST' : 'GET'
@@ -168,10 +206,17 @@ export default {
     if (!route && !isOrder && !isExecute) {
       return errorResponse(404, 'Not found')
     }
+    const keys = [...searchParams.keys()]
+    if (route && (keys.some((key) => !route.params.includes(key)) || new Set(keys).size !== keys.length)) {
+      return errorResponse(400, 'Invalid query')
+    }
 
     // Cached answers are served before the Worker runs, so only requests that reach CoinGecko count.
     const { success } = await env.RATE_LIMITER.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' })
     if (!success) {
+      return errorResponse(429, 'Too many requests', { 'retry-after': '60' })
+    }
+    if (route && !(await env.GLOBAL_RATE_LIMITER.limit({ key: 'global' })).success) {
       return errorResponse(429, 'Too many requests', { 'retry-after': '60' })
     }
 
@@ -181,9 +226,11 @@ export default {
     if (isExecute) {
       return jupiterExecute(request, env)
     }
+    searchParams.sort()
+    const query = searchParams.size ? `?${searchParams}` : ''
     return callUpstream(
       'CoinGecko',
-      `${UPSTREAM}${pathname}${search}`,
+      `${UPSTREAM}${pathname}${query}`,
       { headers: { accept: 'application/json', 'x-cg-pro-api-key': env.COINGECKO_API_KEY } },
       env.COINGECKO_API_KEY,
       route?.ttl,
