@@ -29,7 +29,8 @@ function describeConnectError(error: unknown) {
 
   if (isWalletNotFound(error)) {
     return {
-      description: 'Install a Solana wallet, such as Phantom or Solflare, then try again.',
+      description:
+        'Install a Solana wallet, such as Phantom or Solflare (or Fake Wallet on an emulator), then try again.',
       title: 'No wallet app found',
     }
   }

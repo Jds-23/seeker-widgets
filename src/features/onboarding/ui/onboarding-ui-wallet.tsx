@@ -14,7 +14,7 @@ function describeError(error: unknown) {
     return null
   }
   return isWalletNotFound(error)
-    ? 'No Solana wallet on this phone. Install Phantom or Solflare, or carry on without one.'
+    ? 'No Solana wallet on this phone. Install Phantom or Solflare (or Fake Wallet on an emulator), or carry on without one.'
     : 'Not connected. You can try again any time.'
 }
 

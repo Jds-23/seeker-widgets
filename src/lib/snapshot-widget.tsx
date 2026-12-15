@@ -24,7 +24,7 @@ interface SnapshotRender<Data> {
 // Redraws within this time (a resize, say) reuse saved data instead of spending API credits.
 export const FRESH_MS = 5 * 60 * 1000
 const PROMPT_OPEN_TIMEOUT_MS = 5000
-const WIDGET_BIND_TIMEOUT_MS = 2000
+const WIDGET_BIND_TIMEOUT_MS = 7000
 const POLL_MS = 200
 
 export interface SnapshotWidget<Data> {
