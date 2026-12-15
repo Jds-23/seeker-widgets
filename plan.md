@@ -8,7 +8,7 @@
 
 ## Status (16 Dec)
 
-- **v1.0.6 built, not released yet (16 Dec ~12:35):** Phase 18 "Tell the story", Wave 0 + Wave 1 on branch `phase-18-story`. Proxy (rate-limit namespace fix) and alerts Worker deployed and live-tested. Signed APK built (versionCode 7) and scanned: no secrets, only the proxy and alerts URLs. Clean-emulator run passed, except the trade done step and the 45-min dimming, which weren't tested.
+- **v1.0.6 released (16 Dec ~12:45)** ([release](https://github.com/Jds-23/seeker-widgets/releases/tag/v1.0.6), SHA-256 `3b6f1ba9…279f`, logged-out download checked, gettape.fun redeployed): Phase 18 "Tell the story", Wave 0 + Wave 1 on branch `phase-18-story`. Proxy (rate-limit namespace fix) and alerts Worker deployed and live-tested. Signed APK built (versionCode 7) and scanned: no secrets, only the proxy and alerts URLs. Clean-emulator run passed, except the trade done step and the 45-min dimming, which weren't tested.
 
 ## Status (15 Dec)
 
@@ -382,7 +382,7 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
   - **Freshness:** widget times read "12m ago", "Today 14:32" or "Yesterday 14:32". After 45 min they dim to "As of …".
   - **Settings:** dump alarm on top, Cluster under Advanced, v1.0.6 / versionCode 7.
 
-**Done when:** [x] checks green (tsc, lint, format, proxy + alerts typecheck). [x] Proxy + alerts deployed and live-tested. [x] Clean emulator: new welcome title, alarm step asks for notifications, Big Wallets first in the picker, `?from=whale` banner, Settings order. [x] Push arrives with Tape killed (`am kill`), with its Buy button, and the tap opens the coin. [ ] Trade done step "Watch this coin" (needs a real buy). [ ] 45-min dimming. [ ] Signed v1.0.6 released, download checked, site deployed. [ ] **You:** phone test, swipe away + lock → push → "Sell half" opens wallet.
+**Done when:** [x] checks green (tsc, lint, format, proxy + alerts typecheck). [x] Proxy + alerts deployed and live-tested. [x] Clean emulator: new welcome title, alarm step asks for notifications, Big Wallets first in the picker, `?from=whale` banner, Settings order. [x] Push arrives with Tape killed (`am kill`), with its Buy button, and the tap opens the coin. [ ] Trade done step "Watch this coin" (needs a real buy). [ ] 45-min dimming. [x] Signed v1.0.6 released, download checked, site deployed. [ ] **You:** phone test, swipe away + lock → push → "Sell half" opens wallet.
 
 **Wave 2 (needs your names):** rename widgets (story.md section 6), merge Trending + Winners into Movers, regenerate the previews and the two images that still say "A trading desk" (`site/public/img/og.png`, `docs/assets/readme-header.png`), Price Alert picker + arrow, Trending direction colour (story.md #13–16).
 
