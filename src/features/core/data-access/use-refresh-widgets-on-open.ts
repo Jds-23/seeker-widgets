@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { AppState } from 'react-native'
 
+import { syncWatchFromCache } from '@/features/alerts/data-access/watch-store'
 import { refreshPlacedFollowWidgets } from '@/features/follow/widget/follow-task-handler'
 import { priceAlertWidget } from '@/features/alerts/widget/price-alert-task-handler'
 import { frontPageWidget } from '@/features/news/widget/front-page-task-handler'
@@ -32,6 +33,8 @@ async function refreshPlacedWidgets(delayMs = 0) {
       refreshPlacedPortfolioWidgets(),
       refreshPlacedFollowWidgets(),
     ])
+    // Runs after the portfolio refresh so it sends the freshest held coins. Throttled inside.
+    await syncWatchFromCache()
   } finally {
     isRunning = false
   }

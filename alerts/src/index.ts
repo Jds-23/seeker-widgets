@@ -1,28 +1,38 @@
-import { getGoogleAuth } from './google-auth'
+import { getGoogleAuth, type GoogleAuth } from './google-auth'
 import { errorResponse, jsonResponse, readBody } from './http'
-import { sendPush } from './push'
+import { checkToken, type PushResult, sendPush } from './push'
 import type { Env } from './types'
 import { parseAlert, parseKey } from './validate'
 import { parseUnwatch, parseWatch } from './watch'
 
 export { Alerts } from './alerts'
 
-async function addAlert(body: Record<string, unknown>, env: Env, ctx: ExecutionContext) {
-  const alert = parseAlert(body)
-  if (typeof alert === 'string') {
-    return errorResponse(400, alert)
-  }
+const UNAVAILABLE_MESSAGE = 'Price alerts are not available right now. Try again later.'
 
+// Firebase dry run before storing a token, so junk tokens cannot fill the shared caps.
+async function verifyToken(env: Env, dryRun: (auth: GoogleAuth) => Promise<PushResult>) {
   const auth = await getGoogleAuth(env.FCM_SERVICE_ACCOUNT)
   if (!auth) {
-    return errorResponse(503, 'Price alerts are not available right now. Try again later.')
+    return errorResponse(503, UNAVAILABLE_MESSAGE)
   }
-  const result = await sendPush(auth, alert, alert.target, true)
+  const result = await dryRun(auth)
   if (result === 'failed') {
     return errorResponse(502, 'Could not check this device with Firebase. Try again later.')
   }
   if (result !== 'sent') {
     return errorResponse(400, 'Invalid token')
+  }
+  return null
+}
+
+async function addAlert(body: Record<string, unknown>, env: Env, ctx: ExecutionContext) {
+  const alert = parseAlert(body)
+  if (typeof alert === 'string') {
+    return errorResponse(400, alert)
+  }
+  const tokenError = await verifyToken(env, (auth) => sendPush(auth, alert, alert.target, true))
+  if (tokenError) {
+    return tokenError
   }
 
   const limitMessage = await ctx.exports.Alerts.getByName('main').add(alert)
@@ -38,13 +48,17 @@ async function removeAlert(body: Record<string, unknown>, ctx: ExecutionContext)
   return jsonResponse(200, { ok: true })
 }
 
-async function addWatch(body: Record<string, unknown>, ctx: ExecutionContext) {
+async function addWatch(body: Record<string, unknown>, env: Env, ctx: ExecutionContext) {
   const watch = parseWatch(body)
   if (typeof watch === 'string') {
     return errorResponse(400, watch)
   }
-  await ctx.exports.Alerts.getByName('main').watch(watch)
-  return jsonResponse(200, { ok: true })
+  const tokenError = await verifyToken(env, (auth) => checkToken(auth, watch.token))
+  if (tokenError) {
+    return tokenError
+  }
+  const limitMessage = await ctx.exports.Alerts.getByName('main').watch(watch)
+  return limitMessage ? errorResponse(409, limitMessage) : jsonResponse(200, { ok: true })
 }
 
 async function removeWatch(body: Record<string, unknown>, ctx: ExecutionContext) {
@@ -84,12 +98,12 @@ export default {
 
     try {
       if (pathname === '/watch') {
-        return request.method === 'POST' ? await addWatch(body ?? {}, ctx) : await removeWatch(body ?? {}, ctx)
+        return request.method === 'POST' ? await addWatch(body ?? {}, env, ctx) : await removeWatch(body ?? {}, ctx)
       }
       return request.method === 'POST' ? await addAlert(body ?? {}, env, ctx) : await removeAlert(body ?? {}, ctx)
     } catch {
       console.error('Alert request failed')
-      return errorResponse(503, 'Price alerts are not available right now. Try again later.')
+      return errorResponse(503, UNAVAILABLE_MESSAGE)
     }
   },
 } satisfies ExportedHandler<Env>

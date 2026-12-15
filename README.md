@@ -1,8 +1,8 @@
-![Tape: a trading desk on your Seeker home screen](docs/assets/readme-header.png)
+![Tape: big-wallet buys on your Seeker home screen. The Big Wallets, Coin Stack, Trending and Winners widgets](docs/assets/readme-header.png)
 
-**Tape turns your Seeker home screen into a whale alarm: see what big wallets just bought (bots filtered out), check it can't be rugged, and buy in three taps with your own wallet.**
+**See what big wallets just bought, right on your Seeker home screen. Check the coin. Buy it with your own wallet.**
 
-Tape puts a small trading desk on your Android home screen. Seven widgets show Solana news, new coins, trending memes, the day's winners, what big wallets bought, what your own wallet is worth and how close a coin is to your price. Tap a coin to check it, then buy or sell it with your own wallet, through Jupiter. Market data: Powered by CoinGecko API (GeckoTerminal for onchain data).
+Tape puts big-wallet buys on your Android home screen. Start with three widgets: **Big Wallets** shows coins that big wallets bought in the last hour, with likely bots left out. **Coin Stack** shows what your own wallet is worth. **Price Alert** shows how close a coin is to your price. Five more show Solana news, new coins, trending memes, the day's winners and any wallet you follow. Tap a coin to check if the team can still mint or freeze it, then buy or sell it: three taps, then approve in your wallet. Swaps go through Jupiter. Widgets refresh about every 30 minutes, so the data is up to 30 minutes old. Market data: Powered by CoinGecko API (GeckoTerminal for onchain data).
 
 🌐 Website: [gettape.fun](https://gettape.fun) · 📱 Android APK: [`tape.apk`](https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk) (arm64 and x86_64)
 
@@ -48,13 +48,13 @@ The rest:
 - **Paste or search.** A coin's address, a pump.fun, DexScreener or GeckoTerminal link, or a name opens the coin.
 - **Share to Tape.** Share a link, an address or a `.skr` name to Tape from any app with Android's share sheet.
 - **Price alerts.** Set several per coin: pick a preset or type your own price. When the price gets there you get a notification, even with Tape closed. Its button opens the trade, filled in. Nothing sells by itself.
-- **Alerts for coins I hold.** Turn it on in Settings. You get a notification when a big wallet buys a coin you hold. If a coin you hold falls 30% in 5 minutes, a rug alarm pops up as a heads-up notification with a "Sell all" button. Your wallet still signs the sale.
+- **Alerts for coins I hold.** Turn it on in Settings. You get a notification when a big wallet buys a coin you hold. If a coin you hold falls 30% in 5 minutes, a dump alarm pops up as a heads-up notification with a "Sell all" button. Your wallet still signs the sale.
 - **Am I up?** Profit and average buy price on coins you bought, in the wallet and on the coin.
 
 ## Why Tape is different
 
 - **A home screen you act from, not one you decorate.** Every widget leads to a coin you can check and trade.
-- **A big-wallet signal with bots filtered out.** Wallets with too many trades or too much profit are left out as likely bots.
+- **A big-wallet signal with likely bots left out.** Wallets with too many trades or too much profit are left out as likely bots.
 - **An honest safety check.** "Not checked" never reads as safe.
 - **Trades signed in your own wallet,** through Mobile Wallet Adapter. Swaps go through Jupiter.
 - **Your keys never leave your wallet.** Tape and its servers hold no keys or funds.

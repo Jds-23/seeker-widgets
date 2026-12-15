@@ -17,22 +17,15 @@ interface WidgetCatalogEntry {
   title: string
 }
 
+// Big Wallets is the hero, so it comes first in onboarding and the Widgets tab.
 export const WIDGETS: WidgetCatalogEntry[] = [
   {
     aspectRatio: 600 / 572,
-    description: 'The top Solana story, and what SOL did after it.',
-    name: FRONT_PAGE_WIDGET_NAME,
-    preview: require('@/assets/widget-preview/front-page.png'),
-    previewLabel: 'Front Page widget with a Solana headline and a SOL price chart',
-    title: 'Front Page',
-  },
-  {
-    aspectRatio: 600 / 572,
-    description: 'Brand new coins, and how close each is to graduating.',
-    name: LAUNCH_BOARD_WIDGET_NAME,
-    preview: require('@/assets/widget-preview/launch-board.png'),
-    previewLabel: 'Launch Board widget with a list of new coins and their progress',
-    title: 'Launch Board',
+    description: 'Coins that big wallets bought in the last hour.',
+    name: BIG_WALLETS_WIDGET_NAME,
+    preview: require('@/assets/widget-preview/big-wallets.png'),
+    previewLabel: 'Big Wallets widget with three coins sized by how much big wallets bought',
+    title: 'Big Wallets',
   },
   {
     aspectRatio: 600 / 572,
@@ -50,14 +43,6 @@ export const WIDGETS: WidgetCatalogEntry[] = [
     previewLabel: 'Winners widget with the day’s top three coins on a podium',
     title: 'Winners',
   },
-  {
-    aspectRatio: 600 / 572,
-    description: 'Coins that big wallets bought in the last hour.',
-    name: BIG_WALLETS_WIDGET_NAME,
-    preview: require('@/assets/widget-preview/big-wallets.png'),
-    previewLabel: 'Big Wallets widget with three coins sized by how much big wallets bought',
-    title: 'Big Wallets',
-  },
   ...(ALERTS_URL
     ? [
         {
@@ -70,4 +55,20 @@ export const WIDGETS: WidgetCatalogEntry[] = [
         },
       ]
     : []),
+  {
+    aspectRatio: 600 / 572,
+    description: 'The top Solana story, and what SOL did after it.',
+    name: FRONT_PAGE_WIDGET_NAME,
+    preview: require('@/assets/widget-preview/front-page.png'),
+    previewLabel: 'Front Page widget with a Solana headline and a SOL price chart',
+    title: 'Front Page',
+  },
+  {
+    aspectRatio: 600 / 572,
+    description: 'Brand new coins, and how close each is to graduating.',
+    name: LAUNCH_BOARD_WIDGET_NAME,
+    preview: require('@/assets/widget-preview/launch-board.png'),
+    previewLabel: 'Launch Board widget with a list of new coins and their progress',
+    title: 'Launch Board',
+  },
 ]

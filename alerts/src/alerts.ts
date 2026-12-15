@@ -1,10 +1,9 @@
 import { DurableObject } from 'cloudflare:workers'
 
 import { getGoogleAuth, type GoogleAuth } from './google-auth'
-import { fetchPrices } from './prices'
 import { sendPush } from './push'
 import type { Alert, AlertKey, Env } from './types'
-import { checkWatches, clearWatch, createWatchTables, hasWatches, setWatch } from './watch'
+import { checkWatches, clearWatch, createWatchTables, fetchPricesInChunks, hasWatches, setWatch } from './watch'
 
 const CHECK_INTERVAL_MS = 30_000
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
@@ -89,9 +88,10 @@ export class Alerts extends DurableObject<Env> {
     this.sql.exec('DELETE FROM price_alerts WHERE token = ? AND alert_id = ?', token, id)
   }
 
-  async watch({ token, mints }: { token: string; mints: string[] }) {
-    setWatch(this.sql, token, mints)
+  async watch({ token, mints }: { token: string; mints: string[] }): Promise<string | null> {
+    const limitMessage = setWatch(this.sql, token, mints)
     await this.ensureAlarm()
+    return limitMessage
   }
 
   async unwatch({ token }: { token: string }) {
@@ -144,7 +144,7 @@ export class Alerts extends DurableObject<Env> {
     }
     const lastId = this.lastId()
     const mints = rows.map(({ mint }) => mint)
-    const prices = await fetchPrices(mints, this.env.COINGECKO_API_KEY)
+    const prices = await fetchPricesInChunks(mints, this.env.COINGECKO_API_KEY)
     for (const [mint, price] of prices) {
       this.sql.exec(
         `UPDATE price_alerts SET hit_price = ?1

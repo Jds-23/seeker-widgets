@@ -39,7 +39,7 @@ export function OnboardingUiCoins({
   }
 
   if (snapshot && isEmptyPortfolio(snapshot)) {
-    return <OnboardingUiNoCoins address={address} onFinish={onFinish} onPickWidget={onPickWidget} />
+    return <OnboardingUiNoCoins address={address} onAdded={onAdded} onFinish={onFinish} onPickWidget={onPickWidget} />
   }
 
   return (

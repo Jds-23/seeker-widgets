@@ -21,14 +21,26 @@ interface FcmError {
 
 const PRICE_TTL_SECONDS = 900
 
+// Off: data-only. expo-notifications draws the push itself (with the Sell half / Sell all / Buy
+// buttons from the client's categories) and runs the background task, also after a swipe-away.
+// On: Android draws it from android.notification while Tape is in the background or killed. That
+// survives OEMs that won't wake the app, but FCM has no category field, so there are no action
+// buttons, and the background task (markHit, widget redraw) does not run.
+const SYSTEM_NOTIFICATION = false
+
 export async function sendFcm(
   auth: GoogleAuth,
   { token, title, message, channelId, categoryId, tag, body, ttlSeconds }: FcmMessage,
   isDryRun = false,
 ): Promise<PushResult> {
+  const notification = { title, body: message, channel_id: channelId, tag }
   const fcmMessage = {
     token,
-    android: { priority: 'HIGH', ttl: `${ttlSeconds}s` },
+    android: {
+      priority: 'HIGH',
+      ttl: `${ttlSeconds}s`,
+      ...(SYSTEM_NOTIFICATION ? { notification } : {}),
+    },
     data: { title, message, channelId, categoryId, tag, body },
   }
 
@@ -65,6 +77,24 @@ export async function sendFcm(
     console.error('FCM request failed')
     return 'failed'
   }
+}
+
+// Firebase dry run: proves the token belongs to this app without showing anything.
+export function checkToken(auth: GoogleAuth, token: string): Promise<PushResult> {
+  return sendFcm(
+    auth,
+    {
+      token,
+      title: 'Tape',
+      message: 'Watching your coins.',
+      channelId: 'price-alerts',
+      categoryId: 'price_alert_buy',
+      tag: 'watch-check',
+      body: '{}',
+      ttlSeconds: 60,
+    },
+    true,
+  )
 }
 
 export function sendPush(

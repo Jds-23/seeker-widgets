@@ -5,7 +5,7 @@
 import { FlexWidget, ImageWidget, SvgWidget, TextWidget } from 'react-native-android-widget'
 import type { HexColor, ImageWidgetSource, TextWidgetStyle } from 'react-native-android-widget'
 
-import { formatTime } from '@/features/portfolio/util/format-portfolio'
+import { formatFreshness, isStaleAt } from '@/features/portfolio/util/format-portfolio'
 import type { ColorPair } from '@/lib/look'
 import type { Snapshot } from '@/lib/snapshot-widget'
 
@@ -22,15 +22,43 @@ export function REFRESH_SVG(color: HexColor) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M20.5 9.5A9 9 0 1 0 21 15" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/><path d="M21.5 3v7h-7" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
 
-export function widgetStatus(updatedAt: number | null, isRefreshing?: boolean, error?: string | null) {
+/** "Refreshing…", "12m ago", "As of 14:05", "Refresh failed · 12m ago". Stale (>45 min) data switches to "As of". */
+export function widgetStatus(
+  updatedAt: number | null,
+  isRefreshing?: boolean,
+  error?: string | null,
+  now: number = Date.now(),
+) {
   if (isRefreshing) {
     return 'Refreshing…'
   }
-  const time = updatedAt === null ? '' : formatTime(updatedAt)
+  const time = updatedAt === null ? '' : formatFreshness(updatedAt, now)
   if (error) {
     return time ? `Refresh failed · ${time}` : 'Refresh failed'
   }
-  return time ? `Updated ${time}` : ''
+  return time
+}
+
+/** True when the widget shows data older than 45 min (and is not mid-refresh), so it should look dimmed. */
+export function isWidgetStale(updatedAt: number | null, isRefreshing?: boolean, now: number = Date.now()) {
+  return !isRefreshing && updatedAt !== null && isStaleAt(updatedAt, now)
+}
+
+/** Lower-contrast version of a widget colour: same hue at ~55% alpha ("#RRGGBBAA"). */
+export function dimColor(color: HexColor): HexColor {
+  const hex = color.slice(1)
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex
+  return full.length === 6 ? `#${full}8c` : color
+}
+
+/** Status text colour: dimmed when the data is stale. */
+export function widgetStatusColor(
+  color: HexColor,
+  updatedAt: number | null,
+  isRefreshing?: boolean,
+  now: number = Date.now(),
+): HexColor {
+  return isWidgetStale(updatedAt, isRefreshing, now) ? dimColor(color) : color
 }
 
 export function Label({
@@ -178,7 +206,7 @@ export function WidgetHeader({
       >
         {note ? <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text={note} /> : null}
         <Label
-          color={color}
+          color={widgetStatusColor(color, snapshot?.updatedAt ?? null, isRefreshing)}
           font="Figtree-SemiBold"
           maxLines={2}
           scale={scale}
@@ -242,7 +270,7 @@ export function WidgetCredit({
   return (
     <FlexWidget accessibilityLabel={description} clickAction="OPEN_URI" clickActionData={{ uri: COINGECKO_API_URI }}>
       <Label
-        color={color}
+        color={widgetStatusColor(color, snapshot?.updatedAt ?? null, isRefreshing)}
         font="Figtree-SemiBold"
         scale={scale}
         size={10}

@@ -159,7 +159,7 @@ function BubbleColumn({
     <FlexWidget
       accessibilityLabel={`${coin.symbol}, big wallets bought ${bought}, last buy at ${lastBuy}`}
       clickAction="OPEN_URI"
-      clickActionData={{ uri: coinUri(coin.mint) }}
+      clickActionData={{ uri: `${coinUri(coin.mint)}?from=whale` }}
       style={{
         alignItems: 'center',
         flexDirection: 'column',

@@ -3,7 +3,7 @@ import { View } from 'react-native'
 
 import { Text } from '@/components/ui/text'
 import { WIDGETS } from '@/features/memes/util/widget-catalog'
-import { TRENDING_WIDGET_NAME } from '@/features/memes/widget/trending-widget'
+import { LAUNCH_BOARD_WIDGET_NAME } from '@/features/memes/widget/launch-board-widget'
 
 import { OnboardingUiAddActions } from './onboarding-ui-add-actions'
 import { OnboardingUiCarousel } from './onboarding-ui-carousel'
@@ -11,10 +11,8 @@ import { OnboardingUiPage, OnboardingUiTitle } from './onboarding-ui-page'
 import { OnboardingUiAddStatus } from './onboarding-ui-status'
 import { useAddWidget } from './use-add-widget'
 
-const START_WIDGETS = [
-  ...WIDGETS.filter(({ name }) => name === TRENDING_WIDGET_NAME),
-  ...WIDGETS.filter(({ name }) => name !== TRENDING_WIDGET_NAME),
-]
+// The catalog leads with Big Wallets. Launch Board stays out of onboarding: brand new coins work against checking first.
+const START_WIDGETS = WIDGETS.filter(({ name }) => name !== LAUNCH_BOARD_WIDGET_NAME)
 
 export function OnboardingUiStart({ onAdded, onFinish }: { onAdded: (name: string) => void; onFinish: () => void }) {
   const [page, setPage] = useState(0)

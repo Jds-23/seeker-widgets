@@ -1,10 +1,8 @@
 import {
-  addNotificationReceivedListener,
   AndroidImportance,
   getDevicePushTokenAsync,
   registerTaskAsync,
   requestPermissionsAsync,
-  scheduleNotificationAsync,
   setNotificationCategoryAsync,
   setNotificationChannelAsync,
   setNotificationHandler,
@@ -21,6 +19,9 @@ export const TRADE_ACTION = 'trade'
 
 export type PushToken = { status: 'denied' } | { status: 'granted'; token: string }
 
+// Pushes carry an android.notification block with their own channel (price-alerts or rug-alarm),
+// so Android shows them when Tape is closed. In the foreground, expo-notifications shows the same
+// notification on that channel; re-scheduling it here would move rug alarms to the price channel.
 setNotificationHandler({
   handleNotification: async () => ({
     shouldPlaySound: true,
@@ -28,21 +29,6 @@ setNotificationHandler({
     shouldShowBanner: true,
     shouldShowList: true,
   }),
-})
-
-addNotificationReceivedListener(({ request: { content, identifier, trigger } }) => {
-  if (trigger && 'type' in trigger && trigger.type === 'push') {
-    scheduleNotificationAsync({
-      content: {
-        body: content.body,
-        categoryIdentifier: content.categoryIdentifier ?? undefined,
-        data: content.data,
-        title: content.title,
-      },
-      identifier,
-      trigger: { channelId: CHANNEL_ID },
-    }).catch(console.warn)
-  }
 })
 
 function setTradeCategory(identifier: string, buttonTitle: string) {

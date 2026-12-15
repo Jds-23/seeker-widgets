@@ -49,20 +49,8 @@ export function SettingsFeatureEntry() {
   return (
     <ShellUiPage contentClassName="flex-1 justify-between gap-0">
       <View className="gap-6">
-        <Link asChild href="/settings/cluster">
-          <Pressable accessibilityRole="button">
-            <Card className="gap-2">
-              <View className="flex-row items-center gap-2">
-                <Ionicons color={tintColor} name="server-outline" size={22} />
-                <CardTitle className="flex-1">Cluster</CardTitle>
-                <Ionicons color={tintColor} name="chevron-forward" size={18} />
-              </View>
-              <CardDescription className="leading-relaxed">RPC and wallet authorization target.</CardDescription>
-            </Card>
-          </Pressable>
-        </Link>
-        <ShellUiThemeSwitcher />
         {ALERTS_URL ? <WatchCard /> : null}
+        <ShellUiThemeSwitcher />
         <Card className="gap-2">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="bug-outline" size={22} />
@@ -77,6 +65,23 @@ export function SettingsFeatureEntry() {
             </Text>
           </Button>
         </Card>
+        <View className="gap-3">
+          <Text accessibilityRole="header" className="text-sm text-muted-foreground">
+            Advanced
+          </Text>
+          <Link asChild href="/settings/cluster">
+            <Pressable accessibilityRole="button">
+              <Card className="gap-2">
+                <View className="flex-row items-center gap-2">
+                  <Ionicons color={tintColor} name="server-outline" size={22} />
+                  <CardTitle className="flex-1">Cluster</CardTitle>
+                  <Ionicons color={tintColor} name="chevron-forward" size={18} />
+                </View>
+                <CardDescription className="leading-relaxed">RPC and wallet authorization target.</CardDescription>
+              </Card>
+            </Pressable>
+          </Link>
+        </View>
       </View>
       <Text className="w-full py-3 text-center text-muted-foreground">{`${appName} v${appVersion}`}</Text>
     </ShellUiPage>
@@ -111,16 +116,16 @@ function WatchCard() {
     <Card className="gap-2">
       <View className="flex-row items-center gap-2">
         <Ionicons color={tintColor} name="notifications-outline" size={22} />
-        <CardTitle className="flex-1">Alerts for coins I hold</CardTitle>
+        <CardTitle className="flex-1">Dump alarm for coins I hold</CardTitle>
         <Switch
-          accessibilityLabel="Alerts for coins I hold"
+          accessibilityLabel="Dump alarm for coins I hold"
           disabled={isBusy}
           onValueChange={(next) => void toggle(next)}
           value={isOn}
         />
       </View>
       <CardDescription className="leading-relaxed">
-        A push when a big wallet buys one of your coins, or it falls 30% in 5 minutes.
+        A push when a coin you hold drops 30% in 5 minutes, or a big wallet buys it.
       </CardDescription>
       {problem ? (
         <View accessibilityLiveRegion="polite">

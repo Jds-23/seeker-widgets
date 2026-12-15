@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useIsFocused, useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, View } from 'react-native'
+import { ActivityIndicator, BackHandler, Keyboard, View } from 'react-native'
 
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
@@ -19,6 +19,7 @@ import {
   useOrder,
   useRefreshAfterSwap,
 } from '@/features/trade/data-access/use-trade'
+import { TradeWatchOffer } from '@/features/trade/trade-watch-offer'
 import { TradeUiAmountField } from '@/features/trade/ui/trade-ui-amount-field'
 import { TradeUiModal } from '@/features/trade/ui/trade-ui-modal'
 import { TradeUiChoices, TradeUiPriceWarning, TradeUiQuote } from '@/features/trade/ui/trade-ui-quote'
@@ -346,9 +347,15 @@ export function TradeSheet({
       {stage.name === 'done' ? (
         <>
           <Text accessibilityLiveRegion="polite">{stage.summary}</Text>
-          <Button onPress={onClose}>
-            <Text>Done</Text>
-          </Button>
+          {side === 'buy' ? <TradeWatchOffer coin={coin} /> : null}
+          <View className="flex-row gap-2.5">
+            <Button className="flex-1 px-2" onPress={() => BackHandler.exitApp()} variant="outline">
+              <Text>Back to home screen</Text>
+            </Button>
+            <Button className="flex-1 px-2" onPress={onClose}>
+              <Text>Done</Text>
+            </Button>
+          </View>
         </>
       ) : null}
 

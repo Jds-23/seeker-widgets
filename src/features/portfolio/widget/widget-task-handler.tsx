@@ -6,6 +6,7 @@ import {
   requestWidgetUpdateById,
 } from 'react-native-android-widget'
 
+import { syncWatchFromCache } from '@/features/alerts/data-access/watch-store'
 import { FOLLOW_WIDGET_NAME, FollowWidget } from '@/features/follow/widget/follow-widget'
 import {
   fetchPortfolio,
@@ -129,7 +130,13 @@ async function refreshPortfolio(render: (state: RenderState) => void) {
     }
   }
   render(cachedState(error))
-  if (!error && (await withDeadline(LOGOS_TIMEOUT_MS, refreshPortfolioLogos()).catch(() => false))) {
+  // Keeps the server-side dump-alarm watch alive (it expires after 7 days). Runs beside the logo
+  // fetch, after the render, and is awaited so a headless widget task doesn't end mid-request.
+  const [, logosChanged] = await Promise.all([
+    error ? undefined : syncWatchFromCache().catch(() => undefined),
+    error ? false : withDeadline(LOGOS_TIMEOUT_MS, refreshPortfolioLogos()).catch(() => false),
+  ])
+  if (logosChanged) {
     render(cachedState())
   }
 }

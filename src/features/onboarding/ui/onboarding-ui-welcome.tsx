@@ -5,11 +5,12 @@ import { Text } from '@/components/ui/text'
 
 import { OnboardingUiPage, OnboardingUiTitle } from './onboarding-ui-page'
 
+// The last card sits on top of the deck, so Big Wallets leads.
 const DECK = [
   require('@/assets/widget-preview/front-page.png'),
-  require('@/assets/widget-preview/big-wallets.png'),
   require('@/assets/widget-preview/winners.png'),
   require('@/assets/widget-preview/trending.png'),
+  require('@/assets/widget-preview/big-wallets.png'),
 ]
 
 export function OnboardingUiWelcome({ onStart }: { onStart: () => void }) {
@@ -23,7 +24,7 @@ export function OnboardingUiWelcome({ onStart }: { onStart: () => void }) {
       tone="launch"
     >
       <View
-        accessibilityLabel="Four Tape widgets: Front Page, Big Wallets, Winners and Trending"
+        accessibilityLabel="The Big Wallets widget, in front of Trending, Winners and Front Page"
         accessible
         className="w-full max-w-[440px] self-center"
         role="img"
@@ -39,8 +40,8 @@ export function OnboardingUiWelcome({ onStart }: { onStart: () => void }) {
         ))}
       </View>
       <View className="mt-auto pt-5">
-        <OnboardingUiTitle description="See a coin on a widget. Check it. Buy or sell it.">
-          Your home screen is the trading desk
+        <OnboardingUiTitle description="See what big wallets just bought, right on your Seeker home screen. Check the coin. Buy it with your own wallet.">
+          Big-wallet buys on your Seeker home screen
         </OnboardingUiTitle>
       </View>
     </OnboardingUiPage>

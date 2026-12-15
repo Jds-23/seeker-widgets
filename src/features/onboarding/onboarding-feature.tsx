@@ -3,14 +3,22 @@ import { useIsFocused, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { BackHandler } from 'react-native'
 
+import { isWatchOn } from '@/features/alerts/data-access/watch-store'
+
 import { setOnboardingSeen } from './data-access/onboarding-store'
+import { OnboardingUiAlarm } from './ui/onboarding-ui-alarm'
 import { OnboardingUiAdded } from './ui/onboarding-ui-added'
 import { OnboardingUiCoins } from './ui/onboarding-ui-coins'
 import { OnboardingUiStart } from './ui/onboarding-ui-start'
 import { OnboardingUiWallet } from './ui/onboarding-ui-wallet'
 import { OnboardingUiWelcome } from './ui/onboarding-ui-welcome'
 
-type Step = 'added' | 'coins' | 'start' | 'wallet' | 'welcome'
+type Step = 'added' | 'alarm' | 'coins' | 'start' | 'wallet' | 'welcome'
+
+// After a wallet connects, ask for the dump alarm once, unless it is already on.
+function afterConnect(): Step {
+  return isWatchOn() ? 'coins' : 'alarm'
+}
 
 export function OnboardingFeature() {
   const { account } = useMobileWallet()
@@ -34,6 +42,7 @@ export function OnboardingFeature() {
       case 'start':
         setStep(address ? 'coins' : 'wallet')
         return true
+      case 'alarm':
       case 'coins':
       case 'wallet':
         setStep('welcome')
@@ -53,7 +62,7 @@ export function OnboardingFeature() {
 
   function handleConnected(connected: string) {
     setConnectedAddress(connected)
-    setStep((current) => (current === 'wallet' ? 'coins' : current))
+    setStep((current) => (current === 'wallet' ? afterConnect() : current))
   }
 
   function handleAdded(name: string) {
@@ -69,6 +78,9 @@ export function OnboardingFeature() {
 
   if (step === 'wallet') {
     return <OnboardingUiWallet onConnected={handleConnected} onLater={() => setStep('start')} />
+  }
+  if (step === 'alarm') {
+    return <OnboardingUiAlarm onDone={() => setStep(address ? 'coins' : 'start')} />
   }
   if (step === 'coins' && address) {
     return (
@@ -86,5 +98,5 @@ export function OnboardingFeature() {
   if (step === 'added') {
     return <OnboardingUiAdded address={address} onFinish={finish} onGoHome={goHome} widgetName={addedWidget} />
   }
-  return <OnboardingUiWelcome onStart={() => setStep(address ? 'coins' : 'wallet')} />
+  return <OnboardingUiWelcome onStart={() => setStep(address ? afterConnect() : 'wallet')} />
 }

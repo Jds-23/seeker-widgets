@@ -1,3 +1,4 @@
+import { formatPrice } from './format-price'
 import { getGoogleAuth, type GoogleAuth } from './google-auth'
 import { fetchPrices } from './prices'
 import { sendFcm } from './push'
@@ -8,12 +9,14 @@ import { fetchTokens, findWhaleBuy } from './whales'
 const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
 const WATCH_MAX_AGE_MS = 7 * 24 * HOUR_MS
-const MAX_MINTS_PER_TOKEN = 20
+const MAX_MINTS_PER_TOKEN = 30
 const MAX_WATCHED_MINTS = 200
 const PRICE_CHUNK = 30
 const PRICE_WINDOW_MS = 5 * MINUTE_MS
 const MIN_PRICE_SPAN_MS = MINUTE_MS
 const RUG_RATIO = 0.7
+// The drop must show in this many samples in a row (one per 30 s alarm), so one bad quote on a thin coin can't fire it.
+const RUG_CONFIRM_SAMPLES = 2
 const RESEND_MS = HOUR_MS
 const WHALE_INTERVAL_MS = 10 * MINUTE_MS
 const WHALE_MINTS_PER_RUN = 20
@@ -27,6 +30,7 @@ interface Hit {
   mint: string
   price: number
   title: string
+  message: string
 }
 
 interface Push extends Hit {
@@ -67,7 +71,7 @@ export function parseWatch(body: Record<string, unknown>): { token: string; mint
   }
   const unique = [...new Set<string>(mints)]
   if (unique.length < 1 || unique.length > MAX_MINTS_PER_TOKEN) {
-    return 'Watch 1 to 20 coins'
+    return `Watch 1 to ${MAX_MINTS_PER_TOKEN} coins`
   }
   return { token, mints: unique }
 }
@@ -91,15 +95,20 @@ function setMeta(sql: SqlStorage, key: string, value: string | number) {
   sql.exec('INSERT OR REPLACE INTO watch_meta (key, value) VALUES (?, ?)', key, String(value))
 }
 
-export function setWatch(sql: SqlStorage, token: string, mints: string[]) {
+// Watches every coin that fits under the shared cap. Returns a message when some did not fit.
+export function setWatch(sql: SqlStorage, token: string, mints: string[]): string | null {
   sql.exec('DELETE FROM watches WHERE token = ?', token)
   const now = Date.now()
+  let skipped = 0
   for (const mint of mints) {
     const isWatched = count(sql, 'SELECT COUNT(*) AS n FROM watches WHERE mint = ?', mint) > 0
     if (isWatched || count(sql, 'SELECT COUNT(DISTINCT mint) AS n FROM watches') < MAX_WATCHED_MINTS) {
       sql.exec('INSERT OR REPLACE INTO watches (token, mint, updated_at) VALUES (?, ?, ?)', token, mint, now)
+    } else {
+      skipped++
     }
   }
+  return skipped > 0 ? 'Alerts for your coins are full right now. Try again later.' : null
 }
 
 export function clearWatch(sql: SqlStorage, token: string) {
@@ -134,30 +143,61 @@ function prune(sql: SqlStorage, now: number) {
   )
 }
 
-async function checkRugs(sql: SqlStorage, env: Env, mints: string[], now: number, prices: Map<string, number>) {
+// CoinGecko prices in calls of 30 coins. A failed call only loses its own coins.
+export async function fetchPricesInChunks(mints: string[], apiKey: string) {
   const chunks = Array.from({ length: Math.ceil(mints.length / PRICE_CHUNK) }, (_, index) =>
     mints.slice(index * PRICE_CHUNK, (index + 1) * PRICE_CHUNK),
   )
-  const results = await Promise.allSettled(chunks.map((chunk) => fetchPrices(chunk, env.COINGECKO_API_KEY)))
-  const hits: Hit[] = []
+  const results = await Promise.allSettled(chunks.map((chunk) => fetchPrices(chunk, apiKey)))
+  const prices = new Map<string, number>()
   for (const result of results) {
-    if (result.status !== 'fulfilled') {
-      continue
-    }
-    for (const [mint, price] of result.value) {
-      prices.set(mint, price)
-      sql.exec('INSERT INTO watch_prices (mint, at, price) VALUES (?, ?, ?)', mint, now, price)
-      const { high, first, samples } = sql
-        .exec<{ high: number; first: number; samples: number }>(
-          'SELECT MAX(price) AS high, MIN(at) AS first, COUNT(*) AS samples FROM watch_prices WHERE mint = ? AND at >= ?',
-          mint,
-          now - PRICE_WINDOW_MS,
-        )
-        .one()
-      if (samples >= 2 && now - first >= MIN_PRICE_SPAN_MS && price <= high * RUG_RATIO) {
-        const pct = Math.round((1 - price / high) * 100)
-        hits.push({ kind: 'rug', mint, price, title: `${symbolOf(sql, mint)} fell ${pct}% in 5 minutes` })
+    if (result.status === 'fulfilled') {
+      for (const [mint, price] of result.value) {
+        prices.set(mint, price)
       }
+    }
+  }
+  return prices
+}
+
+function findDump(sql: SqlStorage, mint: string, now: number) {
+  const { high, first } = sql
+    .exec<{ high: number | null; first: number | null }>(
+      'SELECT MAX(price) AS high, MIN(at) AS first FROM watch_prices WHERE mint = ? AND at >= ?',
+      mint,
+      now - PRICE_WINDOW_MS,
+    )
+    .one()
+  if (high === null || first === null || now - first < MIN_PRICE_SPAN_MS) {
+    return null
+  }
+  const latest = sql
+    .exec<{ price: number }>(
+      'SELECT price FROM watch_prices WHERE mint = ? AND at >= ? ORDER BY at DESC LIMIT ?',
+      mint,
+      now - PRICE_WINDOW_MS,
+      RUG_CONFIRM_SAMPLES,
+    )
+    .toArray()
+  const isConfirmed = latest.length === RUG_CONFIRM_SAMPLES && latest.every(({ price }) => price <= high * RUG_RATIO)
+  return isConfirmed ? high : null
+}
+
+async function checkRugs(sql: SqlStorage, env: Env, mints: string[], now: number, prices: Map<string, number>) {
+  const hits: Hit[] = []
+  for (const [mint, price] of await fetchPricesInChunks(mints, env.COINGECKO_API_KEY)) {
+    prices.set(mint, price)
+    sql.exec('INSERT INTO watch_prices (mint, at, price) VALUES (?, ?, ?)', mint, now, price)
+    const high = findDump(sql, mint, now)
+    if (high !== null) {
+      const pct = Math.round((1 - price / high) * 100)
+      hits.push({
+        kind: 'rug',
+        mint,
+        price,
+        title: `${symbolOf(sql, mint)} is dumping: down ${pct}%`,
+        message: `Down ${pct}% from ${formatPrice(high)} in 5 minutes. Tap Sell all to sell it in your wallet. Price via GeckoTerminal.`,
+      })
     }
   }
   return hits
@@ -192,7 +232,13 @@ async function checkWhales(sql: SqlStorage, env: Env, mints: string[], now: numb
         return null
       }
       const price = prices.get(mint) ?? token.priceUsd
-      return { kind: 'whale', mint, price, title: `A big wallet bought ${formatUsd(usd)} of ${symbolOf(sql, mint)}` }
+      return {
+        kind: 'whale',
+        mint,
+        price,
+        title: `A big wallet bought ${formatUsd(usd)} of ${symbolOf(sql, mint)}`,
+        message: 'In the last minutes. Tap to see the coin. Data via GeckoTerminal.',
+      }
     }),
   )
   return results.flatMap((result) => (result.status === 'fulfilled' && result.value ? [result.value] : []))
@@ -215,14 +261,17 @@ function recipients(sql: SqlStorage, hits: Hit[], now: number) {
   return pushes.slice(0, MAX_PUSHES_PER_RUN)
 }
 
-async function send(sql: SqlStorage, auth: GoogleAuth, { kind, mint, price, title, token }: Push, now: number) {
+async function send(
+  sql: SqlStorage,
+  auth: GoogleAuth,
+  { kind, mint, price, title, message, token }: Push,
+  now: number,
+) {
   const isRug = kind === 'rug'
   const result = await sendFcm(auth, {
     token,
     title,
-    message: isRug
-      ? 'Tap Sell all to sell it in your wallet. Price via GeckoTerminal.'
-      : 'In the last minutes. Tap to see the coin. Data via GeckoTerminal.',
+    message,
     channelId: isRug ? 'rug-alarm' : 'price-alerts',
     categoryId: isRug ? 'rug_alarm' : 'price_alert_buy',
     tag: `${kind}-${mint}`,

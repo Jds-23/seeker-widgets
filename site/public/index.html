@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tape: a trading desk on your Seeker home screen</title>
+    <title>Tape: big-wallet buys on your Seeker home screen</title>
     <meta
       name="description"
-      content="Android home screen widgets for Solana news, new coins, trending memes and your wallet. Tap a coin to check it, then buy or sell it with your own wallet."
+      content="See what big wallets just bought, right on your Seeker home screen. Check the coin. Buy it with your own wallet."
     />
     <link rel="canonical" href="https://gettape.fun/" />
     <meta name="theme-color" content="#ffd400" />
@@ -15,23 +15,23 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Tape" />
     <meta property="og:url" content="https://gettape.fun/" />
-    <meta property="og:title" content="Tape: a trading desk on your Seeker home screen" />
+    <meta property="og:title" content="Tape: big-wallet buys on your Seeker home screen" />
     <meta
       property="og:description"
-      content="Android home screen widgets for Solana news, new coins, trending memes and your wallet."
+      content="See what big wallets just bought, right on your Seeker home screen. Check the coin. Buy it with your own wallet."
     />
     <meta property="og:image" content="https://gettape.fun/img/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Tape. A trading desk on your Seeker home screen." />
+    <meta property="og:image:alt" content="The Tape logo and name on a yellow background." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Tape: a trading desk on your Seeker home screen" />
+    <meta name="twitter:title" content="Tape: big-wallet buys on your Seeker home screen" />
     <meta
       name="twitter:description"
-      content="Android home screen widgets for Solana news, new coins, trending memes and your wallet."
+      content="See what big wallets just bought, right on your Seeker home screen. Check the coin. Buy it with your own wallet."
     />
     <meta name="twitter:image" content="https://gettape.fun/img/og.png" />
-    <meta name="twitter:image:alt" content="Tape. A trading desk on your Seeker home screen." />
+    <meta name="twitter:image:alt" content="The Tape logo and name on a yellow background." />
     <link rel="preload" href="/fonts/Anybody-Black.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/fonts/Figtree-SemiBold.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="/styles.css" />
@@ -49,14 +49,15 @@
         </p>
         <div class="hero">
           <div class="hero-text">
-            <h1>A trading desk on your Seeker home screen.</h1>
+            <h1>Big-wallet buys on your Seeker home screen.</h1>
             <p class="lead">
-              Tape turns your Seeker home screen into a whale alarm: see what big wallets just bought (bots filtered
-              out), check it can't be rugged, and buy in three taps with your own wallet.
+              See what big wallets just bought, right on your Seeker home screen. Check the coin. Buy it with your own
+              wallet.
             </p>
             <p>
-              See Solana news, new coins, trending memes and your wallet in Android widgets, then tap a coin to check it
-              and trade it.
+              The Big Wallets widget shows coins that big wallets bought in the last hour, with likely bots left out.
+              Tap one to check if the team can still mint or freeze it. Buying is three taps, then approve in your
+              wallet. Widgets refresh about every 30 minutes.
             </p>
             <p class="get">
               <a class="pill" href="https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk"
@@ -95,7 +96,59 @@
     <main>
       <section class="band paper" aria-labelledby="widgets">
         <div class="wrap">
-          <h2 id="widgets">Seven widgets. Pick the ones you want.</h2>
+          <h2 id="widgets">One alarm, three helpers.</h2>
+          <p class="lead">
+            Big Wallets is the alarm. Coin Stack, Price Alert and <a href="#seeker">Follow a wallet</a> help you act on
+            it.
+          </p>
+          <ul class="widgets">
+            <li class="wide">
+              <img
+                src="/img/big-wallets.png"
+                width="600"
+                height="573"
+                loading="lazy"
+                alt="Big Wallets widget: three coin bubbles of different sizes with the amount and time of each buy"
+              />
+              <div>
+                <h3>Big Wallets</h3>
+                <p>
+                  The alarm. Coins that big wallets bought in the last hour, with likely bots left out. Bigger bubble,
+                  bigger buy.
+                </p>
+              </div>
+            </li>
+            <li class="wide">
+              <img
+                src="/img/portfolio.png"
+                width="600"
+                height="373"
+                loading="lazy"
+                alt="Coin Stack widget: a wallet total of $5,573 above a row of five overlapping coin logos"
+              />
+              <div>
+                <h3>Coin Stack</h3>
+                <p>What your wallet is worth, its 24h move and its top five coins.</p>
+              </div>
+            </li>
+            <li class="wide">
+              <img
+                src="/img/price-alert.png"
+                width="600"
+                height="373"
+                loading="lazy"
+                alt="Price Alert widget: a coin on its way to the price you picked"
+              />
+              <div>
+                <h3>Price Alert</h3>
+                <p>
+                  Name a price, or several, or type your own. Tape sends a notification when the coin hits it, even with
+                  the app closed.
+                </p>
+              </div>
+            </li>
+          </ul>
+          <h3 style="margin-top: 72px">And four more. Pick the ones you want.</h3>
           <ul class="widgets">
             <li class="large">
               <img
@@ -124,7 +177,7 @@
                 <p>Brand new coins, and how close each is to graduating.</p>
               </div>
             </li>
-            <li class="small">
+            <li class="large">
               <img
                 src="/img/trending.png"
                 width="600"
@@ -137,7 +190,7 @@
                 <p>The four hottest Solana memes and their 24h move.</p>
               </div>
             </li>
-            <li class="small">
+            <li class="large">
               <img
                 src="/img/winners.png"
                 width="600"
@@ -148,48 +201,6 @@
               <div>
                 <h3>Winners</h3>
                 <p>The day's three biggest gains, on a podium.</p>
-              </div>
-            </li>
-            <li class="small">
-              <img
-                src="/img/big-wallets.png"
-                width="600"
-                height="573"
-                loading="lazy"
-                alt="Big Wallets widget: three coin bubbles of different sizes with the amount and time of each buy"
-              />
-              <div>
-                <h3>Big Wallets</h3>
-                <p>Coins that big wallets bought in the last hour. Bigger bubble, bigger buy.</p>
-              </div>
-            </li>
-            <li class="wide">
-              <img
-                src="/img/portfolio.png"
-                width="600"
-                height="373"
-                loading="lazy"
-                alt="Coin Stack widget: a wallet total of $5,573 above a row of five overlapping coin logos"
-              />
-              <div>
-                <h3>Coin Stack</h3>
-                <p>What a wallet is worth, its 24h move and its top five coins.</p>
-              </div>
-            </li>
-            <li class="wide">
-              <img
-                src="/img/price-alert.png"
-                width="600"
-                height="373"
-                loading="lazy"
-                alt="Price Alert widget: a coin on its way to the price you picked"
-              />
-              <div>
-                <h3>Price Alert</h3>
-                <p>
-                  Name a price, or several, or type your own. Tape sends a notification when the coin hits it, even with
-                  the app closed.
-                </p>
               </div>
             </li>
           </ul>
@@ -271,7 +282,7 @@
               <p>Get a notification when a big wallet buys a coin you hold.</p>
             </li>
             <li>
-              <h3>Rug alarm</h3>
+              <h3>Dump alarm</h3>
               <p>If a coin you hold falls 30% in 5 minutes, a heads-up notification shows a Sell all button.</p>
             </li>
           </ul>
