@@ -268,6 +268,7 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - Hosted on Cloudflare as Worker `tape-site`, same account as the proxy. Deploy: `bun run deploy` in `site/`. “Always Use HTTPS” is on.
 - Video: static assets ignore Range requests (tested live), so a file in `site/` may not play on iPhones. Link a poster to the uploaded video, or host the file elsewhere.
 - README links to it (done). Add the video link to the README once it's uploaded.
+- **Still live as of 15 Dec:** "APK coming soon" in `site/public/index.html:58` and `:292`; no download button, video or GitHub link yet. Fix after the release (Phase 10, step 2), before the video is shared.
 
 **Done when:** on a phone, logged out, `gettape.fun` loads, the video plays, and the APK downloads and installs.
 
@@ -275,6 +276,23 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 
 - **Code freeze 16 Dec 00:00 IST.** Rebuild signed APK, update release, README, screenshots, video, landing page.
 - Full run on phone from README link. **You** update submission by 02:00 IST.
+
+**Order, so no link is ever dead:**
+
+1. **You:** make the repo public. Signed build → GitHub release with `tape.apk`. Check `releases/latest/download/tape.apk` downloads logged out.
+2. Landing page: "APK coming soon" → Download APK button (release link), GitHub link. `bun run deploy` in `site/`.
+3. **You:** upload the video (YouTube, Loom or X, anyone with the link). Then add its link to the README + landing page, deploy again.
+4. **You:** submit on Superteam Earn with all four links:
+
+| Field             | Link                                                                         |
+| ----------------- | ---------------------------------------------------------------------------- |
+| GitHub repo       | `https://github.com/Jds-23/seeker-widgets` (public)                          |
+| APK               | `https://github.com/Jds-23/seeker-widgets/releases/latest/download/tape.apk` |
+| Demo video        | the uploaded video link                                                      |
+| Project / website | `https://gettape.fun`                                                        |
+
+- gettape.fun is the link for people (end card, X posts); judges install from the repo + APK links.
+- Post on X tagging @solanamobile, @coingecko_api, @superteam (track asks to build in public).
 
 ## Phase 11: Fresher widgets (done, emulator-tested 15 Dec)
 
