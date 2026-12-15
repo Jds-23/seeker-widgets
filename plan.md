@@ -8,6 +8,7 @@
 
 ## Status (15 Dec)
 
+- **v1.0.1 released (15 Dec 19:45):** adds Settings → Copy debug info. Alerts on the user's phone: no notification yet; debugging paused, improvements planned as Phase 12.
 - **Release v1.0.0 out (15 Dec 18:15):** PR #4 (alerts) merged, signed APK (your keystore) at `releases/latest/download/tape.apk`, no secrets in it. gettape.fun has the download button, GitHub link and Price Alert. Alert push tested on emulator with app killed. Video now has an alerts part (set alert → widget → notification, one voice line): `../tape-video/out/tape-demo-vo.mp4`, 2:02, no silence. Next: you watch it, upload it, then submit.
 - Judge-style review against the track brief done. Took from it: fresher widgets (Phase 11, done). Skipped for now: Seeker Genesis Token perk (real use = one-per-device check on the server, per Solana Mobile docs).
 - Phase 11 done, emulator-tested, pushed: widgets refresh when Tape opens, "Updated HH:MM" + circular refresh icon on every widget.
@@ -209,7 +210,7 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 
 **Done when:** on emulator, a real address, pump.fun link, DexScreener link and junk text all behave; market cap matches GeckoTerminal; 1H chart works on a coin under 1 hour old; amounts 0, too much and 9 decimals are handled; profit checked on a public test wallet.
 
-## Phase 7: Price alerts (built, in a PR)
+## Phase 7: Price alerts (merged, in release; phone push not working yet)
 
 **Why:** nothing called you back when a coin hit your price. Board: story "Tell me when it hits my price".
 
@@ -220,9 +221,24 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 - [x] Change, remove, no internet, notifications refused, 11th alert
 - [ ] **You:** phone locked and Tape closed, one alert arrives; "Sell half" opens Phantom or Solflare
 - [ ] **You:** limit the key in `google-services.json` to Firebase, in Google Cloud
-- [ ] **You:** merge the PR or not. After a merge, rebuild the signed APK with `EXPO_PUBLIC_ALERTS_URL` set
+- [x] PR #4 merged 15 Dec (`42e7f87`); Price Alert added to the app-open refresh; in v1.0.0 + v1.0.1
+- [x] v1.0.1: Settings → **Copy debug info** (device, notification permission, last 20 errors incl. the real push-token error). `src/lib/debug-log.ts`
 
-When PR #4 merges: add the Price Alert widget to the app-open refresh in `use-refresh-widgets-on-open.ts`.
+**Phone test, 15 Dec (normal Android with Play): not working.**
+
+- First try: "Could not turn on notifications on this phone" (push token failed). Real cause unknown; 1.0.1 now saves it.
+- Then: alerts saved on 3 coins (−10%), no notification arrived. Worker alarms ran OK, no FCM errors in `wrangler tail tape-alerts` during the ~10 min watched. Not known: did the prices cross; did FCM deliver.
+- Suspects: pushes are data-only, so the app must wake to show them; some phones block that once the app is swiped away. A `notification` payload would be shown by Android itself.
+
+## Phase 12: Better alerts (next)
+
+**Why:** phone test above + user feedback.
+
+1. **Make pushes arrive on a real phone.** Get the debug info from the phone first. Then likely: send FCM `notification` + `android.notification.channel_id` (shown by Android even with the app asleep), keep `data` for the tap. Test with the app swiped away on the phone.
+2. **My alerts list.** No place shows the alerts you set (the widget shows one + "+N more"). Add a list (Wallet tab or its own screen): coin, target, how far to go, remove.
+3. **More than one alert per coin**, e.g. +10% and −10% together. Today: one per coin (Worker + `alert-store` keyed by mint).
+4. **Own price**, not only the six presets.
+5. Re-test on the phone: set, swipe Tape away, lock → push arrives; tap opens the coin.
 
 ## Phase 8: Demo video (started)
 
