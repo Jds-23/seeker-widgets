@@ -73,7 +73,7 @@ export function PortfolioFeature() {
           {track.isError ? (
             <WalletUiStatusAlert description={formatError(track.error)} status="danger" title="Refresh failed" />
           ) : null}
-          <Text className="text-sm text-muted-foreground">Prices by CoinGecko</Text>
+          <Text className="text-sm text-muted-foreground">Powered by CoinGecko API · GeckoTerminal</Text>
         </View>
       )}
     </ShellUiPage>

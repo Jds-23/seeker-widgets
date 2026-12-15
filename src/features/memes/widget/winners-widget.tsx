@@ -71,6 +71,7 @@ export function WinnersWidget({ error, height, isRefreshing, width, winners }: W
           isRefreshing={isRefreshing}
           scale={scale}
           snapshot={winners}
+          source="api"
           title="Today’s winners"
           titleSize={17}
         />

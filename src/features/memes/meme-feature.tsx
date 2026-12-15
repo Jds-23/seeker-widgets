@@ -42,7 +42,7 @@ export function MemeFeature() {
             <Text variant="muted">
               A big buy is at least $500 and 1% of the coin’s liquidity. Known bots are left out where detected.
             </Text>
-            <Text variant="muted">Data provided by CoinGecko.</Text>
+            <Text variant="muted">Powered by CoinGecko API · GeckoTerminal</Text>
           </View>
         </View>
       </SearchFeature>

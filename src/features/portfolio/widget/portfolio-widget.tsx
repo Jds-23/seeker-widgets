@@ -138,7 +138,7 @@ export function PortfolioWidget({
           }}
         >
           <FlexWidget
-            accessibilityLabel="Data provided by CoinGecko"
+            accessibilityLabel="Onchain data by GeckoTerminal via CoinGecko API"
             clickAction="OPEN_URI"
             clickActionData={{ uri: COINGECKO_API_URI }}
             style={{ height: 'match_parent', justifyContent: 'center' }}
@@ -148,7 +148,7 @@ export function PortfolioWidget({
               font="Figtree-SemiBold"
               scale={scale}
               size={10}
-              text={`${widgetStatus(snapshot.updatedAt, isRefreshing, error)} · Data provided by CoinGecko`}
+              text={`${widgetStatus(snapshot.updatedAt, isRefreshing, error)} · GeckoTerminal`}
             />
           </FlexWidget>
           <FlexWidget

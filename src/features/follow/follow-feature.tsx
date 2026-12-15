@@ -62,7 +62,7 @@ export function FollowFeature({ address }: { address: Address }) {
           <Text>Loading coins…</Text>
         </View>
       )}
-      <Text className="text-sm text-muted-foreground">Prices by CoinGecko</Text>
+      <Text className="text-sm text-muted-foreground">Powered by CoinGecko API · GeckoTerminal</Text>
     </CoinUiPage>
   )
 }

@@ -53,7 +53,7 @@ export function WalletFeatureConnected({
         </Link>
       </View>
       <FollowUiList />
-      {isMainnet ? <Text className="text-sm">Prices by CoinGecko</Text> : null}
+      {isMainnet ? <Text className="text-sm">Powered by CoinGecko API · GeckoTerminal</Text> : null}
     </View>
   )
 }

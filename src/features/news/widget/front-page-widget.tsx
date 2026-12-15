@@ -376,12 +376,12 @@ function Footer({ color, right, scale }: { color: HexColor; right: string; scale
       }}
     >
       <FlexWidget
-        accessibilityLabel="Data provided by CoinGecko"
+        accessibilityLabel="Data provided by CoinGecko API"
         clickAction="OPEN_URI"
         clickActionData={{ uri: COINGECKO_API_URI }}
         style={{ alignItems: 'center', flex: 1, flexDirection: 'row', height: 'match_parent' }}
       >
-        <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text="Data provided by CoinGecko" />
+        <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text="Powered by CoinGecko API" />
         <FlexWidget style={{ alignItems: 'flex-end', flex: 1 }}>
           <Label color={color} font="Figtree-SemiBold" scale={scale} size={10} text={right} />
         </FlexWidget>

@@ -46,7 +46,7 @@ export function SearchUiResults({
             ))}
           </View>
           <Text className="text-[13px]">Names can be copied. Compare market cap and address.</Text>
-          <Text className="text-[13px]">Data provided by CoinGecko</Text>
+          <Text className="text-[13px]">Powered by CoinGecko API · GeckoTerminal</Text>
         </>
       ) : null}
     </View>

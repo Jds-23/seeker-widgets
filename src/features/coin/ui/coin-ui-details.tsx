@@ -99,7 +99,7 @@ export function CoinUiDetails({ coin, ink, now }: { coin: Coin; ink: string; now
           onPress={() => void Linking.openURL(COINGECKO_API_URI)}
           role="link"
         >
-          Data provided by CoinGecko and GeckoTerminal
+          Powered by CoinGecko API · GeckoTerminal
         </Text>
       </View>
     </>

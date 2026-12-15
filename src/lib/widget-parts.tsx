@@ -11,6 +11,13 @@ import type { Snapshot } from '@/lib/snapshot-widget'
 
 export const COINGECKO_API_URI = 'https://www.coingecko.com/en/api'
 
+const WIDGET_SOURCES = {
+  api: { description: 'Data provided by CoinGecko API', label: 'CoinGecko API' },
+  onchain: { description: 'Onchain data by GeckoTerminal via CoinGecko API', label: 'GeckoTerminal' },
+}
+
+export type WidgetSource = keyof typeof WIDGET_SOURCES
+
 export function REFRESH_SVG(color: HexColor) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><path d="M20.5 9.5A9 9 0 1 0 21 15" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/><path d="M21.5 3v7h-7" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
@@ -127,6 +134,7 @@ export function WidgetHeader({
   note,
   scale,
   snapshot,
+  source = 'onchain',
   title,
   titleSize = 19,
 }: {
@@ -138,9 +146,12 @@ export function WidgetHeader({
   note?: string
   scale: number
   snapshot: Snapshot<unknown> | null
+  source?: WidgetSource
   title: string
   titleSize?: number
 }) {
+  const { description, label } = WIDGET_SOURCES[source]
+
   return (
     <FlexWidget
       style={{
@@ -154,7 +165,7 @@ export function WidgetHeader({
     >
       <Label color={color} font="Anybody-Black" scale={scale} size={titleSize} text={title} />
       <FlexWidget
-        accessibilityLabel={`${note ? `${note}. ` : ''}Data provided by CoinGecko`}
+        accessibilityLabel={`${note ? `${note}. ` : ''}${description}`}
         clickAction="OPEN_URI"
         clickActionData={{ uri: COINGECKO_API_URI }}
         style={{
@@ -173,7 +184,7 @@ export function WidgetHeader({
           scale={scale}
           size={10}
           style={{ textAlign: 'right' }}
-          text={`${widgetStatus(snapshot?.updatedAt ?? null, isRefreshing, error)} · CoinGecko`}
+          text={`${widgetStatus(snapshot?.updatedAt ?? null, isRefreshing, error)} · ${label}`}
         />
       </FlexWidget>
       <WidgetRefresh color={color} scale={scale} />
@@ -216,27 +227,26 @@ export function WidgetCredit({
   isRefreshing,
   scale,
   snapshot,
+  source = 'onchain',
 }: {
   color: HexColor
   error?: string | null
   isRefreshing?: boolean
   scale: number
   snapshot: Snapshot<unknown> | null
+  source?: WidgetSource
 }) {
   const status = widgetStatus(snapshot?.updatedAt ?? null, isRefreshing, error)
+  const { description, label } = WIDGET_SOURCES[source]
 
   return (
-    <FlexWidget
-      accessibilityLabel="Data provided by CoinGecko"
-      clickAction="OPEN_URI"
-      clickActionData={{ uri: COINGECKO_API_URI }}
-    >
+    <FlexWidget accessibilityLabel={description} clickAction="OPEN_URI" clickActionData={{ uri: COINGECKO_API_URI }}>
       <Label
         color={color}
         font="Figtree-SemiBold"
         scale={scale}
         size={10}
-        text={status ? `${status} · CoinGecko` : 'CoinGecko'}
+        text={status ? `${status} · ${label}` : label}
       />
     </FlexWidget>
   )
