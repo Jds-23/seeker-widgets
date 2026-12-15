@@ -12,7 +12,8 @@
 - Phase 11 done, emulator-tested, pushed: widgets refresh when Tape opens, "Updated HH:MM" + circular refresh icon on every widget.
 - Phase 8: widget tour re-filmed with the new look; silent video rendered (`../tape-video/out/tape-demo.mp4`, 2:09).
 - Phase 7 (alerts) still waiting in PR #4: phone check, then your merge.
-- **Next session: record the voice** (Phase 8). Needs the Inworld plugin, which this session didn't have.
+- Phase 8 voice done 15 Dec: script approved unchanged, 12 lines recorded with Inworld (Jason, 95.8s of speech), muxed → `../tape-video/out/tape-demo-vo.mp4` (2:13) + `.srt`. Question scene 6→7.5s, Seeker scene 14→17s, three cues moved so no line overlaps. Pre-voice files in `backup-2026-12-15/pre-vo/`.
+- **Next: you watch `out/tape-demo-vo.mp4`**, then the remaining Phase 8 picture fixes.
 
 ## Status (14 Dec)
 
@@ -229,9 +230,9 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - [x] Silent draft: `out/tape-demo-draft.mp4`
 - [x] 15 Dec: widget tour (take `a`) re-filmed with the new "Updated" label and refresh icon, plus a refresh tap ("Always fresh" caption). Silent render: `out/tape-demo.mp4` (2:09). Old files in `backup-2026-12-15/`. Still old look: widget gallery (take `d`, from `assets/widget-preview/`) and Coin Stack before the sell (take `c`)
 - [x] Script for Seeker: `vo/tape-demo/script.md`. Lines below
-- [ ] **Next session, you:** approve the script. No audio before that. Line 4 may end before Winners shows, since the refresh beat adds ~4s: consider a short refresh line ("Tap refresh, or just open Tape")
-- [ ] Record all 12 lines, ~1,550 Inworld characters, with the Inworld VO plugin (voice Jason). The old line 1 says "Android", so it is recorded again
-- [ ] `bun mux.ts` → `out/tape-demo-vo.mp4` + `.srt`. Voice notes for lines 5 + 6 already moved to the new take (clip 24.2s, 28.2s)
+- [x] Script approved unchanged (15 Dec). Line 4 kept: "biggest winners" is said ~4s before Winners shows
+- [x] All 12 lines recorded, 1,551 Inworld characters, plugin at `/Users/devaf/woerk/inworld-ai-voice-skill` (voice Jason)
+- [x] `bun mux.ts` → `out/tape-demo-vo.mp4` (2:13) + `.srt`. Cues: question+0.3s, clip 22.6s / 30.7s / 41.9s for lines 5–7; deck `question` 7.5s, `solana` 17s
 - [ ] Old look still in the video: widget gallery (take `d`) shows `assets/widget-preview/` pictures with the up arrow; Coin Stack before the sell (take `c`). Fix the gallery by new preview pictures, then re-film `d`. Same pictures are on gettape.fun + README
 - [ ] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with a plain drawn phone, `.skr` name and "Seeker verified"; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
 - [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption says "already there", but the widget can take a minute
