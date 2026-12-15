@@ -13,7 +13,7 @@
 - Phase 8: widget tour re-filmed with the new look; silent video rendered (`../tape-video/out/tape-demo.mp4`, 2:09).
 - Phase 7 (alerts) still waiting in PR #4: phone check, then your merge.
 - Phase 8 voice redone 15 Dec after your review: plain delivery (Inworld STABLE, no tags or dramatic pauses), 14 lines incl. new Approve + Sell lines, every screen text now matches the voice (Seeker title/question/end card, Seeker scene with .skr + verified badge, `gettape.fun` end card). Video 1:53 (`../tape-video/out/tape-demo-vo.mp4`), demo footage re-speeded so lines land on their widget.
-- **Next: you drop a music track in `../tape-video/assets/music/`**, then `bun mux.ts --music assets/music/<file> --music-db -20`. Gaps between lines are 0.3–3s; the music covers them.
+- Music in (15 Dec): `calm.mp3` extended to `calm-long.wav` with a crossfade, mixed at `--music-db -15`, ducked under the voice. No silence over 1s. **Next: you watch it**, then the old-look gallery (take `d`) + Question scene widget picture.
 
 ## Status (14 Dec)
 
@@ -233,7 +233,7 @@ Lives in `../tape-video/`, outside this repo: the clips are large and this repo 
 - [x] Script approved unchanged (15 Dec). Line 4 kept: "biggest winners" is said ~4s before Winners shows
 - [x] All 12 lines recorded, 1,551 Inworld characters, plugin at `/Users/devaf/woerk/inworld-ai-voice-skill` (voice Jason)
 - [x] `bun mux.ts` → `out/tape-demo-vo.mp4` (1:53) + `.srt`. Redone plain after review; deck scene lengths fit to the voice
-- [ ] **You:** music track in `assets/music/`, then `bun mux.ts --music …`
+- [x] Music: `bun mux.ts --music assets/music/calm-long.wav --music-db -15`
 - [ ] Old look still in the video: widget gallery (take `d`) shows `assets/widget-preview/` pictures with the up arrow; Coin Stack before the sell (take `c`). Fix the gallery by new preview pictures, then re-film `d`. Same pictures are on gettape.fun + README
 - [x] Pictures: title "A trading desk on your Seeker home screen."; Seeker section with `.skr` name chip and "Seeker verified" chip; end card `gettape.fun`. No Solana Mobile photos or logo until we find their usage rules
 - [ ] Fix: phone frame disappears on the black safety-check background; Coin Stack caption fixed ("on your home screen")
