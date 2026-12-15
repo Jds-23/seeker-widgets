@@ -61,11 +61,13 @@ export function TradeSheet({
   address,
   coin,
   onClose,
+  sellPercent,
   side,
 }: {
   address: Address
   coin: TradeAsset
   onClose: () => void
+  sellPercent?: bigint
   side: TradeSide
 }) {
   const { signTransactions } = useMobileWallet()
@@ -73,7 +75,10 @@ export function TradeSheet({
   const queryClient = useQueryClient()
   const router = useRouter()
   const refreshAfterSwap = useRefreshAfterSwap(address)
-  const [choice, setChoice] = useState(1)
+  const [choice, setChoice] = useState(() => {
+    const index = getTradePlan(coin, side).choices.findIndex((item) => side === 'sell' && item.value === sellPercent)
+    return index === -1 ? 1 : index
+  })
   const [isAddingSol, setIsAddingSol] = useState(false)
   const [shouldFocus, setShouldFocus] = useState(true)
   const [stage, setStage] = useState<Stage>({ name: 'form' })

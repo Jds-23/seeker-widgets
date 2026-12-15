@@ -5,9 +5,12 @@ import { Link } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
-import { Pressable, View } from 'react-native'
+import { Pressable, Switch, View } from 'react-native'
 
-import { debugReport } from '@/lib/debug-log'
+import { ALERTS_URL } from '@/features/alerts/data-access/alerts-api'
+import { turnWatchOff, turnWatchOn, useWatchOn } from '@/features/alerts/data-access/watch-store'
+import { openNotificationSettings } from '@/features/alerts/util/open-notification-settings'
+import { debugReport, logError } from '@/lib/debug-log'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
@@ -60,6 +63,7 @@ export function SettingsFeatureEntry() {
           </Pressable>
         </Link>
         <ShellUiThemeSwitcher />
+        {ALERTS_URL ? <WatchCard /> : null}
         <Card className="gap-2">
           <View className="flex-row items-center gap-2">
             <Ionicons color={tintColor} name="bug-outline" size={22} />
@@ -77,5 +81,62 @@ export function SettingsFeatureEntry() {
       </View>
       <Text className="w-full py-3 text-center text-muted-foreground">{`${appName} v${appVersion}`}</Text>
     </ShellUiPage>
+  )
+}
+
+function WatchCard() {
+  const { tintColor } = useTheme()
+  const isOn = useWatchOn()
+  const [isBusy, setIsBusy] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  async function toggle(next: boolean) {
+    setIsBusy(true)
+    setProblem(null)
+    try {
+      if (next) {
+        if ((await turnWatchOn()) === 'denied') {
+          setProblem('denied')
+        }
+      } else {
+        await turnWatchOff()
+      }
+    } catch (error) {
+      logError('watch toggle', error)
+      setProblem(error instanceof Error ? error.message : 'Something went wrong. Try again.')
+    }
+    setIsBusy(false)
+  }
+
+  return (
+    <Card className="gap-2">
+      <View className="flex-row items-center gap-2">
+        <Ionicons color={tintColor} name="notifications-outline" size={22} />
+        <CardTitle className="flex-1">Alerts for coins I hold</CardTitle>
+        <Switch
+          accessibilityLabel="Alerts for coins I hold"
+          disabled={isBusy}
+          onValueChange={(next) => void toggle(next)}
+          value={isOn}
+        />
+      </View>
+      <CardDescription className="leading-relaxed">
+        A push when a big wallet buys one of your coins, or it falls 30% in 5 minutes.
+      </CardDescription>
+      {problem ? (
+        <View accessibilityLiveRegion="polite">
+          <Text className="font-strong">
+            {problem === 'denied'
+              ? 'Notifications are off, so an alert can’t reach you. Turn them on for Tape, then try again.'
+              : problem}
+          </Text>
+        </View>
+      ) : null}
+      {problem === 'denied' ? (
+        <Button onPress={() => void openNotificationSettings()} variant="outline">
+          <Text>Open notification settings</Text>
+        </Button>
+      ) : null}
+    </Card>
   )
 }

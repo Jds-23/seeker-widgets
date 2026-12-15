@@ -14,11 +14,19 @@ import { WalletUiStatusAlert } from '@/features/wallet/ui/wallet-ui-status-alert
 import { formatError } from '@/features/wallet/util/format-error'
 import { coinColors } from '@/lib/look'
 
-export function CoinFeature({ mintOrId, openSide }: { mintOrId: string; openSide?: TradeSide }) {
+export function CoinFeature({
+  mintOrId,
+  openSide,
+  sellPercent,
+}: {
+  mintOrId: string
+  openSide?: TradeSide
+  sellPercent?: bigint
+}) {
   const { data: mint, error, refetch } = useCoinMint(mintOrId)
 
   if (mint) {
-    return <CoinLoader mint={mint} openSide={openSide} />
+    return <CoinLoader mint={mint} openSide={openSide} sellPercent={sellPercent} />
   }
   return (
     <CoinUiPage>
@@ -33,7 +41,7 @@ export function CoinFeature({ mintOrId, openSide }: { mintOrId: string; openSide
   )
 }
 
-function CoinLoader({ mint, openSide }: { mint: string; openSide?: TradeSide }) {
+function CoinLoader({ mint, openSide, sellPercent }: { mint: string; openSide?: TradeSide; sellPercent?: bigint }) {
   const { data: coin, dataUpdatedAt, error, refetch } = useCoin(mint)
 
   if (coin) {
@@ -44,7 +52,7 @@ function CoinLoader({ mint, openSide }: { mint: string; openSide?: TradeSide }) 
     )
     return (
       <CoinUiTheme colors={colors}>
-        <CoinUiPage footer={<TradeBar coin={coin} openSide={openSide} />}>
+        <CoinUiPage footer={<TradeBar coin={coin} openSide={openSide} sellPercent={sellPercent} />}>
           <CoinUiDetails coin={coin} ink={colors.ink} now={dataUpdatedAt} />
         </CoinUiPage>
       </CoinUiTheme>
