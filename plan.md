@@ -14,7 +14,7 @@
 
 - **Video (to discuss):** not linked anywhere yet; the track requires one. Line 11 still says the Genesis Token gives a verified badge (template feature), connect + sign-in isn't shown, takes `c`/`d` have the old look, the phone frame is lost on black. Then **you** upload it, I link it (README + site deploy), and **you** resubmit.
 - **You, before 05:29 IST:** resubmit on Superteam Earn (repo, `releases/latest/download/tape.apk`, video, gettape.fun). X post tagging @solanamobile, @coingecko_api, @superteam.
-- **You, on your phone:** reconnect your wallet once (1.0.5 changed the wallet identity). Alert push with Tape swiped away + "Sell half" (Phase 7 / 12.1). Follow from search when the launcher shows the setup screen (Phase 16). "Tape" name check on the dApp Store / Play (Phase 0).
+- **You, on your phone:** alert push with Tape swiped away + "Sell half" (Phase 7 / 12.1). Done 16 Dec: wallet reconnect on 1.0.5, follow from search with the launcher setup screen, "Tape" name check.
 - **You, accounts:** limit the `google-services.json` key to Firebase in Google Cloud.
 - **After the deadline:** wipe alerts Worker storage + proxy cache after 22 Dec (me, README promise). Blank-widgets-after-update bug (own branch + PR). Phases 14, 15, 17. Decide whether to commit `improvements.md`.
 
@@ -94,7 +94,7 @@
 - [x] Cloudflare login, on the account holding the current Worker
 - [x] `JUPITER_API_KEY` stored as a Worker secret. Later deploys keep it: plain `bun run deploy`
 - [ ] Phone: USB debugging, Phantom or Solflare, ~0.05 SOL
-- [ ] Check "Tape" isn't taken by a similar app on the Solana dApp Store or Google Play
+- [x] Check "Tape" isn't taken by a similar app on the Solana dApp Store or Google Play
 
 **Me**
 
@@ -334,7 +334,7 @@ Screens + copy: "No reason to open another app" + the story "A friend sent me a 
 - [x] Own **Follow a wallet** widget with its own look, wallet page, Following list (v1.0.4, `9532fda`)
 - [x] README + site copy (template SGT badge and name chip labelled as template; dApp Store "in review")
 - [ ] Video still says "your Genesis Token gets you a verified badge": needs re-voice, re-render, re-upload
-- [ ] On a phone: follow from search when the launcher shows the setup screen
+- [x] On a phone: follow from search when the launcher shows the setup screen
 
 **Why:** this is a real Seeker feature, not a template badge. Follow anyone's wallet by its `.skr` name, right on your home screen. It is the same Portfolio widget, with no new widget type.
 
