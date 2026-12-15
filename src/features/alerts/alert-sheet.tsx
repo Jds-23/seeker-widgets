@@ -14,6 +14,7 @@ import { useBalance } from '@/features/trade/data-access/use-trade'
 import { TradeUiModal } from '@/features/trade/ui/trade-ui-modal'
 import { TradeUiChoices } from '@/features/trade/ui/trade-ui-quote'
 import { getSpendable } from '@/features/trade/util/trade-plan'
+import { logError } from '@/lib/debug-log'
 import { showToast } from '@/lib/toast'
 
 const CHOICES = [
@@ -63,6 +64,7 @@ export function AlertSheet({
       }
       return 'removed'
     },
+    onError: (error, next) => logError(`alert ${next}`, error),
     onSuccess: (next) => {
       if (next !== 'denied') {
         showToast(next === 'saved' ? `Alert set for ${formatPrice(target)}` : 'Alert removed')

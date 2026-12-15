@@ -10,6 +10,8 @@ import {
   setNotificationHandler,
 } from 'expo-notifications'
 
+import { logError } from '@/lib/debug-log'
+
 import { ALERT_TASK } from './alert-task'
 
 const CHANNEL_ID = 'price-alerts'
@@ -58,6 +60,7 @@ export async function setUpPush(): Promise<void> {
   for (const result of results) {
     if (result.status === 'rejected') {
       console.warn(result.reason)
+      logError('push setup', result.reason)
     }
   }
 }
@@ -66,7 +69,8 @@ export async function getDeviceToken(): Promise<string> {
   try {
     const { data } = await getDevicePushTokenAsync()
     return data
-  } catch {
+  } catch (error) {
+    logError('push token', error)
     throw new Error('Could not turn on notifications on this phone. Check your internet and try again.')
   }
 }

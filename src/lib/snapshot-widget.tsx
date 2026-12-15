@@ -3,6 +3,7 @@ import type { WidgetInfo, WidgetTaskHandlerProps } from 'react-native-android-wi
 import { getWidgetInfo, requestPinWidget, requestWidgetUpdate } from 'react-native-android-widget'
 
 import { formatError } from '@/features/wallet/util/format-error'
+import { logError } from '@/lib/debug-log'
 import { waitUntilActive } from '@/lib/wait-until-active'
 import { WIDGET_REFRESH_TIMEOUT_MS, withDeadline } from '@/lib/with-timeout'
 
@@ -41,7 +42,7 @@ export function defineSnapshotWidget<Data>(widget: SnapshotWidget<Data>) {
  * Task handler for a widget that shows one saved snapshot: draws it straight away, refreshes when it's old
  * or REFRESH is tapped, and keeps showing it when the refresh fails.
  */
-export function createSnapshotTaskHandler<Data>({ read, refresh, render }: SnapshotWidget<Data>) {
+export function createSnapshotTaskHandler<Data>({ name, read, refresh, render }: SnapshotWidget<Data>) {
   return async ({ clickAction, renderWidget, widgetAction, widgetInfo: info }: WidgetTaskHandlerProps) => {
     if (widgetAction === 'WIDGET_DELETED' || (widgetAction === 'WIDGET_CLICK' && clickAction !== 'REFRESH')) {
       return
@@ -60,6 +61,7 @@ export function createSnapshotTaskHandler<Data>({ read, refresh, render }: Snaps
       await withDeadline(WIDGET_REFRESH_TIMEOUT_MS, refresh())
     } catch (caught) {
       error = formatError(caught)
+      logError(`widget ${name}`, caught)
     }
     renderWidget(render({ error, info, now: Date.now(), snapshot: read() }))
   }
@@ -84,6 +86,7 @@ export async function refreshPlacedSnapshotWidget<Data>({ name, read, refresh, r
     await withDeadline(WIDGET_REFRESH_TIMEOUT_MS, refresh())
   } catch (caught) {
     error = formatError(caught)
+    logError(`widget ${name}`, caught)
   }
   await requestWidgetUpdate({
     renderWidget: (info) => render({ error, info, now: Date.now(), snapshot: read() }),
