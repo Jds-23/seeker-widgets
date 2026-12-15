@@ -8,7 +8,7 @@
 
 ## Status (16 Dec)
 
-- **v1.0.6 released (16 Dec ~12:45)** ([release](https://github.com/Jds-23/seeker-widgets/releases/tag/v1.0.6), SHA-256 `3b6f1ba9…279f`, logged-out download checked, gettape.fun redeployed): Phase 18 "Tell the story", Wave 0 + Wave 1 on branch `phase-18-story`. Proxy (rate-limit namespace fix) and alerts Worker deployed and live-tested. Signed APK built (versionCode 7) and scanned: no secrets, only the proxy and alerts URLs. Clean-emulator run passed, except the trade done step and the 45-min dimming, which weren't tested.
+- **v1.0.6 released (16 Dec ~00:45)** ([release](https://github.com/Jds-23/seeker-widgets/releases/tag/v1.0.6), SHA-256 `3b6f1ba9…279f`, logged-out download checked, gettape.fun redeployed): Phase 18 "Tell the story", Wave 0 + Wave 1 on branch `phase-18-story`. Proxy (rate-limit namespace fix) and alerts Worker deployed and live-tested. Signed APK built (versionCode 7) and scanned: no secrets, only the proxy and alerts URLs. Clean-emulator run passed, except the trade done step and the 45-min dimming, which weren't tested.
 
 ## Status (15 Dec)
 
