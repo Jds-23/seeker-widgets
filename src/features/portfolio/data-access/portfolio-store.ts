@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { createMMKV, useMMKVString } from 'react-native-mmkv'
+import { useMemo, useState } from 'react'
+import { createMMKV, useMMKVListener, useMMKVString } from 'react-native-mmkv'
 
 import type { WalletTarget } from '@/features/wallet/data-access/resolve-wallet-input'
 
@@ -158,6 +158,7 @@ export function setLastConnectedAddress(address: string) {
 const PENDING_FOLLOW_KEY = 'pending-follow'
 const PENDING_FOLLOW_MAX_AGE_MS = 10 * 60 * 1000
 const WIDGET_SNAPSHOT_KEY = /^widget:(\d+):snapshot$/
+const WIDGET_WALLET_KEY = /^widget:(\d+):wallet$/
 
 const widgetWalletKey = (widgetId: number) => `widget:${widgetId}:wallet`
 const widgetSnapshotKey = (widgetId: number) => `widget:${widgetId}:snapshot`
@@ -193,6 +194,35 @@ export function getFollowedSnapshots(): PortfolioSnapshot[] {
     .map((key) => WIDGET_SNAPSHOT_KEY.exec(key)?.[1])
     .map((id) => (id ? getWidgetSnapshot(Number(id)) : null))
     .filter((snapshot) => snapshot !== null)
+}
+
+export interface FollowedWallet {
+  snapshot: PortfolioSnapshot | null
+  wallet: WalletTarget
+  widgetId: number
+}
+
+export function getFollowedWallets(): FollowedWallet[] {
+  return storage
+    .getAllKeys()
+    .map((key) => WIDGET_WALLET_KEY.exec(key)?.[1])
+    .filter((id) => id !== undefined)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .flatMap((widgetId) => {
+      const wallet = getWidgetWallet(widgetId)
+      return wallet ? [{ snapshot: getWidgetSnapshot(widgetId), wallet, widgetId }] : []
+    })
+}
+
+export function useFollowedWallets(): FollowedWallet[] {
+  const [followed, setFollowed] = useState(getFollowedWallets)
+  useMMKVListener((key) => {
+    if (key.startsWith('widget:')) {
+      setFollowed(getFollowedWallets())
+    }
+  }, storage)
+  return followed
 }
 
 export function setPendingFollow(wallet: WalletTarget) {

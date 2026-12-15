@@ -9,7 +9,7 @@ import type { WalletTarget } from '@/features/wallet/data-access/resolve-wallet-
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { showToast } from '@/lib/toast'
 
-const PIN_HELP = 'Long-press home → Widgets → Tape Portfolio → Follow a wallet'
+const PIN_HELP = 'Long-press home → Widgets → Tape → Follow a wallet'
 
 export function SearchUiWallet({
   error,

@@ -9,6 +9,8 @@ import { priceAlertTaskHandler } from './src/features/alerts/widget/price-alert-
 import { PRICE_ALERT_WIDGET_NAME } from './src/features/alerts/widget/price-alert-widget'
 import { LAUNCH_BOARD_WIDGET_NAME } from './src/features/memes/widget/launch-board-widget'
 import { launchBoardTaskHandler } from './src/features/memes/widget/launch-board-task-handler'
+import { followTaskHandler } from './src/features/follow/widget/follow-task-handler'
+import { FOLLOW_WIDGET_NAME } from './src/features/follow/widget/follow-widget'
 import { trendingTaskHandler } from './src/features/memes/widget/trending-task-handler'
 import { TRENDING_WIDGET_NAME } from './src/features/memes/widget/trending-widget'
 import { winnersTaskHandler } from './src/features/memes/widget/winners-task-handler'
@@ -24,6 +26,8 @@ registerWidgetTaskHandler((props) => {
   switch (props.widgetInfo.widgetName) {
     case BIG_WALLETS_WIDGET_NAME:
       return bigWalletsTaskHandler(props)
+    case FOLLOW_WIDGET_NAME:
+      return followTaskHandler(props)
     case FRONT_PAGE_WIDGET_NAME:
       return frontPageTaskHandler(props)
     case LAUNCH_BOARD_WIDGET_NAME:

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { AlertsUiWalletLink } from '@/features/alerts/ui/alerts-ui-wallet-link'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
+import { FollowUiList } from '@/features/follow/ui/follow-ui-list'
 import { setLastConnectedAddress } from '@/features/portfolio/data-access/portfolio-store'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletFeatureBalance } from '@/features/wallet/wallet-feature-balance'
@@ -51,6 +52,7 @@ export function WalletFeatureConnected({
           </Button>
         </Link>
       </View>
+      <FollowUiList />
       {isMainnet ? <Text className="text-sm">Prices by CoinGecko</Text> : null}
     </View>
   )

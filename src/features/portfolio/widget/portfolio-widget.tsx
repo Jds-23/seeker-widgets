@@ -241,7 +241,7 @@ function Total({ scale, text, width }: { scale: number; text: string; width: num
   )
 }
 
-function Coin({
+export function Coin({
   holding,
   index,
   logo,

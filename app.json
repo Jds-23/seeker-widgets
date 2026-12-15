@@ -10,7 +10,7 @@
       "googleServicesFile": "./google-services.json",
       "package": "com.jds23.tape",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 4
+      "versionCode": 5
     },
     "experiments": {
       "reactCompiler": true,
@@ -77,6 +77,19 @@
               "targetCellHeight": 2,
               "description": "What your wallet is worth, and its top coins",
               "previewImage": "./assets/widget-preview/portfolio.png",
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal|vertical",
+              "widgetFeatures": "reconfigurable|configuration_optional"
+            },
+            {
+              "name": "FollowWallet",
+              "label": "Follow a wallet",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "description": "Someone else's wallet, by address or .skr name",
+              "previewImage": "./assets/widget-preview/follow-wallet.png",
               "updatePeriodMillis": 1800000,
               "resizeMode": "horizontal|vertical",
               "widgetFeatures": "reconfigurable|configuration_optional"
@@ -161,7 +174,7 @@
     "scheme": "tape",
     "slug": "tape",
     "userInterfaceStyle": "automatic",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"

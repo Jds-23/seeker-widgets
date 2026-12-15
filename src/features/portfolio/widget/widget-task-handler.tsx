@@ -6,6 +6,7 @@ import {
   requestWidgetUpdateById,
 } from 'react-native-android-widget'
 
+import { FOLLOW_WIDGET_NAME, FollowWidget } from '@/features/follow/widget/follow-widget'
 import {
   fetchPortfolio,
   fetchTokenLogos,
@@ -21,7 +22,6 @@ import {
   setCachedSnapshot,
   setPendingFollow,
   setWidgetSnapshot,
-  setWidgetWallet,
   takePendingFollow,
 } from '@/features/portfolio/data-access/portfolio-store'
 import type { WalletTarget } from '@/features/wallet/data-access/resolve-wallet-input'
@@ -35,11 +35,29 @@ import { MAX_COINS, PORTFOLIO_WIDGET_NAME, PortfolioWidget, type PortfolioWidget
 
 const LOGOS_TIMEOUT_MS = 5000
 
-type RenderState = Omit<PortfolioWidgetProps, 'height' | 'logos' | 'width'>
+export type RenderState = Omit<PortfolioWidgetProps, 'height' | 'logos' | 'width'>
 type RenderWidget = WidgetTaskHandlerProps['renderWidget']
 
 export function renderPortfolio({ height, width }: Pick<WidgetInfo, 'height' | 'width'>, state: RenderState) {
   return <PortfolioWidget {...state} height={height} logos={getLogos()} width={width} />
+}
+
+export function renderFollow(
+  { height, widgetId, width }: Pick<WidgetInfo, 'height' | 'widgetId' | 'width'>,
+  { error, isRefreshing, snapshot }: RenderState,
+) {
+  return (
+    <FollowWidget
+      error={error}
+      height={height}
+      isRefreshing={isRefreshing}
+      logos={getLogos()}
+      snapshot={snapshot}
+      wallet={getWidgetWallet(widgetId)}
+      widgetId={widgetId}
+      width={width}
+    />
+  )
 }
 
 function cachedState(error?: string | null): RenderState {
@@ -71,7 +89,7 @@ function portfolioMints() {
   ]
 }
 
-async function refreshPortfolioLogos(): Promise<boolean> {
+export async function refreshPortfolioLogos(): Promise<boolean> {
   const mints = portfolioMints()
   if (mints.length === 0) {
     return false
@@ -136,7 +154,16 @@ async function refreshFollowed(widgetId: number, wallet: WalletTarget, render: (
   }
 }
 
+export async function refreshFollowedWidget(widgetId: number, render: (state: RenderState) => void) {
+  const wallet = getWidgetWallet(widgetId)
+  await (wallet ? refreshFollowed(widgetId, wallet, render) : render({ address: null, snapshot: null }))
+}
+
 export async function refreshPortfolioWidget(widgetInfo: WidgetInfo, renderWidget: RenderWidget) {
+  if (widgetInfo.widgetName === FOLLOW_WIDGET_NAME) {
+    await refreshFollowedWidget(widgetInfo.widgetId, (state) => renderWidget(renderFollow(widgetInfo, state)))
+    return
+  }
   const wallet = getWidgetWallet(widgetInfo.widgetId)
   const render = (state: RenderState) => renderWidget(renderPortfolio(widgetInfo, state))
   await (wallet ? refreshFollowed(widgetInfo.widgetId, wallet, render) : refreshPortfolio(render))
@@ -153,14 +180,7 @@ export async function widgetTaskHandler({
   }
 
   switch (widgetAction) {
-    case 'WIDGET_ADDED': {
-      const pending = takePendingFollow()
-      if (pending) {
-        setWidgetWallet(widgetInfo.widgetId, pending)
-      }
-      await refreshPortfolioWidget(widgetInfo, renderWidget)
-      break
-    }
+    case 'WIDGET_ADDED':
     case 'WIDGET_UPDATE':
     case 'WIDGET_RESIZED':
       await refreshPortfolioWidget(widgetInfo, renderWidget)
@@ -192,7 +212,7 @@ export async function pinPortfolioWidget() {
 
 export async function followWalletInWidget(wallet: WalletTarget) {
   setPendingFollow(wallet)
-  const pinned = await pinPortfolioWidget()
+  const pinned = await requestPinWidget({ widgetName: FOLLOW_WIDGET_NAME }).catch(() => false)
   if (!pinned) {
     takePendingFollow()
   }
@@ -212,7 +232,7 @@ export async function renderCachedPortfolioWidgets(error?: string | null) {
   }
 }
 
-function isStale(snapshot: PortfolioSnapshot | null) {
+export function isStale(snapshot: PortfolioSnapshot | null) {
   return !snapshot || Date.now() - snapshot.updatedAt >= FRESH_MS
 }
 
